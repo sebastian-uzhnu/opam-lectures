@@ -50,35 +50,53 @@ title: "Лабораторна робота №15. Абстрактні клас
 **Абстрактний метод** — метод, позначений `abstract`, який оголошено без тіла: після списку параметрів ставиться крапка з комою. Нащадок **зобов'язаний** його перевизначити, інакше програма не скомпілюється.
 
 ```csharp
-public abstract class Figure
+// Файли Figure.cs, Circle.cs і Rectangle.cs — один клас в одному файлі
+using System;
+
+namespace ServiceCenter
 {
-    public string Name { get; set; } = "фігура";
+    public abstract class Figure
+    {
+        public string Name { get; set; } = "фігура";
 
-    // абстрактний: тіла немає, кожен нащадок рахує площу по-своєму
-    public abstract double Area();
+        // абстрактний: тіла немає, кожен нащадок рахує площу по-своєму
+        public abstract double Area();
 
-    // звичайний метод: реалізація спільна для всіх нащадків
-    public void Print() => Console.WriteLine($"{Name}: площа = {Area():F2}");
+        // звичайний метод: реалізація спільна для всіх нащадків
+        public void Print() => Console.WriteLine($"{Name}: площа = {Area():F2}");
+    }
+
+    public class Circle : Figure
+    {
+        public double R { get; set; }
+        public override double Area() => Math.PI * R * R;
+    }
+
+    public class Rectangle : Figure
+    {
+        public double W { get; set; }
+        public double H { get; set; }
+        public override double Area() => W * H;
+    }
 }
+```
 
-public class Circle : Figure
+```csharp
+// Файл Program.cs
+namespace ServiceCenter
 {
-    public double R { get; set; }
-    public override double Area() => Math.PI * R * R;
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            // var f = new Figure();   // помилка компіляції: екземпляр абстрактного класу створити не можна
+            Figure a = new Circle { Name = "коло", R = 2 };
+            Figure b = new Rectangle { Name = "прямокутник", W = 3, H = 4 };
+            a.Print();          // коло: площа = 12,57
+            b.Print();          // прямокутник: площа = 12,00
+        }
+    }
 }
-
-public class Rectangle : Figure
-{
-    public double W { get; set; }
-    public double H { get; set; }
-    public override double Area() => W * H;
-}
-
-// var f = new Figure();   // помилка компіляції: екземпляр абстрактного класу створити не можна
-Figure a = new Circle { Name = "коло", R = 2 };
-Figure b = new Rectangle { Name = "прямокутник", W = 3, H = 4 };
-a.Print();          // коло: площа = 12,57
-b.Print();          // прямокутник: площа = 12,00
 ```
 
 Зверніть увагу на три важливі речі. Абстрактний клас цілком може мати **звичайні** поля, властивості, конструктори й методи з тілом (`Name`, `Print`) — абстрактним є не весь клас, а лише позначені `abstract` члени. Змінна типу `Figure` існує й працює: заборонено не оголошувати змінну абстрактного типу, а виконувати `new` цього типу. І нарешті: якщо клас має хоча б один абстрактний член, сам клас **обов'язково** позначається `abstract`; зворотне не обов'язкове — абстрактний клас без абстрактних членів просто забороняє створювати себе напряму.
@@ -104,26 +122,46 @@ b.Print();          // прямокутник: площа = 12,00
 Оголошення й реалізація (через двокрапку, як і наслідування, але клас інтерфейс **реалізує**, а не успадковує):
 
 ```csharp
-public interface IPrintable
+// Файли IPrintable.cs та Invoice.cs
+using System;
+
+namespace ServiceCenter
 {
-    // модифікатори доступу не пишуть: усі члени інтерфейсу публічні
-    void Print();
-    string Caption { get; }
-}
+    public interface IPrintable
+    {
+        // модифікатори доступу не пишуть: усі члени інтерфейсу публічні
+        void Print();
+        string Caption { get; }
+    }
 
-public class Invoice : IPrintable
+    public class Invoice : IPrintable
+    {
+        public int Number { get; set; }
+        public decimal Sum { get; set; }
+
+        public string Caption => $"Рахунок №{Number}";
+        public void Print() => Console.WriteLine($"{Caption}: {Sum:F2} грн");
+    }
+}
+```
+
+```csharp
+// Файл Program.cs
+using System.Collections.Generic;
+
+namespace ServiceCenter
 {
-    public int Number { get; set; }
-    public decimal Sum { get; set; }
-
-    public string Caption => $"Рахунок №{Number}";
-    public void Print() => Console.WriteLine($"{Caption}: {Sum:F2} грн");
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            // змінна типу інтерфейсу приймає будь-який об'єкт, що його реалізує
+            var list = new List<IPrintable> { new Invoice { Number = 7, Sum = 1250 } };
+            foreach (var item in list)
+                item.Print();                   // Рахунок №7: 1250,00 грн
+        }
+    }
 }
-
-// змінна типу інтерфейсу приймає будь-який об'єкт, що його реалізує
-var list = new List<IPrintable> { new Invoice { Number = 7, Sum = 1250 } };
-foreach (var item in list)
-    item.Print();                   // Рахунок №7: 1250,00 грн
 ```
 
 Члени, які реалізують інтерфейс, обов'язково `public` і **без** слова `override` — інтерфейс не є базовим класом, тут нема чого перевизначати.
@@ -135,15 +173,21 @@ foreach (var item in list)
 C# не має множинного наслідування класів: у класу рівно один базовий клас. Але інтерфейсів клас може реалізувати **скільки завгодно** — саме тому вони й потрібні.
 
 ```csharp
-public interface IHasId { int Id { get; } }
-public interface IArchivable { void Archive(); }
+// Файли IHasId.cs, IArchivable.cs та Document.cs
+using System;
 
-public class Document : IPrintable, IHasId, IArchivable   // три контракти одночасно
+namespace ServiceCenter
 {
-    public int Id { get; set; }
-    public string Caption => $"Документ №{Id}";
-    public void Print() => Console.WriteLine(Caption);
-    public void Archive() => Console.WriteLine($"{Caption} перенесено в архів");
+    public interface IHasId { int Id { get; } }
+    public interface IArchivable { void Archive(); }
+
+    public class Document : IPrintable, IHasId, IArchivable   // три контракти одночасно
+    {
+        public int Id { get; set; }
+        public string Caption => $"Документ №{Id}";
+        public void Print() => Console.WriteLine(Caption);
+        public void Archive() => Console.WriteLine($"{Caption} перенесено в архів");
+    }
 }
 ```
 
@@ -152,15 +196,33 @@ public class Document : IPrintable, IHasId, IArchivable   // три контра
 **Явна реалізація (коротко).** Якщо два інтерфейси вимагають методу з однаковою сигнатурою, але різним змістом, метод реалізують **явно** — указавши перед іменем назву інтерфейсу. Такий член не має модифікатора доступу й доступний лише через змінну типу інтерфейсу.
 
 ```csharp
-public class Guide : IUkrainian, IEnglish     // обидва оголошують string Greet();
+// Файл Guide.cs
+namespace ServiceCenter
 {
-    string IUkrainian.Greet() => "Вітаю!";
-    string IEnglish.Greet() => "Welcome!";
+    public class Guide : IUkrainian, IEnglish     // обидва оголошують string Greet();
+    {
+        string IUkrainian.Greet() => "Вітаю!";
+        string IEnglish.Greet() => "Welcome!";
+    }
 }
+```
 
-var guide = new Guide();                           // guide.Greet() — помилка компіляції
-Console.WriteLine(((IUkrainian)guide).Greet());    // Вітаю!
-Console.WriteLine(((IEnglish)guide).Greet());      // Welcome!
+```csharp
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var guide = new Guide();                           // guide.Greet() — помилка компіляції
+            Console.WriteLine(((IUkrainian)guide).Greet());    // Вітаю!
+            Console.WriteLine(((IEnglish)guide).Greet());      // Welcome!
+        }
+    }
+}
 ```
 
 У навчальному проєкті явна реалізація знадобиться рідко, але ви натрапите на неї в бібліотеках .NET: наприклад, `List<T>` явно реалізує кілька старих не узагальнених інтерфейсів, щоб не засмічувати ними підказку середовища.
@@ -168,10 +230,14 @@ Console.WriteLine(((IEnglish)guide).Greet());      // Welcome!
 **Реалізація за замовчуванням (C# 8+) — згадка.** Починаючи з C# 8, інтерфейс може містити **тіло** методу; клас, що реалізує інтерфейс, може такий метод не писати.
 
 ```csharp
-public interface ILogger
+// Файл ILogger.cs
+namespace ServiceCenter
 {
-    void Log(string message);
-    void LogError(string message) => Log($"ПОМИЛКА: {message}");   // тіло в інтерфейсі
+    public interface ILogger
+    {
+        void Log(string message);
+        void LogError(string message) => Log($"ПОМИЛКА: {message}");   // тіло в інтерфейсі
+    }
 }
 ```
 
@@ -207,28 +273,49 @@ public interface ILogger
 Конкретна величина значення не має: `-1` і `-17000` для сортування однакові. Тому реалізацію майже ніколи не пишуть вручну — її делегують тому полю, за яким упорядковують:
 
 ```csharp
-public class Student : IComparable<Student>
-{
-    public string LastName { get; set; } = "";
-    public double Average { get; set; }
+// Файл Student.cs
+using System;
 
-    // основний порядок: за середнім балом, від меншого до більшого
-    public int CompareTo(Student? other)
+namespace ServiceCenter
+{
+    public class Student : IComparable<Student>
     {
-        if (other is null) return 1;                 // будь-який об'єкт «більший» за null
-        return Average.CompareTo(other.Average);     // хай порівнює double
+        public string LastName { get; set; } = "";
+        public double Average { get; set; }
+
+        // основний порядок: за середнім балом, від меншого до більшого
+        public int CompareTo(Student? other)
+        {
+            if (other is null) return 1;                 // будь-який об'єкт «більший» за null
+            return Average.CompareTo(other.Average);     // хай порівнює double
+        }
     }
 }
+```
 
-var students = new List<Student>
+```csharp
+// Файл Program.cs
+using System;
+using System.Collections.Generic;
+
+namespace ServiceCenter
 {
-    new Student { LastName = "Мельник", Average = 88.5 },
-    new Student { LastName = "Іванчук", Average = 74.0 },
-    new Student { LastName = "Кравець", Average = 95.2 },
-};
-students.Sort();                                     // тепер Sort() працює
-foreach (var s in students)
-    Console.WriteLine($"{s.LastName,-10} {s.Average:F1}");
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var students = new List<Student>
+            {
+                new Student { LastName = "Мельник", Average = 88.5 },
+                new Student { LastName = "Іванчук", Average = 74.0 },
+                new Student { LastName = "Кравець", Average = 95.2 },
+            };
+            students.Sort();                                     // тепер Sort() працює
+            foreach (var s in students)
+                Console.WriteLine($"{s.LastName,-10} {s.Average:F1}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -250,15 +337,25 @@ foreach (var s in students)
 Для цього є другий інтерфейс — **`IComparer<T>`**. Його реалізує не сам клас записів, а окремий маленький клас-порівнювач:
 
 ```csharp
-public class ByLastName : IComparer<Student>
+// Файл ByLastName.cs
+using System;
+using System.Collections.Generic;
+
+namespace ServiceCenter
 {
-    public int Compare(Student? a, Student? b)
+    public class ByLastName : IComparer<Student>
     {
-        if (a is null || b is null) return a is null && b is null ? 0 : (a is null ? 1 : -1);
-        return string.Compare(a.LastName, b.LastName, StringComparison.CurrentCulture);
+        public int Compare(Student? a, Student? b)
+        {
+            if (a is null || b is null) return a is null && b is null ? 0 : (a is null ? 1 : -1);
+            return string.Compare(a.LastName, b.LastName, StringComparison.CurrentCulture);
+        }
     }
 }
+```
 
+```csharp
+// у методі Main класу Program
 students.Sort(new ByLastName());          // порівнювач передається у Sort параметром
 // тепер порядок буде Іванчук, Кравець, Мельник — за алфавітом, а не за балом
 ```
@@ -272,18 +369,30 @@ students.Sort(new ByLastName());          // порівнювач передає
 Правильна відповідь — в окремому класі, який відповідає **тільки** за зберігання. А щоб `Program` не залежав від того, куди саме пишуться дані (у CSV-файл, у текстовий файл іншого формату, у пам'ять під час тестування), між ними ставлять інтерфейс.
 
 ```csharp
-// «у мене є числовий ідентифікатор»: потрібно, щоб сховище вміло шукати за номером
-public interface IHasId { int Id { get; } }
-
-// узагальнений контракт сховища будь-яких записів з ідентифікатором
-public interface IRepository<T> where T : class, IHasId
+// Файл IHasId.cs
+namespace ServiceCenter
 {
-    void Add(T item);          // додати запис
-    List<T> GetAll();          // отримати всі записи
-    T? GetById(int id);        // знайти за номером; null, якщо немає
-    bool Remove(int id);       // видалити; false, якщо не знайдено
-    void Save();               // вивантажити у файл
-    void Load();               // завантажити з файлу
+    // «у мене є числовий ідентифікатор»: потрібно, щоб сховище вміло шукати за номером
+    public interface IHasId { int Id { get; } }
+}
+```
+
+```csharp
+// Файл IRepository.cs
+using System.Collections.Generic;
+
+namespace ServiceCenter
+{
+    // узагальнений контракт сховища будь-яких записів з ідентифікатором
+    public interface IRepository<T> where T : class, IHasId
+    {
+        void Add(T item);          // додати запис
+        List<T> GetAll();          // отримати всі записи
+        T? GetById(int id);        // знайти за номером; null, якщо немає
+        bool Remove(int id);       // видалити; false, якщо не знайдено
+        void Save();               // вивантажити у файл
+        void Load();               // завантажити з файлу
+    }
 }
 ```
 
@@ -341,107 +450,113 @@ decimal back = decimal.Parse(s, ci);
 └────────────────┘ └───────────────┘ └────────────────┘
 ```
 
-Природний порядок заявок — **за датою прийому**: у журналі сервісного центру записи завжди йдуть від найдавнішої. Альтернативний порядок — за сумою до сплати, від більшої; його реалізує окремий клас `CostDescendingComparer`. **Файл `Contracts.cs`** містить обидва контракти проєкту — `IHasId` та `IRepository<T>` — дослівно так, як їх наведено в пункті 8 теоретичних відомостей, із рядком `namespace ServiceCenter;` на початку.
+Природний порядок заявок — **за датою прийому**: у журналі сервісного центру записи завжди йдуть від найдавнішої. Альтернативний порядок — за сумою до сплати, від більшої; його реалізує окремий клас `CostDescendingComparer`. Контракти проєкту — `IHasId` та `IRepository<T>` — лежать у власних файлах `IHasId.cs` та `IRepository.cs` дослівно так, як їх наведено в пункті 8 теоретичних відомостей: один тип — один файл, і кожен файл починається рядком `namespace ServiceCenter;`.
 
 **Файл `RepairOrder.cs`** — абстрактний базовий клас.
 
 ```csharp
+using System;
 using System.Globalization;
 
-namespace ServiceCenter;
-
-// Клас абстрактний: «заявки взагалі» не буває, буває гарантійна, платна або діагностика.
-public abstract class RepairOrder : IComparable<RepairOrder>, IHasId
+namespace ServiceCenter
 {
-    // --- З ЛР13 без жодної зміни: поля-сховища й властивості з перевіркою у сеттерах ---
-    // Id, OwnerName, Brand, Model, ReceivedDate, RepairCost (попередня оцінка, названа
-    // клієнтові при прийомі), IsDone, а також обчислювана властивість:
-    public int DaysInService => (DateTime.Today - ReceivedDate).Days;
-
-    // --- НОВЕ: абстрактні члени, які зобов'язаний надати кожен нащадок ---
-    public abstract string Kind { get; }          // назва різновиду, вона ж перший стовпець CSV
-    public abstract decimal GetTotal();           // сума до сплати; базовий клас її не знає
-    protected abstract string ExtraToCsv();       // додаткові поля нащадка у вигляді частини рядка
-
-    // --- спільна реалізація для всіх нащадків ---
-
-    // Складання повного рядка CSV. Числа й дати — в інваріантній культурі,
-    // щоб десяткова кома не сплуталася з роздільником полів.
-    public string ToCsv()
+    // Клас абстрактний: «заявки взагалі» не буває, буває гарантійна, платна або діагностика.
+    public abstract class RepairOrder : IComparable<RepairOrder>, IHasId
     {
-        var ci = CultureInfo.InvariantCulture;
-        return string.Join(';', Kind, Id.ToString(ci), OwnerName, Brand, Model,
-            ReceivedDate.ToString("yyyy-MM-dd", ci), RepairCost.ToString(ci),
-            IsDone ? "1" : "0", ExtraToCsv());
-    }
+        // --- З ЛР13 без жодної зміни: поля-сховища й властивості з перевіркою у сеттерах ---
+        // Id, OwnerName, Brand, Model, ReceivedDate, RepairCost (попередня оцінка, названа
+        // клієнтові при прийомі), IsDone, а також обчислювана властивість:
+        public int DaysInService => (DateTime.Today - ReceivedDate).Days;
 
-    // Природний порядок заявок — за датою прийому, від найдавнішої.
-    public int CompareTo(RepairOrder? other)
-    {
-        if (other is null) return 1;              // будь-яка заявка «більша» за ніщо
-        int byDate = ReceivedDate.CompareTo(other.ReceivedDate);
-        return byDate != 0 ? byDate : Id.CompareTo(other.Id);   // далі — за номером
-    }
+        // --- НОВЕ: абстрактні члени, які зобов'язаний надати кожен нащадок ---
+        public abstract string Kind { get; }          // назва різновиду, вона ж перший стовпець CSV
+        public abstract decimal GetTotal();           // сума до сплати; базовий клас її не знає
+        protected abstract string ExtraToCsv();       // додаткові поля нащадка у вигляді частини рядка
 
-    public override string ToString()
-    {
-        string status = IsDone ? "виконано" : "у роботі";
-        return $"№{Id,-3} {Kind,-12} {OwnerName,-16} {Brand} {Model,-12} " +
-               $"прийнято {ReceivedDate:dd.MM.yyyy} ({DaysInService,2} дн.) " +
-               $"до сплати {GetTotal(),8:F2} грн  [{status}]";
+        // --- спільна реалізація для всіх нащадків ---
+
+        // Складання повного рядка CSV. Числа й дати — в інваріантній культурі,
+        // щоб десяткова кома не сплуталася з роздільником полів.
+        public string ToCsv()
+        {
+            var ci = CultureInfo.InvariantCulture;
+            return string.Join(';', Kind, Id.ToString(ci), OwnerName, Brand, Model,
+                ReceivedDate.ToString("yyyy-MM-dd", ci), RepairCost.ToString(ci),
+                IsDone ? "1" : "0", ExtraToCsv());
+        }
+
+        // Природний порядок заявок — за датою прийому, від найдавнішої.
+        public int CompareTo(RepairOrder? other)
+        {
+            if (other is null) return 1;              // будь-яка заявка «більша» за ніщо
+            int byDate = ReceivedDate.CompareTo(other.ReceivedDate);
+            return byDate != 0 ? byDate : Id.CompareTo(other.Id);   // далі — за номером
+        }
+
+        public override string ToString()
+        {
+            string status = IsDone ? "виконано" : "у роботі";
+            return $"№{Id,-3} {Kind,-12} {OwnerName,-16} {Brand} {Model,-12} " +
+                   $"прийнято {ReceivedDate:dd.MM.yyyy} ({DaysInService,2} дн.) " +
+                   $"до сплати {GetTotal(),8:F2} грн  [{status}]";
+        }
     }
 }
 ```
 
-**Файл `OrderKinds.cs`** — три нащадки й клас-порівнювач.
+**Файли `WarrantyRepair.cs`, `PaidRepair.cs`, `Diagnostics.cs` та `CostDescendingComparer.cs`** — три нащадки й клас-порівнювач, по одному класу у файлі. Шапка в усіх чотирьох файлах однакова, тому нижче її наведено один раз.
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 
-namespace ServiceCenter;
-
-// Гарантійний ремонт: клієнт не платить нічого.
-public class WarrantyRepair : RepairOrder
+namespace ServiceCenter
 {
-    public DateTime WarrantyUntil { get; set; }
-    public bool IsWarrantyValid => ReceivedDate <= WarrantyUntil;   // чинна на момент прийому
-
-    public override string Kind => "Гарантійний";
-    public override decimal GetTotal() => 0m;
-
-    protected override string ExtraToCsv() =>
-        WarrantyUntil.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-}
-
-// Платний ремонт: запчастини плюс робота.
-public class PaidRepair : RepairOrder
-{
-    public decimal PartsCost { get; set; }
-    public decimal LaborCost { get; set; }
-
-    public override string Kind => "Платний";
-    public override decimal GetTotal() => PartsCost + LaborCost;
-
-    protected override string ExtraToCsv()
+    // Файл WarrantyRepair.cs. Гарантійний ремонт: клієнт не платить нічого.
+    public class WarrantyRepair : RepairOrder
     {
-        var ci = CultureInfo.InvariantCulture;
-        return string.Join(';', PartsCost.ToString(ci), LaborCost.ToString(ci));
+        public DateTime WarrantyUntil { get; set; }
+        public bool IsWarrantyValid => ReceivedDate <= WarrantyUntil;   // чинна на момент прийому
+
+        public override string Kind => "Гарантійний";
+        public override decimal GetTotal() => 0m;
+
+        protected override string ExtraToCsv() =>
+            WarrantyUntil.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
-}
 
-// Діагностика: фіксована плата за огляд. Kind => "Діагностика",
-// GetTotal() => FixedFee, ExtraToCsv() => FixedFee.ToString(ci).
-public class Diagnostics : RepairOrder { public decimal FixedFee { get; set; } /* ... */ }
-
-// Порівнювач для альтернативного порядку: за сумою до сплати, від більшої до меншої.
-public class CostDescendingComparer : IComparer<RepairOrder>
-{
-    public int Compare(RepairOrder? a, RepairOrder? b)
+    // Файл PaidRepair.cs. Платний ремонт: запчастини плюс робота.
+    public class PaidRepair : RepairOrder
     {
-        if (a is null && b is null) return 0;
-        if (a is null) return 1;
-        if (b is null) return -1;
-        return b.GetTotal().CompareTo(a.GetTotal());   // операнди навмисно переставлено
+        public decimal PartsCost { get; set; }
+        public decimal LaborCost { get; set; }
+
+        public override string Kind => "Платний";
+        public override decimal GetTotal() => PartsCost + LaborCost;
+
+        protected override string ExtraToCsv()
+        {
+            var ci = CultureInfo.InvariantCulture;
+            return string.Join(';', PartsCost.ToString(ci), LaborCost.ToString(ci));
+        }
+    }
+
+    // Файл Diagnostics.cs. Діагностика: фіксована плата за огляд. Kind => "Діагностика",
+    // GetTotal() => FixedFee, ExtraToCsv() => FixedFee.ToString(ci).
+    public class Diagnostics : RepairOrder { public decimal FixedFee { get; set; } /* ... */ }
+
+    // Файл CostDescendingComparer.cs. Порівнювач для альтернативного порядку:
+    // за сумою до сплати, від більшої до меншої.
+    public class CostDescendingComparer : IComparer<RepairOrder>
+    {
+        public int Compare(RepairOrder? a, RepairOrder? b)
+        {
+            if (a is null && b is null) return 0;
+            if (a is null) return 1;
+            if (b is null) return -1;
+            return b.GetTotal().CompareTo(a.GetTotal());   // операнди навмисно переставлено
+        }
     }
 }
 ```
@@ -449,137 +564,141 @@ public class CostDescendingComparer : IComparer<RepairOrder>
 **Файл `CsvRepository.cs`** — реалізація сховища.
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
 
-namespace ServiceCenter;
-
-public class CsvRepository : IRepository<RepairOrder>
+namespace ServiceCenter
 {
-    private const string Header = "Тип;Id;Власник;Марка;Модель;Прийнято;Оцінка;Виконано;Додатково";
-
-    private readonly List<RepairOrder> items = new();
-    private readonly string path;
-
-    public CsvRepository(string fileName)
+    public class CsvRepository : IRepository<RepairOrder>
     {
-        string folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
-        Directory.CreateDirectory(folder);            // якщо папки немає — створити
-        path = Path.Combine(folder, fileName);
-    }
+        private const string Header = "Тип;Id;Власник;Марка;Модель;Прийнято;Оцінка;Виконано;Додатково";
 
-    public void Add(RepairOrder item)
-    {
-        if (item is null)
-            throw new ArgumentNullException(nameof(item), "Не можна додати порожнє посилання.");
-        if (item.Id <= 0) item.Id = NextId();
-        items.Add(item);
-    }
+        private readonly List<RepairOrder> items = new();
+        private readonly string path;
 
-    // Повертаємо копію списку: зовнішній код не має змоги
-    // додати чи видалити запис в обхід сховища.
-    public List<RepairOrder> GetAll() => new List<RepairOrder>(items);
-
-    public RepairOrder? GetById(int id)
-    {
-        foreach (var order in items)
-            if (order.Id == id) return order;
-        return null;
-    }
-
-    public bool Remove(int id)
-    {
-        var found = GetById(id);
-        if (found is null) return false;
-        items.Remove(found);
-        return true;
-    }
-
-    // Наступний вільний номер: на одиницю більший за найбільший наявний.
-    private int NextId()
-    {
-        int max = 0;
-        foreach (var order in items)
-            if (order.Id > max) max = order.Id;
-        return max + 1;
-    }
-
-    public void Save()
-    {
-        try
+        public CsvRepository(string fileName)
         {
-            var lines = new List<string> { Header };
+            string folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
+            Directory.CreateDirectory(folder);            // якщо папки немає — створити
+            path = Path.Combine(folder, fileName);
+        }
+
+        public void Add(RepairOrder item)
+        {
+            if (item is null)
+                throw new ArgumentNullException(nameof(item), "Не можна додати порожнє посилання.");
+            if (item.Id <= 0) item.Id = NextId();
+            items.Add(item);
+        }
+
+        // Повертаємо копію списку: зовнішній код не має змоги
+        // додати чи видалити запис в обхід сховища.
+        public List<RepairOrder> GetAll() => new List<RepairOrder>(items);
+
+        public RepairOrder? GetById(int id)
+        {
             foreach (var order in items)
-                lines.Add(order.ToCsv());
-            File.WriteAllLines(path, lines, Encoding.UTF8);
-            Console.WriteLine($"Збережено записів: {items.Count}. Файл: {path}");
-        }
-        catch (UnauthorizedAccessException)
-        { Console.WriteLine("Немає прав на запис у файл даних. Зміни не збережено."); }
-        catch (IOException ex)
-        { Console.WriteLine($"Помилка запису: {ex.Message}"); }
-    }
-
-    public void Load()
-    {
-        items.Clear();
-        if (!File.Exists(path))
-        {
-            Console.WriteLine("Файл даних не знайдено — починаємо з порожнього журналу.");
-            return;
-        }
-
-        try
-        {
-            string[] lines = File.ReadAllLines(path, Encoding.UTF8);
-            for (int i = 1; i < lines.Length; i++)          // рядок 0 — заголовок
-            {
-                if (string.IsNullOrWhiteSpace(lines[i])) continue;
-                var order = Parse(lines[i], i + 1);
-                if (order is not null) items.Add(order);
-            }
-            Console.WriteLine($"Завантажено записів: {items.Count}.");
-        }
-        catch (IOException ex)
-        { Console.WriteLine($"Помилка читання: {ex.Message}. Журнал порожній."); }
-    }
-
-    // Розбір одного рядка. Зіпсований рядок не валить програму:
-    // метод повідомляє про нього й повертає null.
-    private static RepairOrder? Parse(string line, int lineNumber)
-    {
-        var ci = CultureInfo.InvariantCulture;
-        string[] p = line.Split(';');
-
-        try
-        {
-            if (p.Length < 9) throw new FormatException("замало стовпців");
-
-            // Перший стовпець вирішує, який саме клас-нащадок відтворити.
-            RepairOrder order = p[0] switch
-            {
-                "Гарантійний" => new WarrantyRepair
-                    { WarrantyUntil = DateTime.ParseExact(p[8], "yyyy-MM-dd", ci) },
-                "Платний" => new PaidRepair
-                    { PartsCost = decimal.Parse(p[8], ci), LaborCost = decimal.Parse(p[9], ci) },
-                "Діагностика" => new Diagnostics
-                    { FixedFee = decimal.Parse(p[8], ci) },
-                _ => throw new FormatException($"невідомий тип «{p[0]}»")
-            };
-
-            order.Id = int.Parse(p[1], ci);
-            order.OwnerName = p[2];
-            order.Brand = p[3];
-            order.Model = p[4];
-            order.ReceivedDate = DateTime.ParseExact(p[5], "yyyy-MM-dd", ci);
-            order.RepairCost = decimal.Parse(p[6], ci);
-            order.IsDone = p[7] == "1";
-            return order;
-        }
-        catch (Exception ex) when (ex is FormatException or IndexOutOfRangeException or ArgumentException)
-        {
-            Console.WriteLine($"Рядок {lineNumber} пропущено: {ex.Message}");
+                if (order.Id == id) return order;
             return null;
+        }
+
+        public bool Remove(int id)
+        {
+            var found = GetById(id);
+            if (found is null) return false;
+            items.Remove(found);
+            return true;
+        }
+
+        // Наступний вільний номер: на одиницю більший за найбільший наявний.
+        private int NextId()
+        {
+            int max = 0;
+            foreach (var order in items)
+                if (order.Id > max) max = order.Id;
+            return max + 1;
+        }
+
+        public void Save()
+        {
+            try
+            {
+                var lines = new List<string> { Header };
+                foreach (var order in items)
+                    lines.Add(order.ToCsv());
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено записів: {items.Count}. Файл: {path}");
+            }
+            catch (UnauthorizedAccessException)
+            { Console.WriteLine("Немає прав на запис у файл даних. Зміни не збережено."); }
+            catch (IOException ex)
+            { Console.WriteLine($"Помилка запису: {ex.Message}"); }
+        }
+
+        public void Load()
+        {
+            items.Clear();
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("Файл даних не знайдено — починаємо з порожнього журналу.");
+                return;
+            }
+
+            try
+            {
+                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+                for (int i = 1; i < lines.Length; i++)          // рядок 0 — заголовок
+                {
+                    if (string.IsNullOrWhiteSpace(lines[i])) continue;
+                    var order = Parse(lines[i], i + 1);
+                    if (order is not null) items.Add(order);
+                }
+                Console.WriteLine($"Завантажено записів: {items.Count}.");
+            }
+            catch (IOException ex)
+            { Console.WriteLine($"Помилка читання: {ex.Message}. Журнал порожній."); }
+        }
+
+        // Розбір одного рядка. Зіпсований рядок не валить програму:
+        // метод повідомляє про нього й повертає null.
+        private static RepairOrder? Parse(string line, int lineNumber)
+        {
+            var ci = CultureInfo.InvariantCulture;
+            string[] p = line.Split(';');
+
+            try
+            {
+                if (p.Length < 9) throw new FormatException("замало стовпців");
+
+                // Перший стовпець вирішує, який саме клас-нащадок відтворити.
+                RepairOrder order = p[0] switch
+                {
+                    "Гарантійний" => new WarrantyRepair
+                        { WarrantyUntil = DateTime.ParseExact(p[8], "yyyy-MM-dd", ci) },
+                    "Платний" => new PaidRepair
+                        { PartsCost = decimal.Parse(p[8], ci), LaborCost = decimal.Parse(p[9], ci) },
+                    "Діагностика" => new Diagnostics
+                        { FixedFee = decimal.Parse(p[8], ci) },
+                    _ => throw new FormatException($"невідомий тип «{p[0]}»")
+                };
+
+                order.Id = int.Parse(p[1], ci);
+                order.OwnerName = p[2];
+                order.Brand = p[3];
+                order.Model = p[4];
+                order.ReceivedDate = DateTime.ParseExact(p[5], "yyyy-MM-dd", ci);
+                order.RepairCost = decimal.Parse(p[6], ci);
+                order.IsDone = p[7] == "1";
+                return order;
+            }
+            catch (Exception ex) when (ex is FormatException or IndexOutOfRangeException or ArgumentException)
+            {
+                Console.WriteLine($"Рядок {lineNumber} пропущено: {ex.Message}");
+                return null;
+            }
         }
     }
 }
@@ -588,66 +707,69 @@ public class CsvRepository : IRepository<RepairOrder>
 **Файл `Program.cs`** — меню; список тепер захований у сховищі.
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Text;
 
-namespace ServiceCenter;
-
-internal static class Program
+namespace ServiceCenter
 {
-    // Тип змінної — інтерфейс. Program не знає, що дані лежать саме в CSV.
-    private static readonly IRepository<RepairOrder> repo = new CsvRepository("orders.csv");
-
-    private static void Main()
+    internal class Program
     {
-        Console.OutputEncoding = Encoding.UTF8;
-        repo.Load();
+        // Тип змінної — інтерфейс. Program не знає, що дані лежать саме в CSV.
+        private static readonly IRepository<RepairOrder> repo = new CsvRepository("orders.csv");
 
-        bool running = true;
-        while (running)
+        static void Main(string[] args)
         {
-            Console.WriteLine("\n=== Сервісний центр: журнал заявок ===");
-            Console.WriteLine("1 — додати заявку\n2 — показати всі\n3 — знайти за номером\n" +
-                "4 — видалити заявку\n5 — упорядкувати за датою прийому\n" +
-                "6 — упорядкувати за сумою (спадання)\n0 — зберегти й вийти");
-            Console.Write("Ваш вибір: ");
+            Console.OutputEncoding = Encoding.UTF8;
+            repo.Load();
 
-            switch (Console.ReadLine())
+            bool running = true;
+            while (running)
             {
-                case "1": AddOrder(); break;
-                case "2": ShowAll(repo.GetAll()); break;
-                case "3": FindById(); break;
-                case "4": RemoveById(); break;
-                case "5": ShowSortedNatural(); break;
-                case "6": ShowSortedByCost(); break;
-                case "0": repo.Save(); running = false; break;
-                default: Console.WriteLine("Немає такого пункту меню."); break;
+                Console.WriteLine("\n=== Сервісний центр: журнал заявок ===");
+                Console.WriteLine("1 — додати заявку\n2 — показати всі\n3 — знайти за номером\n" +
+                    "4 — видалити заявку\n5 — упорядкувати за датою прийому\n" +
+                    "6 — упорядкувати за сумою (спадання)\n0 — зберегти й вийти");
+                Console.Write("Ваш вибір: ");
+
+                switch (Console.ReadLine())
+                {
+                    case "1": AddOrder(); break;
+                    case "2": ShowAll(repo.GetAll()); break;
+                    case "3": FindById(); break;
+                    case "4": RemoveById(); break;
+                    case "5": ShowSortedNatural(); break;
+                    case "6": ShowSortedByCost(); break;
+                    case "0": repo.Save(); running = false; break;
+                    default: Console.WriteLine("Немає такого пункту меню."); break;
+                }
             }
         }
+
+        // Методи AddOrder, ShowAll, FindById і RemoveById перенесено з ЛР14 майже дослівно:
+        // змінився лише один рядок у кожному — замість звертання до списку orders тепер
+        // викликається метод сховища repo.Add / repo.GetAll / repo.GetById / repo.Remove.
+        // ShowAll у циклі виводить кожен запис (ToString()) і підсумовує GetTotal().
+
+        // Природний порядок: Sort() без параметрів звертається до CompareTo().
+        private static void ShowSortedNatural()
+        {
+            var list = repo.GetAll();
+            list.Sort();
+            Console.WriteLine("-- за датою прийому --");
+            ShowAll(list);
+        }
+
+        // Альтернативний порядок: той самий Sort(), але з переданим IComparer.
+        private static void ShowSortedByCost()
+        {
+            var list = repo.GetAll();
+            list.Sort(new CostDescendingComparer());
+            Console.WriteLine("-- за сумою до сплати --");
+            ShowAll(list);
+        }
+
     }
-
-    // Методи AddOrder, ShowAll, FindById і RemoveById перенесено з ЛР14 майже дослівно:
-    // змінився лише один рядок у кожному — замість звертання до списку orders тепер
-    // викликається метод сховища repo.Add / repo.GetAll / repo.GetById / repo.Remove.
-    // ShowAll у циклі виводить кожен запис (ToString()) і підсумовує GetTotal().
-
-    // Природний порядок: Sort() без параметрів звертається до CompareTo().
-    private static void ShowSortedNatural()
-    {
-        var list = repo.GetAll();
-        list.Sort();
-        Console.WriteLine("-- за датою прийому --");
-        ShowAll(list);
-    }
-
-    // Альтернативний порядок: той самий Sort(), але з переданим IComparer.
-    private static void ShowSortedByCost()
-    {
-        var list = repo.GetAll();
-        list.Sort(new CostDescendingComparer());
-        Console.WriteLine("-- за сумою до сплати --");
-        ShowAll(list);
-    }
-
 }
 ```
 
@@ -730,7 +852,7 @@ internal static class Program
 3. Додайте в базовий клас абстрактну властивість `Kind` (назва різновиду рядком) і реалізуйте її в кожному нащадкові. Використайте її в `ToString()` замість жорстко вписаних назв.
 4. Оголосіть у базовому класі реалізацію `IComparable<ВашКлас>`: додайте інтерфейс у список після двокрапки й напишіть `CompareTo`. Оберіть змістовний природний порядок (за датою, за номером, за назвою) і поясніть вибір у звіті. Перевірте роботу `Sort()` без параметрів.
 5. Створіть окремий клас-порівнювач, що реалізує `IComparer<ВашКлас>` і задає **інший** порядок — за числовим полем, за спаданням. Додайте в меню два окремі пункти сортування.
-6. Створіть файл `Contracts.cs`: оголосіть інтерфейс `IHasId` і узагальнений `IRepository<T>` з обмеженням `where T : class, IHasId` та шістьма членами (`Add`, `GetAll`, `GetById`, `Remove`, `Save`, `Load`). Додайте `IHasId` до списку інтерфейсів базового класу.
+6. Створіть файли `IHasId.cs` та `IRepository.cs` (один тип — один файл): оголосіть інтерфейс `IHasId` і узагальнений `IRepository<T>` з обмеженням `where T : class, IHasId` та шістьма членами (`Add`, `GetAll`, `GetById`, `Remove`, `Save`, `Load`). Додайте `IHasId` до списку інтерфейсів базового класу.
 7. Реалізуйте клас `CsvRepository`, який тримає `List<ВашКлас>` у приватному полі, будує шлях через `Path.Combine` до папки `data` і вміє зберігати та завантажувати записи в UTF-8. Числа й дати перетворюйте з `CultureInfo.InvariantCulture`. Кожну файлову операцію обгорніть у `try/catch`, а зіпсований рядок пропускайте з повідомленням про його номер.
 8. Перепишіть `Program`: приберіть звідти список, оголосіть поле типу `IRepository<ВашКлас>`, викличте `Load()` на початку й `Save()` перед виходом. Переконайтеся, що жоден метод меню більше не звертається до `List` напряму.
 9. Перевірте роботу застосунку на трьох сценаріях: файлу немає; файл коректний; у файл вручну вписано зіпсований рядок і рядок з невідомим типом запису. Зафіксуйте вивід кожного сценарію для звіту.

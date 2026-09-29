@@ -72,22 +72,38 @@ LINQ (`Where`, `Select`, `OrderBy`) у цій роботі **не викорис
 Делегат оголошується як тип — поза методом, поряд із класами. Оголошення описує **сигнатуру**: типи параметрів і тип результату.
 
 ```csharp
-// тип «метод, що приймає два int і повертає int»
-public delegate int Operation(int a, int b);
-
-public static class MathOps
+// Файли Operation.cs та MathOps.cs
+namespace ServiceCenter
 {
-    public static int Add(int a, int b) => a + b;
-    public static int Multiply(int a, int b) => a * b;
+    // тип «метод, що приймає два int і повертає int»
+    public delegate int Operation(int a, int b);
+
+    public static class MathOps
+    {
+        public static int Add(int a, int b) => a + b;
+        public static int Multiply(int a, int b) => a * b;
+    }
 }
 ```
 
 ```csharp
-Operation op = MathOps.Add;      // без дужок: беремо сам метод, а не його результат
-Console.WriteLine(op(2, 3));     // виклик через делегат
+// Файл Program.cs
+using System;
 
-op = MathOps.Multiply;           // та сама змінна тепер зберігає інший метод
-Console.WriteLine(op(2, 3));
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Operation op = MathOps.Add;      // без дужок: беремо сам метод, а не його результат
+            Console.WriteLine(op(2, 3));     // виклик через делегат
+
+            op = MathOps.Multiply;           // та сама змінна тепер зберігає інший метод
+            Console.WriteLine(op(2, 3));
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -104,7 +120,7 @@ Console.WriteLine(op(2, 3));
 Це і є головне застосування делегатів. Порівняйте два підходи.
 
 ```csharp
-// БУЛО: два майже однакові методи
+// БУЛО: два майже однакові static-методи класу Program
 public static List<int> SelectEven(List<int> source)
 {
     var result = new List<int>();
@@ -120,24 +136,38 @@ public static List<int> SelectPositive(List<int> source)
         if (x > 0) result.Add(x);        // відрізняється лише цей рядок
     return result;
 }
+
 ```
 
+Повністю це має такий вигляд — допоміжний метод і точка входу в одному класі `Program`:
+
 ```csharp
-// СТАЛО: один метод, умова — параметр
-public static List<int> Select(List<int> source, Predicate<int> condition)
+// Файл Program.cs
+using System;
+using System.Collections.Generic;
+
+namespace ServiceCenter
 {
-    var result = new List<int>();
-    foreach (int x in source)
-        if (condition(x)) result.Add(x);   // виклик переданого методу
-    return result;
-}
-```
+    internal class Program
+    {
+        // СТАЛО: один метод, умова — параметр
+        public static List<int> Select(List<int> source, Predicate<int> condition)
+        {
+            var result = new List<int>();
+            foreach (int x in source)
+                if (condition(x)) result.Add(x);   // виклик переданого методу
+            return result;
+        }
 
-```csharp
-var numbers = new List<int> { -4, -1, 0, 3, 8, 15 };
-Console.WriteLine(string.Join(", ", Select(numbers, x => x % 2 == 0)));
-Console.WriteLine(string.Join(", ", Select(numbers, x => x > 0)));
-Console.WriteLine(string.Join(", ", Select(numbers, x => x > 0 && x % 3 == 0)));
+        static void Main(string[] args)
+        {
+            var numbers = new List<int> { -4, -1, 0, 3, 8, 15 };
+            Console.WriteLine(string.Join(", ", Select(numbers, x => x % 2 == 0)));
+            Console.WriteLine(string.Join(", ", Select(numbers, x => x > 0)));
+            Console.WriteLine(string.Join(", ", Select(numbers, x => x > 0 && x % 3 == 0)));
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -166,18 +196,31 @@ Console.WriteLine(string.Join(", ", Select(numbers, x => x > 0 && x % 3 == 0)));
 `Func` може мати до 16 параметрів: `Func<int, int, string>` — це «приймає два `int`, повертає `string`». Останній параметр у кутових дужках завжди означає **тип результату**.
 
 ```csharp
-Action<string> show = text => Console.WriteLine($">> {text}");
-Func<double, double> square = x => x * x;
-Predicate<string> isEmpty = s => string.IsNullOrWhiteSpace(s);
-Comparison<string> byLength = (a, b) => a.Length.CompareTo(b.Length);
+// Файл Program.cs
+using System;
+using System.Collections.Generic;
 
-show("привіт");
-Console.WriteLine(square(2.5));
-Console.WriteLine(isEmpty("   "));
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Action<string> show = text => Console.WriteLine($">> {text}");
+            Func<double, double> square = x => x * x;
+            Predicate<string> isEmpty = s => string.IsNullOrWhiteSpace(s);
+            Comparison<string> byLength = (a, b) => a.Length.CompareTo(b.Length);
 
-var words = new List<string> { "ноутбук", "мишка", "клавіатура" };
-words.Sort(byLength);                    // List.Sort уміє приймати Comparison<T>
-Console.WriteLine(string.Join(", ", words));
+            show("привіт");
+            Console.WriteLine(square(2.5));
+            Console.WriteLine(isEmpty("   "));
+
+            var words = new List<string> { "ноутбук", "мишка", "клавіатура" };
+            words.Sort(byLength);                    // List.Sort уміє приймати Comparison<T>
+            Console.WriteLine(string.Join(", ", words));
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -203,13 +246,25 @@ Predicate<int> isPositive = delegate (int x) { return x > 0; };
 Сучасний запис — **лямбда-вираз**: параметри, стрілка `=>`, тіло.
 
 ```csharp
-Predicate<int> isPositive = x => x > 0;                 // тіло-вираз, return не пишуть
-Func<int, int, int> add = (a, b) => a + b;              // два параметри — у дужках
-Action<string> log = message =>                          // тіло-блок, якщо дій кілька
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
 {
-    Console.WriteLine($"[{DateTime.Now:HH:mm}] {message}");
-    Console.WriteLine("---");
-};
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Predicate<int> isPositive = x => x > 0;                 // тіло-вираз, return не пишуть
+            Func<int, int, int> add = (a, b) => a + b;              // два параметри — у дужках
+            Action<string> log = message =>                         // тіло-блок, якщо дій кілька
+            {
+                Console.WriteLine($"[{DateTime.Now:HH:mm}] {message}");
+                Console.WriteLine("---");
+            };
+        }
+    }
+}
 ```
 
 Правила запису: один параметр — дужки не обов'язкові; тип параметра компілятор виводить із типу делегата; якщо тіло — один вираз, його значення й буде результатом.
@@ -217,12 +272,24 @@ Action<string> log = message =>                          // тіло-блок, �
 **Захоплення змінних.** Лямбда-вираз бачить змінні того методу, у якому його написано, і **запам'ятовує** їх — навіть якщо викликається пізніше.
 
 ```csharp
-decimal limit = 1000;
-Predicate<decimal> isExpensive = sum => sum > limit;   // limit захоплено
+// Файл Program.cs
+using System;
 
-Console.WriteLine(isExpensive(1500));     // True
-limit = 2000;                             // змінили змінну вже після створення лямбди
-Console.WriteLine(isExpensive(1500));     // False: лямбда бачить нове значення
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            decimal limit = 1000;
+            Predicate<decimal> isExpensive = sum => sum > limit;   // limit захоплено
+
+            Console.WriteLine(isExpensive(1500));     // True
+            limit = 2000;                             // змінили змінну вже після створення лямбди
+            Console.WriteLine(isExpensive(1500));     // False: лямбда бачить нове значення
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -239,13 +306,25 @@ False
 Змінна-делегат може зберігати **не один метод, а список методів**. Додають метод оператором `+=`, прибирають `-=`. Виклик такої змінної виконує всі методи по черзі, у порядку додавання.
 
 ```csharp
-Action<string> notify = text => Console.WriteLine($"Консоль: {text}");
-notify += text => Console.WriteLine($"Файл:    {text}");
-notify += text => Console.WriteLine($"Пошта:   {text}");
+// Файл Program.cs
+using System;
 
-notify("заявку закрито");
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Action<string> notify = text => Console.WriteLine($"Консоль: {text}");
+            notify += text => Console.WriteLine($"Файл:    {text}");
+            notify += text => Console.WriteLine($"Пошта:   {text}");
 
-notify -= text => Console.WriteLine($"Пошта:   {text}");   // так НЕ спрацює
+            notify("заявку закрито");
+
+            notify -= text => Console.WriteLine($"Пошта:   {text}");   // так НЕ спрацює
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -284,47 +363,68 @@ notify -= text => Console.WriteLine($"Пошта:   {text}");   // так НЕ �
 Стандартний зразок .NET: тип події — `EventHandler<TArgs>`, де `TArgs` — клас із даними події, успадкований від `EventArgs`.
 
 ```csharp
-// 1. Клас аргументів події: що саме сталося
-public class OrderChangedEventArgs : EventArgs
-{
-    public string Action { get; }
-    public string Description { get; }
-    public DateTime Moment { get; }
+// 1. Клас аргументів події: що саме сталося. Файл OrderChangedEventArgs.cs
+using System;
 
-    public OrderChangedEventArgs(string action, string description)
+namespace ServiceCenter
+{
+    public class OrderChangedEventArgs : EventArgs
     {
-        Action = action;
-        Description = description;
-        Moment = DateTime.Now;
+        public string Action { get; }
+        public string Description { get; }
+        public DateTime Moment { get; }
+
+        public OrderChangedEventArgs(string action, string description)
+        {
+            Action = action;
+            Description = description;
+            Moment = DateTime.Now;
+        }
     }
 }
 ```
 
 ```csharp
-// 2. Видавець
-public class Publisher
+// 2. Видавець. Файл Publisher.cs
+using System;
+
+namespace ServiceCenter
 {
-    public event EventHandler<OrderChangedEventArgs>? Changed;
+    public class Publisher
+    {
+        public event EventHandler<OrderChangedEventArgs>? Changed;
 
-    // Метод-збудник. Знак ?. — перевірка «чи є хоч один передплатник»:
-    // без неї виклик події без передплатників дає NullReferenceException.
-    protected virtual void OnChanged(string action, string description) =>
-        Changed?.Invoke(this, new OrderChangedEventArgs(action, description));
+        // Метод-збудник. Знак ?. — перевірка «чи є хоч один передплатник»:
+        // без неї виклик події без передплатників дає NullReferenceException.
+        protected virtual void OnChanged(string action, string description) =>
+            Changed?.Invoke(this, new OrderChangedEventArgs(action, description));
 
-    public void DoWork() => OnChanged("робота", "щось змінилося");
+        public void DoWork() => OnChanged("робота", "щось змінилося");
+    }
 }
 ```
 
 ```csharp
-// 3. Передплатник — звичайний метод із сигнатурою (object?, TArgs)
-static void Report(object? sender, OrderChangedEventArgs e) =>
-    Console.WriteLine($"[{e.Moment:HH:mm:ss}] {e.Action}: {e.Description}");
+// 3. Передплатник — звичайний метод із сигнатурою (object?, TArgs). Файл Program.cs
+using System;
 
-var publisher = new Publisher();
-publisher.Changed += Report;        // підписка
-publisher.DoWork();
-publisher.Changed -= Report;        // відписка
-publisher.DoWork();                 // тепер нічого не виводиться
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Report(object? sender, OrderChangedEventArgs e) =>
+            Console.WriteLine($"[{e.Moment:HH:mm:ss}] {e.Action}: {e.Description}");
+
+        static void Main(string[] args)
+        {
+            var publisher = new Publisher();
+            publisher.Changed += Report;        // підписка
+            publisher.DoWork();
+            publisher.Changed -= Report;        // відписка
+            publisher.DoWork();                 // тепер нічого не виводиться
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -344,20 +444,23 @@ publisher.DoWork();                 // тепер нічого не виводи
 **Файл `OrderChangedEventArgs.cs`** — дані події.
 
 ```csharp
-namespace ServiceCenter;
+using System;
 
-// Що передається передплатникам разом із подією.
-public class OrderChangedEventArgs : EventArgs
+namespace ServiceCenter
 {
-    public string Action { get; }            // "Додано", "Видалено", "Збережено"
-    public string Description { get; }       // короткий опис запису
-    public DateTime Moment { get; }          // коли саме сталося
-
-    public OrderChangedEventArgs(string action, string description)
+    // Що передається передплатникам разом із подією.
+    public class OrderChangedEventArgs : EventArgs
     {
-        Action = action;
-        Description = description;
-        Moment = DateTime.Now;
+        public string Action { get; }            // "Додано", "Видалено", "Збережено"
+        public string Description { get; }       // короткий опис запису
+        public DateTime Moment { get; }          // коли саме сталося
+
+        public OrderChangedEventArgs(string action, string description)
+        {
+            Action = action;
+            Description = description;
+            Moment = DateTime.Now;
+        }
     }
 }
 ```
@@ -365,56 +468,60 @@ public class OrderChangedEventArgs : EventArgs
 **Файл `CsvRepository.cs`** — доповнення до класу з ЛР15 (решта методів без змін).
 
 ```csharp
-namespace ServiceCenter;
+using System;
+using System.Collections.Generic;
 
-public class CsvRepository : IRepository<RepairOrder>
+namespace ServiceCenter
 {
-    // ... items, path, конструктор, GetAll, GetById, Save, Load, Parse — з ЛР15
-
-    // ПОДІЯ. Модифікатор event означає: ззовні дозволено лише += та -=.
-    public event EventHandler<OrderChangedEventArgs>? OrderChanged;
-
-    // Метод-збудник. Оператор ?. рятує від NullReferenceException,
-    // коли на подію ніхто не підписався.
-    protected virtual void OnOrderChanged(string action, RepairOrder order) =>
-        OrderChanged?.Invoke(this, new OrderChangedEventArgs(
-            action, $"№{order.Id} {order.Kind} {order.OwnerName} {order.Brand}"));
-
-    public void Add(RepairOrder item)
+    public class CsvRepository : IRepository<RepairOrder>
     {
-        if (item is null)
-            throw new ArgumentNullException(nameof(item));
-        if (item.Id <= 0) item.Id = NextId();
-        items.Add(item);
-        OnOrderChanged("Додано", item);          // сховище лише повідомляє
-    }
+        // ... items, path, конструктор, GetAll, GetById, Save, Load, Parse — з ЛР15
 
-    public bool Remove(int id)
-    {
-        var found = GetById(id);
-        if (found is null) return false;
-        items.Remove(found);
-        OnOrderChanged("Видалено", found);
-        return true;
-    }
+        // ПОДІЯ. Модифікатор event означає: ззовні дозволено лише += та -=.
+        public event EventHandler<OrderChangedEventArgs>? OrderChanged;
 
-    // ОДИН метод пошуку замість п'яти. Умову передають параметром.
-    public List<RepairOrder> Find(Predicate<RepairOrder> match)
-    {
-        if (match is null) throw new ArgumentNullException(nameof(match));
-        var result = new List<RepairOrder>();
-        foreach (var order in items)
-            if (match(order)) result.Add(order);
-        return result;
-        // те саме одним рядком: return items.FindAll(match);
-    }
+        // Метод-збудник. Оператор ?. рятує від NullReferenceException,
+        // коли на подію ніхто не підписався.
+        protected virtual void OnOrderChanged(string action, RepairOrder order) =>
+            OrderChanged?.Invoke(this, new OrderChangedEventArgs(
+                action, $"№{order.Id} {order.Kind} {order.OwnerName} {order.Brand}"));
 
-    // Сортування за будь-яким правилом, без окремого класу-порівнювача.
-    public List<RepairOrder> GetSorted(Comparison<RepairOrder> comparison)
-    {
-        var copy = new List<RepairOrder>(items);
-        copy.Sort(comparison);
-        return copy;
+        public void Add(RepairOrder item)
+        {
+            if (item is null)
+                throw new ArgumentNullException(nameof(item));
+            if (item.Id <= 0) item.Id = NextId();
+            items.Add(item);
+            OnOrderChanged("Додано", item);          // сховище лише повідомляє
+        }
+
+        public bool Remove(int id)
+        {
+            var found = GetById(id);
+            if (found is null) return false;
+            items.Remove(found);
+            OnOrderChanged("Видалено", found);
+            return true;
+        }
+
+        // ОДИН метод пошуку замість п'яти. Умову передають параметром.
+        public List<RepairOrder> Find(Predicate<RepairOrder> match)
+        {
+            if (match is null) throw new ArgumentNullException(nameof(match));
+            var result = new List<RepairOrder>();
+            foreach (var order in items)
+                if (match(order)) result.Add(order);
+            return result;
+            // те саме одним рядком: return items.FindAll(match);
+        }
+
+        // Сортування за будь-яким правилом, без окремого класу-порівнювача.
+        public List<RepairOrder> GetSorted(Comparison<RepairOrder> comparison)
+        {
+            var copy = new List<RepairOrder>(items);
+            copy.Sort(comparison);
+            return copy;
+        }
     }
 }
 ```
@@ -422,147 +529,153 @@ public class CsvRepository : IRepository<RepairOrder>
 **Файл `Logger.cs`** — передплатник, який веде журнал.
 
 ```csharp
+using System;
+using System.IO;
 using System.Text;
 
-namespace ServiceCenter;
-
-// Клас нічого не знає про сховище. Він лише вміє записати те,
-// що йому передали в аргументах події.
-public class Logger
+namespace ServiceCenter
 {
-    private readonly string path;
-
-    public Logger(string fileName) =>
-        path = Path.Combine(Directory.GetCurrentDirectory(), "data", fileName);
-
-    // Сигнатура точно відповідає EventHandler<OrderChangedEventArgs>.
-    public void Write(object? sender, OrderChangedEventArgs e)
+    // Клас нічого не знає про сховище. Він лише вміє записати те,
+    // що йому передали в аргументах події.
+    public class Logger
     {
-        string line = $"{e.Moment:yyyy-MM-dd HH:mm:ss}  {e.Action,-10} {e.Description}";
-        try
-        {
-            File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8);
-        }
-        catch (IOException ex)
-        {
-            Console.WriteLine($"Журнал не оновлено: {ex.Message}");
-        }
-    }
+        private readonly string path;
 
-    // Другий передплатник тієї самої події — вивід на екран.
-    public static void Show(object? sender, OrderChangedEventArgs e) =>
-        Console.WriteLine($"   [журнал] {e.Action}: {e.Description}");
+        public Logger(string fileName) =>
+            path = Path.Combine(Directory.GetCurrentDirectory(), "data", fileName);
+
+        // Сигнатура точно відповідає EventHandler<OrderChangedEventArgs>.
+        public void Write(object? sender, OrderChangedEventArgs e)
+        {
+            string line = $"{e.Moment:yyyy-MM-dd HH:mm:ss}  {e.Action,-10} {e.Description}";
+            try
+            {
+                File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8);
+            }
+            catch (IOException ex)
+            {
+                Console.WriteLine($"Журнал не оновлено: {ex.Message}");
+            }
+        }
+
+        // Другий передплатник тієї самої події — вивід на екран.
+        public static void Show(object? sender, OrderChangedEventArgs e) =>
+            Console.WriteLine($"   [журнал] {e.Action}: {e.Description}");
+    }
 }
 ```
 
 **Файл `Program.cs`** — меню-словник і пошук лямбдами.
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Text;
 
-namespace ServiceCenter;
-
-internal static class Program
+namespace ServiceCenter
 {
-    private static readonly CsvRepository repo = new CsvRepository("orders.csv");
-    private static readonly Dictionary<string, Action> menu = new();
-    private static bool running = true;
-
-    private static void Main()
+    internal class Program
     {
-        Console.OutputEncoding = Encoding.UTF8;
+        private static readonly CsvRepository repo = new CsvRepository("orders.csv");
+        private static readonly Dictionary<string, Action> menu = new();
+        private static bool running = true;
 
-        // Підписка двох передплатників на одну подію.
-        var logger = new Logger("log.txt");
-        repo.OrderChanged += logger.Write;        // пише у файл
-        repo.OrderChanged += Logger.Show;         // виводить на екран
-
-        repo.Load();
-        BuildMenu();
-
-        while (running)
+        static void Main(string[] args)
         {
-            Console.WriteLine("\n=== Сервісний центр: журнал заявок ===");
-            foreach (string line in MenuLines)
-                Console.WriteLine(line);
-            Console.Write("Ваш вибір: ");
+            Console.OutputEncoding = Encoding.UTF8;
 
-            string choice = Console.ReadLine() ?? "";
-            if (menu.TryGetValue(choice, out Action? action))
-                action();                          // виклик збереженого методу
-            else
-                Console.WriteLine("Немає такого пункту меню.");
+            // Підписка двох передплатників на одну подію.
+            var logger = new Logger("log.txt");
+            repo.OrderChanged += logger.Write;        // пише у файл
+            repo.OrderChanged += Logger.Show;         // виводить на екран
+
+            repo.Load();
+            BuildMenu();
+
+            while (running)
+            {
+                Console.WriteLine("\n=== Сервісний центр: журнал заявок ===");
+                foreach (string line in MenuLines)
+                    Console.WriteLine(line);
+                Console.Write("Ваш вибір: ");
+
+                string choice = Console.ReadLine() ?? "";
+                if (menu.TryGetValue(choice, out Action? action))
+                    action();                          // виклик збереженого методу
+                else
+                    Console.WriteLine("Немає такого пункту меню.");
+            }
         }
-    }
 
-    // Підписи пунктів — окремим масивом: словник не гарантує порядку перебору.
-    private static readonly string[] MenuLines =
-    {
-        "1 — додати заявку", "2 — показати всі", "3 — пошук за власником",
-        "4 — пошук: незавершені понад 7 днів", "5 — пошук: сума понад задану",
-        "6 — сортувати за датою прийому", "7 — сортувати за сумою (спадання)",
-        "8 — сортувати за прізвищем власника", "9 — видалити заявку",
-        "0 — зберегти й вийти",
-    };
-
-    // Меню — словник «клавіша → дія». Додати пункт тепер означає
-    // дописати один рядок, а не нову гілку switch.
-    private static void BuildMenu()
-    {
-        menu["1"] = AddOrder;
-        menu["2"] = () => Show(repo.GetAll());
-        menu["3"] = FindByOwner;
-        menu["4"] = () => Show(repo.Find(o => !o.IsDone && o.DaysInService > 7));
-        menu["5"] = FindByTotal;
-        menu["6"] = () => Show(repo.GetSorted((a, b) => a.ReceivedDate.CompareTo(b.ReceivedDate)));
-        menu["7"] = () => Show(repo.GetSorted((a, b) => b.GetTotal().CompareTo(a.GetTotal())));
-        menu["8"] = () => Show(repo.GetSorted((a, b) =>
-                        string.Compare(a.OwnerName, b.OwnerName, StringComparison.CurrentCulture)));
-        menu["9"] = RemoveOrder;
-        menu["0"] = () => { repo.Save(); running = false; };
-    }
-
-    // Пошук за підрядком у прізвищі: умова — лямбда, що захоплює введений текст.
-    private static void FindByOwner()
-    {
-        Console.Write("Прізвище або його частина: ");
-        string text = (Console.ReadLine() ?? "").Trim();
-        Show(repo.Find(o => o.OwnerName.Contains(text, StringComparison.CurrentCultureIgnoreCase)));
-    }
-
-    // Пошук за сумою: лямбда захоплює локальну змінну limit.
-    private static void FindByTotal()
-    {
-        Console.Write("Сума понад: ");
-        if (!decimal.TryParse(Console.ReadLine(), out decimal limit))
+        // Підписи пунктів — окремим масивом: словник не гарантує порядку перебору.
+        private static readonly string[] MenuLines =
         {
-            Console.WriteLine("Потрібне число.");
-            return;
-        }
-        Show(repo.Find(o => o.GetTotal() > limit));
-    }
+            "1 — додати заявку", "2 — показати всі", "3 — пошук за власником",
+            "4 — пошук: незавершені понад 7 днів", "5 — пошук: сума понад задану",
+            "6 — сортувати за датою прийому", "7 — сортувати за сумою (спадання)",
+            "8 — сортувати за прізвищем власника", "9 — видалити заявку",
+            "0 — зберегти й вийти",
+        };
 
-    private static void Show(List<RepairOrder> list)
-    {
-        if (list.Count == 0) { Console.WriteLine("Нічого не знайдено."); return; }
-        decimal sum = 0;
-        foreach (var order in list)
+        // Меню — словник «клавіша → дія». Додати пункт тепер означає
+        // дописати один рядок, а не нову гілку switch.
+        private static void BuildMenu()
         {
-            Console.WriteLine(order);
-            sum += order.GetTotal();
+            menu["1"] = AddOrder;
+            menu["2"] = () => Show(repo.GetAll());
+            menu["3"] = FindByOwner;
+            menu["4"] = () => Show(repo.Find(o => !o.IsDone && o.DaysInService > 7));
+            menu["5"] = FindByTotal;
+            menu["6"] = () => Show(repo.GetSorted((a, b) => a.ReceivedDate.CompareTo(b.ReceivedDate)));
+            menu["7"] = () => Show(repo.GetSorted((a, b) => b.GetTotal().CompareTo(a.GetTotal())));
+            menu["8"] = () => Show(repo.GetSorted((a, b) =>
+                            string.Compare(a.OwnerName, b.OwnerName, StringComparison.CurrentCulture)));
+            menu["9"] = RemoveOrder;
+            menu["0"] = () => { repo.Save(); running = false; };
         }
-        Console.WriteLine($"Знайдено заявок: {list.Count}, на суму {sum:F2} грн");
-    }
 
-    private static void RemoveOrder()
-    {
-        Console.Write("Номер заявки: ");
-        if (int.TryParse(Console.ReadLine(), out int id))
-            Console.WriteLine(repo.Remove(id) ? "Заявку видалено." : "Заявку не знайдено.");
-    }
+        // Пошук за підрядком у прізвищі: умова — лямбда, що захоплює введений текст.
+        private static void FindByOwner()
+        {
+            Console.Write("Прізвище або його частина: ");
+            string text = (Console.ReadLine() ?? "").Trim();
+            Show(repo.Find(o => o.OwnerName.Contains(text, StringComparison.CurrentCultureIgnoreCase)));
+        }
 
-    // AddOrder — з ЛР15 без змін: створює потрібного нащадка й викликає repo.Add(order).
-    // Повідомлення в журнал тепер з'являється саме собою, бо Add збуджує подію.
+        // Пошук за сумою: лямбда захоплює локальну змінну limit.
+        private static void FindByTotal()
+        {
+            Console.Write("Сума понад: ");
+            if (!decimal.TryParse(Console.ReadLine(), out decimal limit))
+            {
+                Console.WriteLine("Потрібне число.");
+                return;
+            }
+            Show(repo.Find(o => o.GetTotal() > limit));
+        }
+
+        private static void Show(List<RepairOrder> list)
+        {
+            if (list.Count == 0) { Console.WriteLine("Нічого не знайдено."); return; }
+            decimal sum = 0;
+            foreach (var order in list)
+            {
+                Console.WriteLine(order);
+                sum += order.GetTotal();
+            }
+            Console.WriteLine($"Знайдено заявок: {list.Count}, на суму {sum:F2} грн");
+        }
+
+        private static void RemoveOrder()
+        {
+            Console.Write("Номер заявки: ");
+            if (int.TryParse(Console.ReadLine(), out int id))
+                Console.WriteLine(repo.Remove(id) ? "Заявку видалено." : "Заявку не знайдено.");
+        }
+
+        // AddOrder — з ЛР15 без змін: створює потрібного нащадка й викликає repo.Add(order).
+        // Повідомлення в журнал тепер з'являється саме собою, бо Add збуджує подію.
+    }
 }
 ```
 
@@ -664,9 +777,23 @@ internal static class Program
 Реалізуйте **складені умови пошуку**, не змінюючи методу `Find`. Напишіть три допоміжні методи, які приймають предикати й повертають новий предикат:
 
 ```csharp
-public static Predicate<T> And<T>(Predicate<T> a, Predicate<T> b) => x => a(x) && b(x);
-public static Predicate<T> Or<T>(Predicate<T> a, Predicate<T> b)  => x => a(x) || b(x);
-public static Predicate<T> Not<T>(Predicate<T> a)                 => x => !a(x);
+// Файл Program.cs — три static-методи класу Program поруч із Main
+using System;
+
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        public static Predicate<T> And<T>(Predicate<T> a, Predicate<T> b) => x => a(x) && b(x);
+        public static Predicate<T> Or<T>(Predicate<T> a, Predicate<T> b)  => x => a(x) || b(x);
+        public static Predicate<T> Not<T>(Predicate<T> a)                 => x => !a(x);
+
+        static void Main(string[] args)
+        {
+            // ... меню проєкту ...
+        }
+    }
+}
 ```
 
 Додайте в меню пункт «розширений пошук», де користувач послідовно обирає одну-дві прості умови й спосіб їх поєднання, після чого програма складає з них один предикат і передає його в `Find`.

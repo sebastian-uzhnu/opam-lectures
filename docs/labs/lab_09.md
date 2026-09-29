@@ -20,7 +20,20 @@ title: "Лабораторна робота №9. Реалізація алго�
 в таблицю й зіставити їх із теоретичною оцінкою складності.
 
 ## Тривалість
-2 академічні години.
+2 академічні години (60 хвилин роботи за комп'ютером).
+
+| Етап | Хвилин |
+|---|---|
+| Створення проєкту `Lab09`, читання свого варіанта | 5 |
+| Рівень А — три базові пункти (допоміжні методи, сортування, пошук) | 20 |
+| Рівень Б — межові дані та звірка з `Array.Sort` і `Array.BinarySearch` | 10 |
+| Дослідницька частина: три запуски, вимірювання, дві таблиці | 15 |
+| Висновок і оформлення звіту | 10 |
+| **Разом** | **60** |
+
+Захист (контрольні питання) до цих 60 хвилин не входить — він відбувається
+на початку наступного заняття. **Додаткове завдання виконується вдома**, як
+і остаточне оформлення звіту, якщо студент не встиг на занятті.
 
 ## Обладнання та програмне забезпечення
 Персональний комп'ютер, .NET 8 SDK, будь-яке середовище розробки або текстовий
@@ -42,26 +55,37 @@ title: "Лабораторна робота №9. Реалізація алго�
 Якщо метод нічого не повертає, типом результату є `void`.
 
 ```csharp
-// Метод, що повертає значення
-static int Sum(int[] data)
+using System;
+
+namespace Lab09
 {
-    int total = 0;
-    foreach (int x in data)
+    internal class Program
     {
-        total += x;
+        static void Main(string[] args)
+        {
+            int[] marks = [5, 4, 5, 3];
+            PrintArray("Оцінки", marks);
+            Console.WriteLine($"Сума = {Sum(marks)}");
+        }
+
+        // Метод, що повертає значення
+        static int Sum(int[] data)
+        {
+            int total = 0;
+            foreach (int x in data)
+            {
+                total += x;
+            }
+            return total;      // повертає результат і завершує метод
+        }
+
+        // Метод, що нічого не повертає, а лише виконує дію
+        static void PrintArray(string title, int[] data)
+        {
+            Console.WriteLine($"{title}: {string.Join(", ", data)}");
+        }
     }
-    return total;      // повертає результат і завершує метод
 }
-
-// Метод, що нічого не повертає, а лише виконує дію
-static void PrintArray(string title, int[] data)
-{
-    Console.WriteLine($"{title}: {string.Join(", ", data)}");
-}
-
-int[] marks = [5, 4, 5, 3];
-PrintArray("Оцінки", marks);
-Console.WriteLine($"Сума = {Sum(marks)}");
 ```
 
 Вивід:
@@ -76,6 +100,10 @@ Console.WriteLine($"Сума = {Sum(marks)}");
 означає, що метод належить самій програмі, а не окремому об'єкту; власні класи
 й нестатичні методи з'являться у ЛР13.
 
+Усі власні методи оголошують **усередині класу `Program`, поруч із `Main`**, —
+саме так подано всі приклади далі. Якщо нижче наведено лише окремий метод
+без обгортки, його слід розмістити в класі `Program` поряд із `Main`.
+
 ### 2. Як передаються аргументи
 
 | Спосіб | Оголошення | Що відбувається |
@@ -89,28 +117,39 @@ Console.WriteLine($"Сума = {Sum(marks)}");
 змінює масив викликача — окреме слово `ref` для цього не потрібне.
 
 ```csharp
-static void Swap(ref int first, ref int second)
-{
-    (first, second) = (second, first);
-}
+using System;
 
-// Два результати з одного методу — класичний випадок для out
-static void FindMinMax(int[] data, out int min, out int max)
+namespace Lab09
 {
-    min = data[0];
-    max = data[0];
-    for (int i = 1; i < data.Length; i++)
+    internal class Program
     {
-        if (data[i] < min) min = data[i];
-        if (data[i] > max) max = data[i];
+        static void Main(string[] args)
+        {
+            int x = 10, y = 20;
+            Swap(ref x, ref y);
+            Console.WriteLine($"x = {x}, y = {y}");
+            FindMinMax([7, 2, 9, 4], out int low, out int high);
+            Console.WriteLine($"min = {low}, max = {high}");
+        }
+
+        static void Swap(ref int first, ref int second)
+        {
+            (first, second) = (second, first);
+        }
+
+        // Два результати з одного методу — класичний випадок для out
+        static void FindMinMax(int[] data, out int min, out int max)
+        {
+            min = data[0];
+            max = data[0];
+            for (int i = 1; i < data.Length; i++)
+            {
+                if (data[i] < min) min = data[i];
+                if (data[i] > max) max = data[i];
+            }
+        }
     }
 }
-
-int x = 10, y = 20;
-Swap(ref x, ref y);
-Console.WriteLine($"x = {x}, y = {y}");
-FindMinMax([7, 2, 9, 4], out int low, out int high);
-Console.WriteLine($"min = {low}, max = {high}");
 ```
 
 Вивід:
@@ -130,25 +169,36 @@ min = 2, max = 9
 потрібний. Це єдиний спосіб, якщо про порядок даних нічого не відомо.
 
 ```csharp
-static int LinearSearch(int[] data, int key, out int comparisons)
+using System;
+
+namespace Lab09
 {
-    comparisons = 0;
-    for (int i = 0; i < data.Length; i++)
+    internal class Program
     {
-        comparisons++;
-        if (data[i] == key)
+        static void Main(string[] args)
         {
-            return i;          // знайшли — одразу виходимо
+            int[] queue = [41, 17, 88, 5, 23, 60];
+            int pos = LinearSearch(queue, 23, out int steps);
+            Console.WriteLine($"Індекс = {pos}, порівнянь = {steps}");
+            pos = LinearSearch(queue, 99, out steps);
+            Console.WriteLine($"Індекс = {pos}, порівнянь = {steps}");
+        }
+
+        static int LinearSearch(int[] data, int key, out int comparisons)
+        {
+            comparisons = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                comparisons++;
+                if (data[i] == key)
+                {
+                    return i;          // знайшли — одразу виходимо
+                }
+            }
+            return -1;                 // домовленість: -1 означає "не знайдено"
         }
     }
-    return -1;                 // домовленість: -1 означає "не знайдено"
 }
-
-int[] queue = [41, 17, 88, 5, 23, 60];
-int pos = LinearSearch(queue, 23, out int steps);
-Console.WriteLine($"Індекс = {pos}, порівнянь = {steps}");
-pos = LinearSearch(queue, 99, out steps);
-Console.WriteLine($"Індекс = {pos}, порівнянь = {steps}");
 ```
 
 Вивід:
@@ -168,26 +218,38 @@ Console.WriteLine($"Індекс = {pos}, порівнянь = {steps}");
 висновок «шукане менше за середній елемент, отже, воно ліворуч» не має підстав.
 
 ```csharp
-static int BinarySearch(int[] sorted, int key, out int comparisons)
+using System;
+
+namespace Lab09
 {
-    comparisons = 0;
-    int left = 0;
-    int right = sorted.Length - 1;
-
-    while (left <= right)
+    internal class Program
     {
-        int middle = left + (right - left) / 2;  // так безпечніше, ніж (left+right)/2
-        comparisons++;
+        static void Main(string[] args)
+        {
+            int[] prices = [5, 17, 23, 41, 60, 88, 95, 120];
+            Console.WriteLine(BinarySearch(prices, 88, out int c) + $", порівнянь {c}");
+        }
 
-        if (sorted[middle] == key) return middle;
-        if (sorted[middle] < key) left = middle + 1;   // шукане праворуч
-        else right = middle - 1;                       // шукане ліворуч
+        static int BinarySearch(int[] sorted, int key, out int comparisons)
+        {
+            comparisons = 0;
+            int left = 0;
+            int right = sorted.Length - 1;
+
+            while (left <= right)
+            {
+                // так безпечніше, ніж (left + right) / 2
+                int middle = left + (right - left) / 2;
+                comparisons++;
+
+                if (sorted[middle] == key) return middle;
+                if (sorted[middle] < key) left = middle + 1;   // шукане праворуч
+                else right = middle - 1;                       // шукане ліворуч
+            }
+            return -1;
+        }
     }
-    return -1;
 }
-
-int[] prices = [5, 17, 23, 41, 60, 88, 95, 120];
-Console.WriteLine(BinarySearch(prices, 88, out int c) + $", порівнянь {c}");
 ```
 
 Вивід:
@@ -396,13 +458,24 @@ static void InsertionSort(int[] data, out int comparisons, out int shifts)
 | `Array.IndexOf(a, key)` | `O(n)` | лінійний пошук, порядок не потрібен |
 
 ```csharp
-int[] a = [60, 17, 95, 5, 41];
-Array.Sort(a);
-Console.WriteLine(string.Join(", ", a));
+using System;
 
-int found = Array.BinarySearch(a, 41);
-int missing = Array.BinarySearch(a, 50);
-Console.WriteLine($"41 -> {found};  50 -> {missing}");
+namespace Lab09
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int[] a = [60, 17, 95, 5, 41];
+            Array.Sort(a);
+            Console.WriteLine(string.Join(", ", a));
+
+            int found = Array.BinarySearch(a, 41);
+            int missing = Array.BinarySearch(a, 50);
+            Console.WriteLine($"41 -> {found};  50 -> {missing}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -445,121 +518,133 @@ Console.WriteLine($"41 -> {found};  50 -> {missing}");
 // Лабораторна робота №9. Приклад виконання.
 // Порівняння сортувань і пошуків на результатах забігу.
 
-int[] sizes = [10, 100, 1000];
+using System;
 
-Console.WriteLine($"{"n",6}{"вибір: пор.",14}{"вибір: обм.",13}" +
-                  $"{"вставки: пор.",16}{"вставки: зсув.",16}");
-
-foreach (int n in sizes)
+namespace Lab09
 {
-    int[] original = CreateRandom(n, 900, 3600);   // час забігу в секундах
-
-    int[] forSelection = (int[])original.Clone();
-    SelectionSort(forSelection, out int selCompare, out int selSwap);
-
-    int[] forInsertion = (int[])original.Clone();
-    InsertionSort(forInsertion, out int insCompare, out int insShift);
-
-    Console.WriteLine($"{n,6}{selCompare,14}{selSwap,13}{insCompare,16}{insShift,16}");
-}
-
-// --- Демонстрація на маленькому масиві ---
-int[] demo = CreateRandom(10, 900, 3600);
-PrintArray("Вихідний масив", demo);
-
-int[] sorted = (int[])demo.Clone();
-SelectionSort(sorted, out _, out _);      // символ _ відкидає непотрібний результат
-PrintArray("Упорядкований ", sorted);
-
-int key = sorted[7];                      // свідомо шукаємо наявне значення
-int linearIndex = LinearSearch(sorted, key, out int linearSteps);
-int binaryIndex = BinarySearch(sorted, key, out int binarySteps);
-
-Console.WriteLine($"Шукаємо {key}:");
-Console.WriteLine($"  лінійний пошук: індекс {linearIndex}, порівнянь {linearSteps}");
-Console.WriteLine($"  бінарний пошук: індекс {binaryIndex}, порівнянь {binarySteps}");
-
-// ================== МЕТОДИ ==================
-
-static int[] CreateRandom(int size, int minValue, int maxValue)
-{
-    int[] result = new int[size];
-    for (int i = 0; i < result.Length; i++)
+    internal class Program
     {
-        result[i] = Random.Shared.Next(minValue, maxValue + 1);
-    }
-    return result;
-}
-
-static void PrintArray(string title, int[] data)
-{
-    Console.WriteLine($"{title}: {string.Join(", ", data)}");
-}
-
-static void SelectionSort(int[] data, out int comparisons, out int swaps)
-{
-    comparisons = 0;
-    swaps = 0;
-    for (int i = 0; i < data.Length - 1; i++)
-    {
-        int minIndex = i;
-        for (int j = i + 1; j < data.Length; j++)
+        static void Main(string[] args)
         {
-            comparisons++;
-            if (data[j] < data[minIndex]) minIndex = j;
+            int[] sizes = [10, 100, 1000];
+
+            Console.WriteLine($"{"n",6}{"вибір: пор.",14}{"вибір: обм.",13}" +
+                              $"{"вставки: пор.",16}{"вставки: зсув.",16}");
+
+            foreach (int n in sizes)
+            {
+                int[] original = CreateRandom(n, 900, 3600);   // час забігу в секундах
+
+                int[] forSelection = (int[])original.Clone();
+                SelectionSort(forSelection, out int selCompare, out int selSwap);
+
+                int[] forInsertion = (int[])original.Clone();
+                InsertionSort(forInsertion, out int insCompare, out int insShift);
+
+                Console.WriteLine($"{n,6}{selCompare,14}{selSwap,13}" +
+                                  $"{insCompare,16}{insShift,16}");
+            }
+
+            // --- Демонстрація на маленькому масиві ---
+            int[] demo = CreateRandom(10, 900, 3600);
+            PrintArray("Вихідний масив", demo);
+
+            int[] sorted = (int[])demo.Clone();
+            SelectionSort(sorted, out _, out _);   // символ _ відкидає непотрібний результат
+            PrintArray("Упорядкований ", sorted);
+
+            int key = sorted[7];                   // свідомо шукаємо наявне значення
+            int linearIndex = LinearSearch(sorted, key, out int linearSteps);
+            int binaryIndex = BinarySearch(sorted, key, out int binarySteps);
+
+            Console.WriteLine($"Шукаємо {key}:");
+            Console.WriteLine($"  лінійний пошук: індекс {linearIndex}, порівнянь {linearSteps}");
+            Console.WriteLine($"  бінарний пошук: індекс {binaryIndex}, порівнянь {binarySteps}");
         }
-        if (minIndex != i)
+
+        // ================== МЕТОДИ ==================
+
+        static int[] CreateRandom(int size, int minValue, int maxValue)
         {
-            (data[i], data[minIndex]) = (data[minIndex], data[i]);
-            swaps++;
+            int[] result = new int[size];
+            for (int i = 0; i < result.Length; i++)
+            {
+                result[i] = Random.Shared.Next(minValue, maxValue + 1);
+            }
+            return result;
         }
-    }
-}
 
-static void InsertionSort(int[] data, out int comparisons, out int shifts)
-{
-    comparisons = 0;
-    shifts = 0;
-    for (int i = 1; i < data.Length; i++)
-    {
-        int current = data[i];
-        int j = i - 1;
-        while (j >= 0 && data[j] > current)
+        static void PrintArray(string title, int[] data)
         {
-            comparisons++;
-            data[j + 1] = data[j];
-            shifts++;
-            j--;
+            Console.WriteLine($"{title}: {string.Join(", ", data)}");
         }
-        if (j >= 0) comparisons++;
-        data[j + 1] = current;
-    }
-}
 
-static int LinearSearch(int[] data, int key, out int comparisons)
-{
-    comparisons = 0;
-    for (int i = 0; i < data.Length; i++)
-    {
-        comparisons++;
-        if (data[i] == key) return i;
-    }
-    return -1;
-}
+        static void SelectionSort(int[] data, out int comparisons, out int swaps)
+        {
+            comparisons = 0;
+            swaps = 0;
+            for (int i = 0; i < data.Length - 1; i++)
+            {
+                int minIndex = i;
+                for (int j = i + 1; j < data.Length; j++)
+                {
+                    comparisons++;
+                    if (data[j] < data[minIndex]) minIndex = j;
+                }
+                if (minIndex != i)
+                {
+                    (data[i], data[minIndex]) = (data[minIndex], data[i]);
+                    swaps++;
+                }
+            }
+        }
 
-static int BinarySearch(int[] sorted, int key, out int comparisons)
-{
-    comparisons = 0;
-    int left = 0, right = sorted.Length - 1;
-    while (left <= right)
-    {
-        int middle = left + (right - left) / 2;
-        comparisons++;
-        if (sorted[middle] == key) return middle;
-        if (sorted[middle] < key) left = middle + 1;
-        else right = middle - 1;
+        static void InsertionSort(int[] data, out int comparisons, out int shifts)
+        {
+            comparisons = 0;
+            shifts = 0;
+            for (int i = 1; i < data.Length; i++)
+            {
+                int current = data[i];
+                int j = i - 1;
+                while (j >= 0 && data[j] > current)
+                {
+                    comparisons++;
+                    data[j + 1] = data[j];
+                    shifts++;
+                    j--;
+                }
+                if (j >= 0) comparisons++;
+                data[j + 1] = current;
+            }
+        }
+
+        static int LinearSearch(int[] data, int key, out int comparisons)
+        {
+            comparisons = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                comparisons++;
+                if (data[i] == key) return i;
+            }
+            return -1;
+        }
+
+        static int BinarySearch(int[] sorted, int key, out int comparisons)
+        {
+            comparisons = 0;
+            int left = 0, right = sorted.Length - 1;
+            while (left <= right)
+            {
+                int middle = left + (right - left) / 2;
+                comparisons++;
+                if (sorted[middle] == key) return middle;
+                if (sorted[middle] < key) left = middle + 1;
+                else right = middle - 1;
+            }
+            return -1;
+        }
     }
-    return -1;
 }
 ```
 
@@ -588,32 +673,27 @@ static int BinarySearch(int[] sorted, int key, out int comparisons)
 
 1. Створіть проєкт командою `dotnet new console -n Lab09`, ініціалізуйте
    репозиторій Git, додайте `dotnet new gitignore` і зробіть початковий коміт.
-2. Напишіть спільні допоміжні методи: `CreateRandom` (масив заданого розміру
-   з випадковими числами), `ReadArray` (заповнення з клавіатури з перевіркою
-   через `int.TryParse`) і `PrintArray`. Перевірте їх на масиві з 10 елементів.
-3. Реалізуйте вказаний у вашому варіанті **алгоритм сортування** окремим методом.
-   Лічильники порівнянь і перестановок передавайте через параметри `out`.
-4. Перевірте сортування на трьох наборах: випадковому, вже впорядкованому
-   й упорядкованому у зворотному порядку. Виведіть масив до і після.
-5. Реалізуйте вказаний у вашому варіанті **алгоритм пошуку** окремим методом,
+   Оформіть файл класично: `using System;`, `namespace Lab09`,
+   `internal class Program`, `static void Main(string[] args)`.
+2. Напишіть спільні допоміжні методи — `CreateRandom`, `ReadArray` (заповнення
+   з клавіатури з перевіркою через `int.TryParse`) і `PrintArray` — як `static`-члени
+   класу `Program`. Перевірте їх на масиві з 10 елементів.
+3. Реалізуйте вказаний у вашому варіанті **алгоритм сортування** окремим
+   `static`-методом із лічильниками порівнянь і перестановок через параметри `out`.
+   Перевірте його на трьох наборах — випадковому, впорядкованому й зворотному, —
+   вивівши масив до і після; за потреби простежте роботу під налагоджувачем,
+   поставивши точку зупинки у внутрішньому циклі.
+4. Реалізуйте вказаний у вашому варіанті **алгоритм пошуку** окремим `static`-методом,
    що повертає індекс або `-1` і повідомляє кількість порівнянь через `out`.
-   Якщо пошук вимагає впорядкованих даних, перевірте, що станеться, якщо подати
-   йому невпорядкований масив.
-6. Зберіть статистику: для розмірів 10, 100 і 1000 виміряйте кількість порівнянь
-   і перестановок свого сортування на трьох наборах даних із пункту 4 й оформіть
+5. Зберіть статистику: для розмірів 10, 100 і 1000 виміряйте кількість порівнянь
+   і перестановок свого сортування на трьох наборах даних із пункту 3 й оформіть
    результати таблицею в консолі.
-7. Порівняйте свій пошук із лінійним (або з бінарним, якщо ваш і є лінійним)
-   за кількістю порівнянь для трьох випадків: елемент на початку, елемент
-   у кінці, елемента немає.
-8. Додайте виклики `Array.Sort` і `Array.BinarySearch` на копії того самого масиву
-   й переконайтеся, що результати збігаються з вашими власними. Занотуйте,
-   що повертає `Array.BinarySearch` для відсутнього елемента.
-9. Запустіть сортування покроково під налагоджувачем, поставивши точку зупинки
-   всередині внутрішнього циклу, і простежте зміну масиву та лічильників.
-10. Виконайте дослідження з розділу «Дослідницька частина», заповніть таблицю
-    та запишіть висновок.
-11. Зробіть коміт `Lab09: пошук і сортування` та оформіть звіт із таблицями
-    вимірювань і висновком про складність.
+6. Порівняйте свій пошук із протилежним (лінійний проти бінарного) за кількістю
+   порівнянь для трьох випадків — елемент на початку, у кінці, елемента немає, —
+   а тоді звірте результати з `Array.Sort` і `Array.BinarySearch` на копії
+   того самого масиву.
+7. Виконайте дослідження з розділу «Дослідницька частина», заповніть обидві
+   таблиці, запишіть висновок і зробіть коміт `Lab09: пошук і сортування`.
 
 ## Індивідуальне завдання
 
@@ -665,12 +745,10 @@ static int BinarySearch(int[] sorted, int key, out int comparisons)
 
 **Рівень Б (1,0 бала).** Забезпечити правильну роботу обох методів на межових
 даних: масив з одного елемента, масив з однакових чисел, шуканий елемент
-на першій і на останній позиції, елемент, якого немає. Окремо перевірити,
-що поверне ваш бінарний пошук, якщо подати йому невпорядкований масив, і чому
-це не помилка виконання. Зіставити власні результати з `Array.Sort`
-і `Array.BinarySearch` на копії того самого масиву та пояснити, що повертає
-`Array.BinarySearch` для відсутнього значення й чому перевірка «результат
-дорівнює -1» тут неправильна.
+на першій і на останній позиції, елемент, якого немає. Зіставити власні
+результати з `Array.Sort` і `Array.BinarySearch` на копії того самого масиву
+та пояснити, що повертає `Array.BinarySearch` для відсутнього значення й чому
+перевірка «результат дорівнює -1» тут неправильна.
 
 **Рівень В (1,0 бала).** Виконати дослідження з розділу «Дослідницька частина».
 
@@ -682,236 +760,249 @@ static int BinarySearch(int[] sorted, int key, out int comparisons)
 з теоретичними формулами.
 
 **Гіпотеза.** Кількість порівнянь сортувань бульбашкою та вибором не залежить
-від початкового порядку даних і близька до `n(n−1)/2`, тоді як сортування
-вставками на вже впорядкованому масиві робить лише `n−1` порівняння, а на
-зворотно впорядкованому — стільки ж, скільки й решта; при подвоєнні `n` кількість
-порівнянь зростає приблизно вчетверо, що відповідає `O(n²)`. Кількість кроків
-бінарного пошуку не перевищує `log₂ n` і зростає лише на одиницю при подвоєнні
-розміру, тоді як лінійний пошук у найгіршому випадку робить `n` порівнянь.
+від початкового порядку даних і близька до теоретичної межі `n(n−1)/2`
+(для `n` = 1000 це 499 500), тоді як сортування вставками на вже впорядкованому
+масиві робить лише близько `n` порівнянь, а на зворотно впорядкованому —
+стільки ж, скільки й решта. Кількість кроків бінарного пошуку не перевищує
+`log₂ n` і при зростанні масиву в 1000 разів збільшується лише на десяток,
+тоді як лінійний пошук у найгіршому випадку робить `n` порівнянь.
 
 **Хід дослідження.**
 
 1. Створіть окремий проєкт `dotnet new console -n Lab09Research` або додайте
    наведений нижче фрагмент в окремий режим своєї програми.
-2. Скопіюйте фрагмент коду без змін. Він для розмірів `n` = 1000 і `n` = 2000
-   готує три набори даних — випадковий, упорядкований за зростанням і зворотно
-   впорядкований — і проганяє на кожному три сортування з лічильниками,
-   а потім порівнює лінійний і бінарний пошук на впорядкованих масивах
-   із 1000 і 1 000 000 елементів.
-3. Зберіть проєкт і запустіть його командою `dotnet run -c Release`.
+2. Скопіюйте фрагмент коду без змін. Він для `n` = 1000 готує три набори даних —
+   випадковий, упорядкований за зростанням і зворотно впорядкований — і проганяє
+   на кожному три сортування з лічильниками, а потім порівнює лінійний і бінарний
+   пошук на впорядкованих масивах із 1000 і 1 000 000 елементів (пошук миттєвий,
+   тому для нього лишаємо обидва розміри).
+3. Зберіть проєкт і запустіть його командою `dotnet run -c Release`. Усі запуски
+   разом забирають кілька секунд.
 4. Повторіть запуск щонайменше тричі. Лічильники порівнянь і перестановок
    від запуску до запуску не змінюються (окрім випадкового набору), а час —
    змінюється, тому до таблиці заносьте **найменший** час.
-5. Заповніть обидві таблиці й обчисліть теоретичні стовпці: `n(n−1)/2`
-   для сортувань і `log₂ n`, заокруглене вгору, для бінарного пошуку.
-6. Порівняйте числа для `n` = 1000 і `n` = 2000: у скільки разів зросла кількість
-   порівнянь при подвоєнні розміру і чи відповідає це очікуваним чотирьом разам.
+5. Заповніть обидві таблиці, вибравши з виводу програми потрібні рядки,
+   та порівняйте виміряні порівняння з теоретичною межею 499 500 і з `log₂ n`,
+   заокругленим угору.
 
-**Що фіксуємо.** Розмір масиву `n`; набір вхідних даних; назву алгоритму;
-кількість порівнянь; кількість перестановок або зсувів; час у мілісекундах;
-теоретичне значення `n(n−1)/2`; для пошуку — кількість кроків лінійного
-й бінарного алгоритмів та значення `log₂ n`.
+**Що фіксуємо.** Набір вхідних даних; назву алгоритму; кількість порівнянь;
+кількість перестановок або зсувів; час у мілісекундах; для пошуку — розмір
+масиву, кількість кроків лінійного й бінарного алгоритмів та значення `log₂ n`.
 
 **Фрагмент коду для вимірювання** (скопіюйте як є):
 
 ```csharp
+using System;
 using System.Diagnostics;
 
-int[] sizes = [1_000, 2_000];
-string[] setNames = ["випадковий", "упорядкований", "зворотний"];
-string[] algorithmNames = ["бульбашка", "вибір", "вставки"];
-var timer = new Stopwatch();
-
-Console.WriteLine("    n | набір          | алгоритм  | порівнянь | перестановок |  час, мс");
-
-foreach (var n in sizes)
+namespace Lab09
 {
-    // Три набори однакового розміру
-    var random = CreateRandom(n);
-
-    var ascending = new int[n];
-    for (var i = 0; i < n; i++)
+    internal class Program
     {
-        ascending[i] = i;
-    }
-
-    var descending = new int[n];
-    for (var i = 0; i < n; i++)
-    {
-        descending[i] = n - i;
-    }
-
-    int[][] sets = [random, ascending, descending];
-
-    for (var s = 0; s < sets.Length; s++)
-    {
-        for (var a = 0; a < algorithmNames.Length; a++)
+        static void Main(string[] args)
         {
-            // Кожен алгоритм дістає власну копію: інакше другий сортував би
-            // вже впорядковані дані й числа були б несправедливими
-            var data = (int[])sets[s].Clone();
-            int comparisons;
-            int moves;
+            const int N = 1_000;   // один розмір: цього досить, щоб побачити O(n²)
 
-            timer.Restart();
-            if (a == 0)
+            string[] setNames = ["випадковий", "упорядкований", "зворотний"];
+            string[] algorithmNames = ["бульбашка", "вибір", "вставки"];
+            var timer = new Stopwatch();
+
+            Console.WriteLine("    n | набір          | алгоритм  | порівнянь | " +
+                              "перестановок |  час, мс");
+
+            // Три набори однакового розміру
+            int[] random = CreateRandom(N);
+
+            int[] ascending = new int[N];
+            for (int i = 0; i < N; i++)
             {
-                BubbleSort(data, out comparisons, out moves);
+                ascending[i] = i;
             }
-            else if (a == 1)
+
+            int[] descending = new int[N];
+            for (int i = 0; i < N; i++)
             {
-                SelectionSort(data, out comparisons, out moves);
+                descending[i] = N - i;
             }
-            else
+
+            int[][] sets = [random, ascending, descending];
+
+            for (int s = 0; s < sets.Length; s++)
             {
-                InsertionSort(data, out comparisons, out moves);
+                for (int a = 0; a < algorithmNames.Length; a++)
+                {
+                    // Кожен алгоритм дістає власну копію: інакше другий сортував би
+                    // вже впорядковані дані й числа були б несправедливими
+                    int[] data = (int[])sets[s].Clone();
+                    int comparisons;
+                    int moves;
+
+                    timer.Restart();
+                    if (a == 0)
+                    {
+                        BubbleSort(data, out comparisons, out moves);
+                    }
+                    else if (a == 1)
+                    {
+                        SelectionSort(data, out comparisons, out moves);
+                    }
+                    else
+                    {
+                        InsertionSort(data, out comparisons, out moves);
+                    }
+                    timer.Stop();
+
+                    Console.WriteLine($"{N,5} | {setNames[s],-14} | {algorithmNames[a],-9} | " +
+                                      $"{comparisons,9} | {moves,12} | " +
+                                      $"{timer.Elapsed.TotalMilliseconds,8:F2}");
+                }
             }
-            timer.Stop();
 
-            Console.WriteLine($"{n,5} | {setNames[s],-14} | {algorithmNames[a],-9} | {comparisons,9} | {moves,12} | {timer.Elapsed.TotalMilliseconds,8:F2}");
-        }
-    }
+            Console.WriteLine($"   теоретична межа n(n-1)/2 = {(long)N * (N - 1) / 2}");
 
-    Console.WriteLine($"   теоретична межа n(n-1)/2 = {(long)n * (n - 1) / 2}");
-}
+            // --- Лінійний проти бінарного пошуку на впорядкованих даних ---
+            // Пошук миттєвий, тому тут лишаємо обидва розміри
+            int[] searchSizes = [1_000, 1_000_000];
 
-// --- Лінійний проти бінарного пошуку на впорядкованих даних ---
-int[] searchSizes = [1_000, 1_000_000];
-
-foreach (var n in searchSizes)
-{
-    var sorted = new int[n];
-    for (var i = 0; i < n; i++)
-    {
-        sorted[i] = i * 2;      // лише парні числа, тому непарне 1 свідомо відсутнє
-    }
-
-    int[] keys = [sorted[0], sorted[n / 2], sorted[n - 1], 1];
-    string[] keyNames = ["перший", "середній", "останній", "відсутній"];
-
-    for (var k = 0; k < keys.Length; k++)
-    {
-        LinearSearch(sorted, keys[k], out var linearSteps);
-        BinarySearch(sorted, keys[k], out var binarySteps);
-        Console.WriteLine($"n = {n,7}, {keyNames[k],-10}: лінійний {linearSteps,8} кроків, бінарний {binarySteps,3} кроків");
-    }
-}
-
-static int[] CreateRandom(int size)
-{
-    var data = new int[size];
-    for (var i = 0; i < size; i++)
-    {
-        data[i] = Random.Shared.Next(0, 10_000);
-    }
-    return data;
-}
-
-static void BubbleSort(int[] data, out int comparisons, out int swaps)
-{
-    comparisons = 0;
-    swaps = 0;
-    for (var i = 0; i < data.Length - 1; i++)
-    {
-        for (var j = 0; j < data.Length - 1 - i; j++)
-        {
-            comparisons++;
-            if (data[j] > data[j + 1])
+            foreach (int n in searchSizes)
             {
-                var temp = data[j];
-                data[j] = data[j + 1];
-                data[j + 1] = temp;
-                swaps++;
+                int[] sorted = new int[n];
+                for (int i = 0; i < n; i++)
+                {
+                    sorted[i] = i * 2;   // лише парні, тому непарне 1 свідомо відсутнє
+                }
+
+                int[] keys = [sorted[0], sorted[n / 2], sorted[n - 1], 1];
+                string[] keyNames = ["перший", "середній", "останній", "відсутній"];
+
+                for (int k = 0; k < keys.Length; k++)
+                {
+                    LinearSearch(sorted, keys[k], out int linearSteps);
+                    BinarySearch(sorted, keys[k], out int binarySteps);
+                    Console.WriteLine($"n = {n,7}, {keyNames[k],-10}: " +
+                                      $"лінійний {linearSteps,8} кроків, " +
+                                      $"бінарний {binarySteps,3} кроків");
+                }
             }
         }
-    }
-}
 
-static void SelectionSort(int[] data, out int comparisons, out int swaps)
-{
-    comparisons = 0;
-    swaps = 0;
-    for (var i = 0; i < data.Length - 1; i++)
-    {
-        var minIndex = i;
-        for (var j = i + 1; j < data.Length; j++)
+        static int[] CreateRandom(int size)
         {
-            comparisons++;
-            if (data[j] < data[minIndex])
+            int[] data = new int[size];
+            for (int i = 0; i < size; i++)
             {
-                minIndex = j;
+                data[i] = Random.Shared.Next(0, 10_000);
+            }
+            return data;
+        }
+
+        static void BubbleSort(int[] data, out int comparisons, out int swaps)
+        {
+            comparisons = 0;
+            swaps = 0;
+            for (int i = 0; i < data.Length - 1; i++)
+            {
+                for (int j = 0; j < data.Length - 1 - i; j++)
+                {
+                    comparisons++;
+                    if (data[j] > data[j + 1])
+                    {
+                        int temp = data[j];
+                        data[j] = data[j + 1];
+                        data[j + 1] = temp;
+                        swaps++;
+                    }
+                }
             }
         }
-        if (minIndex != i)
-        {
-            var temp = data[i];
-            data[i] = data[minIndex];
-            data[minIndex] = temp;
-            swaps++;
-        }
-    }
-}
 
-static void InsertionSort(int[] data, out int comparisons, out int shifts)
-{
-    comparisons = 0;
-    shifts = 0;
-    for (var i = 1; i < data.Length; i++)
-    {
-        var current = data[i];
-        var j = i - 1;
-        while (j >= 0)
+        static void SelectionSort(int[] data, out int comparisons, out int swaps)
         {
-            comparisons++;
-            if (data[j] <= current)
+            comparisons = 0;
+            swaps = 0;
+            for (int i = 0; i < data.Length - 1; i++)
             {
-                break;          // ліва частина вже впорядкована, далі можна не йти
+                int minIndex = i;
+                for (int j = i + 1; j < data.Length; j++)
+                {
+                    comparisons++;
+                    if (data[j] < data[minIndex])
+                    {
+                        minIndex = j;
+                    }
+                }
+                if (minIndex != i)
+                {
+                    int temp = data[i];
+                    data[i] = data[minIndex];
+                    data[minIndex] = temp;
+                    swaps++;
+                }
             }
-            data[j + 1] = data[j];
-            shifts++;
-            j--;
         }
-        data[j + 1] = current;
-    }
-}
 
-static int LinearSearch(int[] data, int key, out int comparisons)
-{
-    comparisons = 0;
-    for (var i = 0; i < data.Length; i++)
-    {
-        comparisons++;
-        if (data[i] == key)
+        static void InsertionSort(int[] data, out int comparisons, out int shifts)
         {
-            return i;
+            comparisons = 0;
+            shifts = 0;
+            for (int i = 1; i < data.Length; i++)
+            {
+                int current = data[i];
+                int j = i - 1;
+                while (j >= 0)
+                {
+                    comparisons++;
+                    if (data[j] <= current)
+                    {
+                        break;   // ліва частина вже впорядкована, далі можна не йти
+                    }
+                    data[j + 1] = data[j];
+                    shifts++;
+                    j--;
+                }
+                data[j + 1] = current;
+            }
         }
-    }
-    return -1;
-}
 
-static int BinarySearch(int[] sorted, int key, out int comparisons)
-{
-    comparisons = 0;
-    var left = 0;
-    var right = sorted.Length - 1;
-    while (left <= right)
-    {
-        comparisons++;
-        var middle = left + (right - left) / 2;
-        if (sorted[middle] == key)
+        static int LinearSearch(int[] data, int key, out int comparisons)
         {
-            return middle;
+            comparisons = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                comparisons++;
+                if (data[i] == key)
+                {
+                    return i;
+                }
+            }
+            return -1;
         }
-        if (sorted[middle] < key)
+
+        static int BinarySearch(int[] sorted, int key, out int comparisons)
         {
-            left = middle + 1;
-        }
-        else
-        {
-            right = middle - 1;
+            comparisons = 0;
+            int left = 0;
+            int right = sorted.Length - 1;
+            while (left <= right)
+            {
+                comparisons++;
+                int middle = left + (right - left) / 2;
+                if (sorted[middle] == key)
+                {
+                    return middle;
+                }
+                if (sorted[middle] < key)
+                {
+                    left = middle + 1;
+                }
+                else
+                {
+                    right = middle - 1;
+                }
+            }
+            return -1;
         }
     }
-    return -1;
 }
 ```
 
@@ -925,54 +1016,37 @@ static int BinarySearch(int[] sorted, int key, out int comparisons)
 і перестановок від конфігурації не залежать — вони мають збігатися в усіх запусках.
 :::
 
-**Таблиця результатів 1 — сортування** (заповніть і додайте до звіту):
+**Таблиця результатів 1 — сортування, `n` = 1000** (візьміть із виводу програми
+чотири рядки; теоретична межа `n(n−1)/2` = 499 500):
 
-| `n` | Набір даних | Алгоритм | Порівнянь | Перестановок / зсувів | Час, мс | `n(n−1)/2` |
-|---|---|---|---|---|---|---|
-| 1000 | випадковий | бульбашка |  |  |  | 499 500 |
-| 1000 | випадковий | вибір |  |  |  | 499 500 |
-| 1000 | випадковий | вставки |  |  |  | 499 500 |
-| 1000 | упорядкований | бульбашка |  |  |  | 499 500 |
-| 1000 | упорядкований | вибір |  |  |  | 499 500 |
-| 1000 | упорядкований | вставки |  |  |  | 499 500 |
-| 1000 | зворотний | бульбашка |  |  |  | 499 500 |
-| 1000 | зворотний | вибір |  |  |  | 499 500 |
-| 1000 | зворотний | вставки |  |  |  | 499 500 |
-| 2000 | випадковий | бульбашка |  |  |  | 1 999 000 |
-| 2000 | випадковий | вибір |  |  |  | 1 999 000 |
-| 2000 | випадковий | вставки |  |  |  | 1 999 000 |
-| 2000 | упорядкований | бульбашка |  |  |  | 1 999 000 |
-| 2000 | упорядкований | вибір |  |  |  | 1 999 000 |
-| 2000 | упорядкований | вставки |  |  |  | 1 999 000 |
-| 2000 | зворотний | бульбашка |  |  |  | 1 999 000 |
-| 2000 | зворотний | вибір |  |  |  | 1 999 000 |
-| 2000 | зворотний | вставки |  |  |  | 1 999 000 |
-
-**Таблиця результатів 2 — пошук** (заповніть і додайте до звіту):
-
-| `n` | Що шукаємо | Лінійний, кроків | Бінарний, кроків | `log₂ n`, заокруглено вгору |
+| Алгоритм | Набір даних | Порівнянь | Перестановок / зсувів | Час, мс |
 |---|---|---|---|---|
-| 1 000 | перший елемент |  |  | 10 |
-| 1 000 | середній елемент |  |  | 10 |
+| бульбашка | випадковий |  |  |  |
+| вибір | випадковий |  |  |  |
+| вставки | випадковий |  |  |  |
+| вставки | упорядкований |  |  |  |
+
+**Таблиця результатів 2 — пошук** (найгірші випадки; пошук миттєвий,
+тому лишаємо обидва розміри):
+
+| `n` | Що шукаємо | Лінійний, кроків | Бінарний, кроків | `log₂ n` вгору |
+|---|---|---|---|---|
 | 1 000 | останній елемент |  |  | 10 |
 | 1 000 | відсутнє значення |  |  | 10 |
-| 1 000 000 | перший елемент |  |  | 20 |
-| 1 000 000 | середній елемент |  |  | 20 |
 | 1 000 000 | останній елемент |  |  | 20 |
 | 1 000 000 | відсутнє значення |  |  | 20 |
 
 **Висновок.** Напишіть 2–3 речення: чи підтвердилась гіпотеза, чому так вийшло
-і де це знання знадобиться на практиці. Обов'язково зіставте виміряні числа
-з теорією: чи справді кількість порівнянь квадратичних сортувань зросла приблизно
-вчетверо при подвоєнні `n`, як того вимагає `O(n²)`; чому сортування вставками
-на впорядкованому наборі виявилося винятком; і чому кількість кроків бінарного
-пошуку при зростанні масиву в 1000 разів збільшилася лише на десяток, як
-і передбачає `O(log n)`.
+і де це знання знадобиться на практиці. Зіставте виміряні числа з теорією:
+чи справді порівняння бульбашки й вибору дорівнюють 499 500 незалежно від набору,
+чому сортування вставками на впорядкованому наборі виявилося винятком і чому
+кроки бінарного пошуку при зростанні масиву в 1000 разів збільшилися лише
+на десяток, як і передбачає `O(log n)`.
 
 ## Додаткове завдання (на вищу оцінку)
 
-**Оцінюється у 2,0 бали.** Виконується за бажанням; ці бали компенсують втрачені
-в основній частині, але підсумкова оцінка за роботу не перевищує 4,0.
+**Оцінюється у 2,0 бали.** Виконується **вдома**, за бажанням; ці бали компенсують
+втрачені в основній частині, але підсумкова оцінка за роботу не перевищує 4,0.
 
 Побудуйте в консолі **порівняльну діаграму** кількості порівнянь для трьох сортувань
 (бульбашкою, вибором, вставками) на однакових даних: для кожного розміру масиву

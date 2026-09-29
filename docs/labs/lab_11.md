@@ -10,15 +10,34 @@ title: "Лабораторна робота №11. Робота з тексто�
 Робота з текстовими та CSV-файлами. Збереження результатів обчислень
 
 ## Мета
-Навчитися зберігати результати роботи програми у файлах і читати вихідні дані з файлів, а не лише з клавіатури. Закріпити роботу з рядками й масивами на задачі розбору формату CSV. Набути навичок безпечної роботи з файловою системою: перевірка існування файлу, побудова шляхів, обробка виняткових ситуацій. Зрозуміти, що таке кодування тексту і чому файл, збережений в одному кодуванні, може відкритися нечитабельним у іншому. Окремий складник роботи — дослідницький: ви самостійно згенеруєте файл на 100 000 рядків, порівняєте два способи його читання за часом і за обсягом даних у пам'яті, перевірите поведінку кирилиці без явного UTF-8 і зміряєте розмір тих самих даних у текстовому та CSV-форматі, занесете результати до таблиці й сформулюєте висновок.
+Навчитися зберігати результати роботи програми у файлах і читати вихідні дані з файлів, а не лише з клавіатури. Закріпити роботу з рядками й масивами на задачі розбору формату CSV. Набути навичок безпечної роботи з файловою системою: перевірка існування файлу, побудова шляхів, обробка виняткових ситуацій. Зрозуміти, що таке кодування тексту і чому файл, збережений в одному кодуванні, може відкритися нечитабельним у іншому. Окремий складник роботи — дослідницький: ви самостійно згенеруєте файл на 20 000 рядків, порівняєте два способи його читання за часом і за обсягом даних у пам'яті, перевірите поведінку кирилиці без явного UTF-8 і зміряєте розмір тих самих даних у текстовому та CSV-форматі, занесете результати до таблиці й сформулюєте висновок.
 
 ## Тривалість
-2 академічні години.
+2 академічні години (60 хвилин роботи за комп'ютером).
+
+| Етап | Хвилин |
+|---|---|
+| Створення проєкту `Lab11`, підготовка вхідного CSV за своїм варіантом | 5 |
+| Рівень А — три базові пункти (читання, обчислення й сортування, запис) | 20 |
+| Рівень Б — перевірки, `try/catch`, текстовий звіт у UTF-8 | 10 |
+| Дослідницька частина: три запуски, вимірювання, три таблиці | 15 |
+| Висновок і оформлення звіту | 10 |
+| **Разом** | **60** |
+
+Захист (контрольні питання) до цих 60 хвилин не входить — він відбувається
+на початку наступного заняття. **Додаткове завдання виконується вдома**, як
+і остаточне оформлення звіту, якщо студент не встиг на занятті.
 
 ## Обладнання та програмне забезпечення
 Персональний комп'ютер, .NET 8 SDK, будь-яке середовище розробки або текстовий редактор і термінал, система контролю версій Git.
 
 ## Теоретичні відомості
+
+Кожен приклад, який є завершеною програмою, наведено класично: директиви `using`
+(зокрема `using System;`, `using System.IO;`, `using System.Text;`) на початку файлу,
+далі `namespace Lab11`, `internal class Program` і `static void Main`. Допоміжні
+методи оголошують `static`-членами класу `Program`, поруч із `Main`. Уривки
+на два-п'ять рядків подано без обгортки — це фрагменти для вставляння в тіло `Main`.
 
 ### 1. Навіщо програмі файли
 
@@ -101,7 +120,7 @@ Console.WriteLine(Path.GetExtension(inputPath));
 
 ### 3. Клас File: читання й запис одним викликом
 
-Статичний клас `File` (простір імен `System.IO`, який у .NET 8 підключено неявно) виконує типові файлові операції одним рядком коду.
+Статичний клас `File` міститься в просторі імен `System.IO`, тому на початку файлу обов'язково пишемо `using System.IO;`. Він виконує типові файлові операції одним рядком коду.
 
 | Метод | Що робить | Повертає |
 |---|---|---|
@@ -118,17 +137,29 @@ Console.WriteLine(Path.GetExtension(inputPath));
 Ключова відмінність, яку студенти забувають найчастіше: `WriteAllText` **знищує** попередній вміст файлу без попередження, а `AppendAllText` дописує в кінець. Якщо ви ведете журнал подій, потрібен другий; якщо формуєте звіт наново — перший.
 
 ```csharp
-string path = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
+using System;
+using System.IO;
 
-File.WriteAllText(path, "Журнал запусків\n");   // створює або затирає
-File.AppendAllText(path, "Запуск о 09:15\n");   // дописує
-File.AppendAllText(path, "Запуск о 14:40\n");
-
-string[] lines = File.ReadAllLines(path);
-Console.WriteLine($"Рядків у файлі: {lines.Length}");
-foreach (string line in lines)
+namespace Lab11
 {
-    Console.WriteLine($"> {line}");
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "log.txt");
+
+            File.WriteAllText(path, "Журнал запусків\n");   // створює або затирає
+            File.AppendAllText(path, "Запуск о 09:15\n");   // дописує
+            File.AppendAllText(path, "Запуск о 14:40\n");
+
+            string[] lines = File.ReadAllLines(path);
+            Console.WriteLine($"Рядків у файлі: {lines.Length}");
+            foreach (string line in lines)
+            {
+                Console.WriteLine($"> {line}");
+            }
+        }
+    }
 }
 ```
 
@@ -149,16 +180,28 @@ foreach (string line in lines)
 **Потік** (stream) — абстракція послідовного доступу до даних. `StreamReader` читає з файлу текст, `StreamWriter` пише текст у файл.
 
 ```csharp
-string path = Path.Combine(Directory.GetCurrentDirectory(), "big.txt");
+using System;
+using System.IO;
 
-using (var reader = new StreamReader(path))
+namespace Lab11
 {
-    string? line;
-    int number = 0;
-    while ((line = reader.ReadLine()) != null)
+    internal class Program
     {
-        number++;
-        Console.WriteLine($"{number,3}: {line}");
+        static void Main(string[] args)
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "big.txt");
+
+            using (var reader = new StreamReader(path))
+            {
+                string? line;
+                int number = 0;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    number++;
+                    Console.WriteLine($"{number,3}: {line}");
+                }
+            }
+        }
     }
 }
 ```
@@ -168,17 +211,31 @@ using (var reader = new StreamReader(path))
 Запис виглядає симетрично:
 
 ```csharp
-using (var writer = new StreamWriter(path))   // затирає файл
-{
-    writer.WriteLine("Звіт за жовтень");
-    writer.WriteLine(new string('-', 20));
-    writer.WriteLine($"Сформовано: {DateTime.Now:dd.MM.yyyy HH:mm}");
-}
+using System;
+using System.IO;
 
-// другий параметр true — дописування замість затирання
-using (var log = new StreamWriter(path, append: true))
+namespace Lab11
 {
-    log.WriteLine("Додано підсумковий рядок");
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "report.txt");
+
+            using (var writer = new StreamWriter(path))   // затирає файл
+            {
+                writer.WriteLine("Звіт за жовтень");
+                writer.WriteLine(new string('-', 20));
+                writer.WriteLine($"Сформовано: {DateTime.Now:dd.MM.yyyy HH:mm}");
+            }
+
+            // другий параметр true — дописування замість затирання
+            using (var log = new StreamWriter(path, append: true))
+            {
+                log.WriteLine("Додано підсумковий рядок");
+            }
+        }
+    }
 }
 ```
 
@@ -229,17 +286,28 @@ writer.WriteLine("Рядок звіту");
 Кодування можна вказати явно другим параметром:
 
 ```csharp
+using System;
+using System.IO;
 using System.Text;
 
-string path = Path.Combine(Directory.GetCurrentDirectory(), "data.txt");
+namespace Lab11
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "data.txt");
 
-// явно записуємо в UTF-8
-File.WriteAllText(path, "Прізвище: Мельник", Encoding.UTF8);
+            // явно записуємо в UTF-8
+            File.WriteAllText(path, "Прізвище: Мельник", Encoding.UTF8);
 
-// явно читаємо в UTF-8
-string text = File.ReadAllText(path, Encoding.UTF8);
-Console.WriteLine(text);
-Console.WriteLine($"Байтів у файлі: {new FileInfo(path).Length}");
+            // явно читаємо в UTF-8
+            string text = File.ReadAllText(path, Encoding.UTF8);
+            Console.WriteLine(text);
+            Console.WriteLine($"Байтів у файлі: {new FileInfo(path).Length}");
+        }
+    }
+}
 ```
 
 ```
@@ -296,22 +364,33 @@ Console.WriteLine($"Байтів у файлі: {new FileInfo(path).Length}");
 Розбір — це `Split` із ЛР10, складання — `string.Join`:
 
 ```csharp
-string line = "Коваль Богдан;ІПЗ-22;61;74;58";
+using System;
 
-string[] cells = line.Split(';');
-Console.WriteLine($"Стовпців: {cells.Length}");
-Console.WriteLine($"Прізвище: {cells[0]}");
+namespace Lab11
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string line = "Коваль Богдан;ІПЗ-22;61;74;58";
 
-int math = int.Parse(cells[2]);
-int prog = int.Parse(cells[3]);
-int phys = int.Parse(cells[4]);
-double average = (math + prog + phys) / 3.0;
+            string[] cells = line.Split(';');
+            Console.WriteLine($"Стовпців: {cells.Length}");
+            Console.WriteLine($"Прізвище: {cells[0]}");
 
-Console.WriteLine($"Середній бал: {average:F2}");
+            int math = int.Parse(cells[2]);
+            int prog = int.Parse(cells[3]);
+            int phys = int.Parse(cells[4]);
+            double average = (math + prog + phys) / 3.0;
 
-// складаємо новий рядок для файлу-результату
-string outLine = string.Join(";", cells[0], cells[1], average.ToString("F2"));
-Console.WriteLine(outLine);
+            Console.WriteLine($"Середній бал: {average:F2}");
+
+            // складаємо новий рядок для файлу-результату
+            string outLine = string.Join(";", cells[0], cells[1], average.ToString("F2"));
+            Console.WriteLine(outLine);
+        }
+    }
+}
 ```
 
 ```
@@ -325,16 +404,27 @@ Console.WriteLine(outLine);
 Числа з файлу майже завжди доводиться перетворювати з тексту. Дані у файлі можуть бути зіпсовані, тому замість `int.Parse` (кидає виняток) надійніше `int.TryParse` (повертає `false`):
 
 ```csharp
-string[] raw = ["88", "дев'яносто", "", "75"];
-int sum = 0, good = 0;
+using System;
 
-foreach (string cell in raw)
+namespace Lab11
 {
-    if (int.TryParse(cell.Trim(), out int value)) { sum += value; good++; }
-    else Console.WriteLine($"Пропущено некоректне значення: [{cell}]");
-}
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string[] raw = ["88", "дев'яносто", "", "75"];
+            int sum = 0, good = 0;
 
-Console.WriteLine($"Оброблено {good} значень, сума {sum}");
+            foreach (string cell in raw)
+            {
+                if (int.TryParse(cell.Trim(), out int value)) { sum += value; good++; }
+                else Console.WriteLine($"Пропущено некоректне значення: [{cell}]");
+            }
+
+            Console.WriteLine($"Оброблено {good} значень, сума {sum}");
+        }
+    }
+}
 ```
 
 ```
@@ -385,25 +475,37 @@ Console.WriteLine($"Оброблено {good} значень, сума {sum}");
 `FileNotFoundException` і `DirectoryNotFoundException` є окремими випадками `IOException`, тому загальний `catch (IOException)` слід ставити **після** них.
 
 ```csharp
-string path = Path.Combine(Directory.GetCurrentDirectory(), "input.csv");
+using System;
+using System.IO;
 
-try
+namespace Lab11
 {
-    string[] lines = File.ReadAllLines(path);
-    Console.WriteLine($"Прочитано рядків: {lines.Length}");
-}
-catch (FileNotFoundException)
-{
-    Console.WriteLine($"Файл не знайдено: {path}");
-    Console.WriteLine("Створіть його поряд із програмою або вкажіть інший шлях.");
-}
-catch (IOException ex)
-{
-    Console.WriteLine($"Помилка доступу до файлу: {ex.Message}");
-}
-finally
-{
-    Console.WriteLine("Спробу читання завершено.");
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "input.csv");
+
+            try
+            {
+                string[] lines = File.ReadAllLines(path);
+                Console.WriteLine($"Прочитано рядків: {lines.Length}");
+            }
+            catch (FileNotFoundException)
+            {
+                Console.WriteLine($"Файл не знайдено: {path}");
+                Console.WriteLine("Створіть його поряд із програмою або вкажіть інший шлях.");
+            }
+            catch (IOException ex)
+            {
+                Console.WriteLine($"Помилка доступу до файлу: {ex.Message}");
+            }
+            finally
+            {
+                Console.WriteLine("Спробу читання завершено.");
+            }
+        }
+    }
 }
 ```
 
@@ -440,167 +542,191 @@ finally
 **Код.**
 
 ```csharp
+// Лабораторна робота №11. Приклад виконання.
+
+using System;
+using System.IO;
 using System.Text;
 
-Console.OutputEncoding = Encoding.UTF8;
-
-string folder = Directory.GetCurrentDirectory();
-string inputPath = Path.Combine(folder, "students.csv");
-string csvOutPath = Path.Combine(folder, "sorted.csv");
-string reportPath = Path.Combine(folder, "report.txt");
-
-string[] lines;
-
-// --- 1. Читання з обробкою помилок ---
-try
+namespace Lab11
 {
-    if (!File.Exists(inputPath))
+    internal class Program
     {
-        Console.WriteLine($"Файл не знайдено: {inputPath}");
-        Console.WriteLine("Створюю файл-зразок, щоб програму можна було перевірити.");
-        CreateSample(inputPath);
-    }
-
-    lines = File.ReadAllLines(inputPath, Encoding.UTF8);
-}
-catch (IOException ex)
-{
-    Console.WriteLine($"Не вдалося прочитати файл: {ex.Message}");
-    return;
-}
-
-if (lines.Length < 2)
-{
-    Console.WriteLine("У файлі немає жодного запису, лише заголовок.");
-    return;
-}
-
-// --- 2. Розбір рядків у паралельні масиви ---
-int capacity = lines.Length - 1;          // рядок 0 — заголовок
-string[] names = new string[capacity];
-string[] groups = new string[capacity];
-double[] averages = new double[capacity];
-
-int count = 0;      // скільки коректних записів реально прочитано
-int broken = 0;     // скільки рядків пропущено
-
-for (int i = 1; i < lines.Length; i++)
-{
-    string line = lines[i].Trim();
-    if (line.Length == 0) continue;       // порожні рядки просто пропускаємо
-
-    string[] cells = line.Split(';');
-    if (cells.Length != 5)
-    {
-        Console.WriteLine($"Рядок {i + 1}: очікувалося 5 стовпців, є {cells.Length}");
-        broken++;
-        continue;
-    }
-
-    if (!int.TryParse(cells[2].Trim(), out int math) ||
-        !int.TryParse(cells[3].Trim(), out int prog) ||
-        !int.TryParse(cells[4].Trim(), out int phys))
-    {
-        Console.WriteLine($"Рядок {i + 1}: оцінка не є цілим числом");
-        broken++;
-        continue;
-    }
-
-    names[count] = cells[0].Trim();
-    groups[count] = cells[1].Trim();
-    averages[count] = (math + prog + phys) / 3.0;
-    count++;
-}
-
-Console.WriteLine($"Прочитано записів: {count}, пропущено рядків: {broken}");
-
-if (count == 0)
-{
-    Console.WriteLine("Жодного коректного запису — звіт не формується.");
-    return;
-}
-
-// --- 3. Статистика ---
-double total = 0;
-int bestIndex = 0;
-int worstIndex = 0;
-int failing = 0;
-
-for (int i = 0; i < count; i++)
-{
-    total += averages[i];
-    if (averages[i] > averages[bestIndex]) bestIndex = i;
-    if (averages[i] < averages[worstIndex]) worstIndex = i;
-    if (averages[i] < 60) failing++;
-}
-
-double groupAverage = total / count;
-
-// --- 4. Сортування за спаданням середнього балу (три масиви разом) ---
-for (int i = 0; i < count - 1; i++)
-{
-    for (int j = 0; j < count - 1 - i; j++)
-    {
-        if (averages[j] < averages[j + 1])
+        static void Main(string[] args)
         {
-            (averages[j], averages[j + 1]) = (averages[j + 1], averages[j]);
-            (names[j], names[j + 1]) = (names[j + 1], names[j]);
-            (groups[j], groups[j + 1]) = (groups[j + 1], groups[j]);
+            Console.OutputEncoding = Encoding.UTF8;
+
+            string folder = Directory.GetCurrentDirectory();
+            string inputPath = Path.Combine(folder, "students.csv");
+            string csvOutPath = Path.Combine(folder, "sorted.csv");
+            string reportPath = Path.Combine(folder, "report.txt");
+
+            string[] lines;
+
+            // --- 1. Читання з обробкою помилок ---
+            try
+            {
+                if (!File.Exists(inputPath))
+                {
+                    Console.WriteLine($"Файл не знайдено: {inputPath}");
+                    Console.WriteLine("Створюю файл-зразок, щоб програму можна було перевірити.");
+                    CreateSample(inputPath);
+                }
+
+                lines = File.ReadAllLines(inputPath, Encoding.UTF8);
+            }
+            catch (IOException ex)
+            {
+                Console.WriteLine($"Не вдалося прочитати файл: {ex.Message}");
+                return;
+            }
+
+            if (lines.Length < 2)
+            {
+                Console.WriteLine("У файлі немає жодного запису, лише заголовок.");
+                return;
+            }
+
+            // --- 2. Розбір рядків у паралельні масиви ---
+            int capacity = lines.Length - 1;          // рядок 0 — заголовок
+            string[] names = new string[capacity];
+            string[] groups = new string[capacity];
+            double[] averages = new double[capacity];
+
+            int count = 0;      // скільки коректних записів реально прочитано
+            int broken = 0;     // скільки рядків пропущено
+
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (line.Length == 0) continue;       // порожні рядки пропускаємо
+
+                string[] cells = line.Split(';');
+                if (cells.Length != 5)
+                {
+                    Console.WriteLine($"Рядок {i + 1}: очікувалося 5 стовпців, " +
+                                      $"є {cells.Length}");
+                    broken++;
+                    continue;
+                }
+
+                if (!int.TryParse(cells[2].Trim(), out int math) ||
+                    !int.TryParse(cells[3].Trim(), out int prog) ||
+                    !int.TryParse(cells[4].Trim(), out int phys))
+                {
+                    Console.WriteLine($"Рядок {i + 1}: оцінка не є цілим числом");
+                    broken++;
+                    continue;
+                }
+
+                names[count] = cells[0].Trim();
+                groups[count] = cells[1].Trim();
+                averages[count] = (math + prog + phys) / 3.0;
+                count++;
+            }
+
+            Console.WriteLine($"Прочитано записів: {count}, пропущено рядків: {broken}");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Жодного коректного запису — звіт не формується.");
+                return;
+            }
+
+            // --- 3. Статистика ---
+            double total = 0;
+            int bestIndex = 0;
+            int worstIndex = 0;
+            int failing = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                total += averages[i];
+                if (averages[i] > averages[bestIndex]) bestIndex = i;
+                if (averages[i] < averages[worstIndex]) worstIndex = i;
+                if (averages[i] < 60) failing++;
+            }
+
+            double groupAverage = total / count;
+
+            // --- 4. Сортування за спаданням середнього балу (три масиви разом) ---
+            SortByAverage(names, groups, averages, count);
+
+            // --- 5. Запис відсортованого CSV ---
+            string[] outLines = new string[count + 1];
+            outLines[0] = "Місце;Прізвище;Група;СереднійБал";
+            for (int i = 0; i < count; i++)
+            {
+                outLines[i + 1] = string.Join(";",
+                    i + 1, names[i], groups[i], averages[i].ToString("F2"));
+            }
+            File.WriteAllLines(csvOutPath, outLines, Encoding.UTF8);
+
+            // --- 6. Запис текстового звіту ---
+            using (var writer = new StreamWriter(reportPath, false, Encoding.UTF8))
+            {
+                writer.WriteLine("ЗВІТ ПРО УСПІШНІСТЬ");
+                writer.WriteLine(new string('=', 46));
+                writer.WriteLine($"Джерело даних : {Path.GetFileName(inputPath)}");
+                writer.WriteLine($"Сформовано    : {DateTime.Now:dd.MM.yyyy HH:mm}");
+                writer.WriteLine($"Записів       : {count} (пропущено {broken})");
+                writer.WriteLine();
+                writer.WriteLine($"{"Місце",-6}{"Прізвище",-18}{"Група",-10}{"Бал",6}");
+                writer.WriteLine(new string('-', 46));
+
+                for (int i = 0; i < count; i++)
+                {
+                    writer.WriteLine($"{i + 1,-6}{names[i],-18}" +
+                                     $"{groups[i],-10}{averages[i],6:F2}");
+                }
+
+                writer.WriteLine(new string('-', 46));
+                writer.WriteLine($"Середній бал по файлу : {groupAverage:F2}");
+                writer.WriteLine($"Найкращий результат   : {names[0]} ({averages[0]:F2})");
+                writer.WriteLine($"Найгірший результат   : {names[count - 1]} " +
+                                 $"({averages[count - 1]:F2})");
+                writer.WriteLine($"Середній бал нижче 60 : {failing} студент(ів)");
+            }
+
+            Console.WriteLine($"Записано: {Path.GetFileName(csvOutPath)}, " +
+                              $"{Path.GetFileName(reportPath)}");
+            Console.WriteLine($"Середній бал по файлу: {groupAverage:F2}");
+        }
+
+        // --- Бульбашкове сортування трьох масивів одночасно ---
+        static void SortByAverage(string[] names, string[] groups,
+                                  double[] averages, int count)
+        {
+            for (int i = 0; i < count - 1; i++)
+            {
+                for (int j = 0; j < count - 1 - i; j++)
+                {
+                    if (averages[j] < averages[j + 1])
+                    {
+                        (averages[j], averages[j + 1]) = (averages[j + 1], averages[j]);
+                        (names[j], names[j + 1]) = (names[j + 1], names[j]);
+                        (groups[j], groups[j + 1]) = (groups[j + 1], groups[j]);
+                    }
+                }
+            }
+        }
+
+        // --- Допоміжний метод: створення файлу-зразка ---
+        static void CreateSample(string path)
+        {
+            string[] sample =
+            [
+                "Прізвище;Група;Математика;Програмування;Фізика",
+                "Мельник Олег;ІПЗ-21;88;95;79",
+                "Іванчук Дарія;ІПЗ-21;92;90;85",
+                "Коваль Богдан;ІПЗ-22;61;74;58",
+                "Шевчук Ірина;ІПЗ-21;74;68;81",
+                "Гнатюк Сергій;ІПЗ-22;95;98;93",
+                "Романюк Анна;ІПЗ-22;55;62;49"
+            ];
+            File.WriteAllLines(path, sample, Encoding.UTF8);
         }
     }
-}
-
-// --- 5. Запис відсортованого CSV ---
-string[] outLines = new string[count + 1];
-outLines[0] = "Місце;Прізвище;Група;СереднійБал";
-for (int i = 0; i < count; i++)
-{
-    outLines[i + 1] = string.Join(";",
-        i + 1, names[i], groups[i], averages[i].ToString("F2"));
-}
-File.WriteAllLines(csvOutPath, outLines, Encoding.UTF8);
-
-// --- 6. Запис текстового звіту ---
-using (var writer = new StreamWriter(reportPath, false, Encoding.UTF8))
-{
-    writer.WriteLine("ЗВІТ ПРО УСПІШНІСТЬ");
-    writer.WriteLine(new string('=', 46));
-    writer.WriteLine($"Джерело даних : {Path.GetFileName(inputPath)}");
-    writer.WriteLine($"Сформовано    : {DateTime.Now:dd.MM.yyyy HH:mm}");
-    writer.WriteLine($"Записів       : {count} (пропущено {broken})");
-    writer.WriteLine();
-    writer.WriteLine($"{"Місце",-6}{"Прізвище",-18}{"Група",-10}{"Бал",6}");
-    writer.WriteLine(new string('-', 46));
-
-    for (int i = 0; i < count; i++)
-    {
-        writer.WriteLine($"{i + 1,-6}{names[i],-18}{groups[i],-10}{averages[i],6:F2}");
-    }
-
-    writer.WriteLine(new string('-', 46));
-    writer.WriteLine($"Середній бал по файлу : {groupAverage:F2}");
-    writer.WriteLine($"Найкращий результат   : {names[0]} ({averages[0]:F2})");
-    writer.WriteLine($"Найгірший результат   : {names[count - 1]} ({averages[count - 1]:F2})");
-    writer.WriteLine($"Середній бал нижче 60 : {failing} студент(ів)");
-}
-
-Console.WriteLine($"Записано: {Path.GetFileName(csvOutPath)}, {Path.GetFileName(reportPath)}");
-Console.WriteLine($"Середній бал по файлу: {groupAverage:F2}");
-
-// --- Допоміжний метод: створення файлу-зразка ---
-static void CreateSample(string path)
-{
-    string[] sample =
-    [
-        "Прізвище;Група;Математика;Програмування;Фізика",
-        "Мельник Олег;ІПЗ-21;88;95;79",
-        "Іванчук Дарія;ІПЗ-21;92;90;85",
-        "Коваль Богдан;ІПЗ-22;61;74;58",
-        "Шевчук Ірина;ІПЗ-21;74;68;81",
-        "Гнатюк Сергій;ІПЗ-22;95;98;93",
-        "Романюк Анна;ІПЗ-22;55;62;49"
-    ];
-    File.WriteAllLines(path, sample, Encoding.UTF8);
 }
 ```
 
@@ -662,29 +788,19 @@ static void CreateSample(string path)
 
 ## Хід роботи
 
-1. Створіть проєкт командою `dotnet new console -n Lab11` і перейдіть у його папку. Створіть усередині папку `data` командою `mkdir data` — саме там лежатимуть вхідні й вихідні файли.
+1. Створіть проєкт командою `dotnet new console -n Lab11`, а в ньому папку `data` командою `mkdir data`. Оформіть файл класично: `using System;`, `using System.IO;`, `using System.Text;`, далі `namespace Lab11`, `internal class Program` і `static void Main(string[] args)`.
 
-2. Підготуйте вхідний CSV-файл за структурою свого варіанта: щонайменше 10 записів, перший рядок — заголовок, роздільник — крапка з комою, кодування UTF-8. Файл покладіть у папку `data`. Дані вигадайте правдоподібні, а не `аaa;1;2`.
+2. Підготуйте вхідний CSV-файл за структурою свого варіанта: щонайменше 10 записів, перший рядок — заголовок, роздільник — крапка з комою, кодування UTF-8. Дані вигадайте правдоподібні, а не `аaa;1;2`. Побудуйте в програмі шлях до нього через `Path.Combine` від `Directory.GetCurrentDirectory()` і виведіть його в консоль.
 
-3. Напишіть у програмі побудову шляхів через `Path.Combine` від `Directory.GetCurrentDirectory()`. Виведіть отриманий абсолютний шлях у консоль і переконайтеся, що він вказує туди, куди ви очікуєте.
+3. Реалізуйте читання файлу з перевіркою `File.Exists` і блоком `try/catch`, який окремо обробляє `FileNotFoundException` та `IOException`. Перевірте роботу обробника: тимчасово перейменуйте вхідний файл і запустіть програму.
 
-4. Реалізуйте читання файлу з перевіркою `File.Exists` і блоком `try/catch`, який окремо обробляє `FileNotFoundException` та `IOException`. Перевірте роботу обробника: тимчасово перейменуйте вхідний файл і запустіть програму.
+4. Реалізуйте розбір рядків у паралельні масиви. Обов'язково перевіряйте кількість стовпців і використовуйте `int.TryParse` або `double.TryParse` замість `Parse`. Зіпсовані рядки пропускайте з повідомленням про номер рядка.
 
-5. Реалізуйте розбір рядків у паралельні масиви. Обов'язково перевіряйте кількість стовпців і використовуйте `int.TryParse` або `double.TryParse` замість `Parse`. Зіпсовані рядки пропускайте з повідомленням про номер рядка.
+5. Виконайте обчислення й сортування за умовою свого варіанта. Оформіть читання, обчислення й запис окремими `static`-методами класу `Program` — `Main` має лише керувати послідовністю кроків.
 
-6. Виконайте обчислення й сортування за умовою свого варіанта. Оформіть читання, обчислення й запис окремими методами — `Main` має лише керувати послідовністю кроків.
+6. Запишіть результат у два файли: CSV із обробленими даними (рядки складайте через `string.Join`) і текстовий звіт зі статистикою (через `StreamWriter` у блоці `using`, з `Encoding.UTF8` і вирівняними колонками). Відкрийте обидва файли текстовим редактором і перевірте кирилицю. Потім внесіть у вхідний файл три навмисні помилки (літери замість числа, бракує стовпця, порожній рядок) і переконайтеся, що програма їх пережила; зафіксуйте вивід у таблиці тестування.
 
-7. Запишіть результат у два файли: CSV із обробленими даними (складайте рядки через `string.Join`) і текстовий звіт зі статистикою (формуйте через `StreamWriter` у блоці `using`). У звіті вирівняйте колонки.
-
-8. Відкрийте отримані файли текстовим редактором і переконайтеся, що кирилиця відображається правильно. Якщо ні — перевірте, чи вказано `Encoding.UTF8` при записі.
-
-9. Проведіть дослід із дописуванням: замініть `File.WriteAllText` на `File.AppendAllText` (або передайте `append: true` у `StreamWriter`), запустіть програму двічі й опишіть у звіті різницю в результаті.
-
-10. Внесіть у вхідний файл три навмисні помилки (літери замість числа, бракує стовпця, порожній рядок) і переконайтеся, що програма їх пережила. Зафіксуйте вивід у таблиці тестування.
-
-11. Виконайте дослідження з розділу «Дослідницька частина», заповніть таблицю та запишіть висновок.
-
-12. Додайте файл `.gitignore` (`dotnet new gitignore`), зробіть коміт із повідомленням `Лабораторна 11: робота з CSV-файлами`. Вхідний CSV-файл до коміту додайте, а згенеровані звіти й файли дослідження — ні.
+7. Виконайте дослідження з розділу «Дослідницька частина», заповніть три таблиці та запишіть висновок. Додайте `.gitignore` (`dotnet new gitignore`) і зробіть коміт `Лабораторна 11: робота з CSV-файлами`: вхідний CSV додайте, а згенеровані звіти й файли дослідження — ні.
 
 ## Індивідуальне завдання
 
@@ -721,26 +837,26 @@ static void CreateSample(string path)
 2. Розібрати рядки на паралельні масиви методом `Split` і виконати обчислення та сортування за умовою варіанта.
 3. Записати оброблені дані в новий CSV-файл і вивести підсумкову таблицю на екран.
 
-**Рівень Б (1,0 бала).** Захистити програму від некоректних даних і зовнішніх помилок: перевірка `File.Exists`, блок `try/catch` з окремими обробниками `FileNotFoundException` та `IOException`, перевірка кількості стовпців у рядку, `int.TryParse`/`double.TryParse` замість `Parse`, пропуск зіпсованих рядків із повідомленням про їхній номер. Додатково сформувати текстовий звіт зі статистикою через `StreamWriter` у блоці `using` із явним `Encoding.UTF8` і вирівняними колонками, а читання, обчислення й запис винести в окремі методи.
+**Рівень Б (1,0 бала).** Захистити програму від некоректних даних і зовнішніх помилок: перевірка `File.Exists`, блок `try/catch` з окремими обробниками `FileNotFoundException` та `IOException`, `int.TryParse`/`double.TryParse` замість `Parse`, пропуск зіпсованих рядків із повідомленням про їхній номер. Сформувати текстовий звіт зі статистикою через `StreamWriter` у блоці `using` із явним `Encoding.UTF8` і вирівняними колонками, а читання, обчислення й запис винести в окремі `static`-методи класу `Program`.
 
 **Рівень В (1,0 бала).** Виконати дослідження з розділу «Дослідницька частина»: зняти вимірювання, заповнити всі три таблиці результатів і письмово сформулювати висновок.
 
 ## Дослідницька частина
 
-Поки файл містить десяток записів, спосіб його читання не має значення. На реальних даних — журналах, вивантаженнях, логах — різниця стає визначальною: один спосіб тримає весь файл у пам'яті, інший обробляє його рядок за рядком. У цьому дослідженні ви виміряєте обидва способи на файлі зі 100 000 рядків, з'ясуєте, що відбувається з кирилицею, коли кодування не вказано явно, і порівняєте, скільки місця займають ті самі дані у форматі CSV і у вигляді вирівняного текстового звіту.
+Поки файл містить десяток записів, спосіб його читання не має значення. На реальних даних — журналах, вивантаженнях, логах — різниця стає визначальною: один спосіб тримає весь файл у пам'яті, інший обробляє його рядок за рядком. У цьому дослідженні ви виміряєте обидва способи на файлі з 20 000 рядків, з'ясуєте, що відбувається з кирилицею, коли кодування не вказано явно, і порівняєте, скільки місця займають ті самі дані у форматі CSV і у вигляді вирівняного текстового звіту.
 
-**Гіпотеза.** `File.ReadAllLines` і `StreamReader` читають файл на 100 000 рядків за близький час, але `ReadAllLines` тримає в пам'яті одночасно всі 100 000 рядків, а `StreamReader` — лише один; при цьому запис у кодуванні, яке не підтримує кирилицю, псує текст незворотно, а CSV займає помітно менше місця, ніж ті самі дані з вирівнюванням колонок.
+**Гіпотеза.** `File.ReadAllLines` і `StreamReader` читають файл на 20 000 рядків за близький час, але `ReadAllLines` тримає в пам'яті одночасно всі 20 000 рядків, а `StreamReader` — лише один; при цьому запис у кодуванні, яке не підтримує кирилицю, псує текст незворотно, а CSV займає помітно менше місця, ніж ті самі дані з вирівнюванням колонок.
 
 **Хід дослідження.**
 
 1. Створіть окремий проєкт або окремий метод у своєму проєкті — щоб код дослідження не змішувався з кодом варіанта.
-2. Запустіть фрагмент 1: він згенерує у папці `data` файл на 100 000 рядків і виміряє час читання двома способами. Запускайте командою `dotnet run -c Release`.
-3. Виконайте вимірювання тричі поспіль і занесіть до таблиці 1 **найменший** із трьох результатів для кожного способу. Поряд із часом запишіть, скільки рядків кожен спосіб тримає в пам'яті одночасно.
-4. Повторіть вимірювання для 10 000, 100 000 і 500 000 рядків. Простежте, як змінюється час і як зростає обсяг даних у пам'яті при `ReadAllLines`.
+2. Запустіть фрагмент 1: він згенерує у папці `data` файл на 20 000 рядків (генерація миттєва) і виміряє час читання двома способами. Запускайте командою `dotnet run -c Release`.
+3. Виконайте вимірювання тричі поспіль і занесіть до таблиці 1 **найменший** із трьох результатів для кожного способу. Обидва способи лишаються вимірними: час читання — одиниці мілісекунд.
+4. Повторіть вимірювання для 5 000 і 20 000 рядків — досить змінити константу `RowCount`. Простежте, як змінюється час і як зростає обсяг даних у пам'яті при `ReadAllLines` (`StreamReader` завжди тримає один рядок).
 5. Запустіть фрагмент 2: він запише ті самі кириличні дані трьома способами — у кодуванні `Latin1`, у UTF-8 без позначки BOM і в UTF-8 із BOM. Відкрийте всі три файли текстовим редактором і табличним процесором та занесіть побачене до таблиці 2.
 6. Запустіть фрагмент 3: він збереже ту саму тисячу записів у CSV і у вигляді текстового звіту з вирівняними колонками. Порівняйте розміри файлів і занесіть їх до таблиці 3.
 
-**Що фіксуємо.** Час читання в мілісекундах для `File.ReadAllLines` і для `StreamReader`; кількість рядків, що одночасно перебувають у пам'яті, для кожного способу; розмір згенерованого файлу; вигляд кириличного тексту після читання назад для кожного з трьох кодувань і розмір кожного файлу в байтах; розмір тієї самої тисячі записів у CSV і в текстовому форматі та відношення цих розмірів.
+**Що фіксуємо.** Час читання в мілісекундах для `File.ReadAllLines` і для `StreamReader`; кількість рядків, що одночасно перебувають у пам'яті; розмір згенерованого файлу; вигляд кириличного тексту після читання назад для кожного з трьох кодувань і розмір кожного файлу в байтах; розмір тієї самої тисячі записів у CSV і в текстовому форматі та відношення цих розмірів.
 
 :::warning
 Вимірювання часу робіть **лише у конфігурації Release** — командою `dotnet run -c Release`. У конфігурації Debug компілятор не застосовує оптимізацій, тому числа з Debug непорівнянні й непридатні для висновків.
@@ -749,109 +865,150 @@ static void CreateSample(string path)
 :::
 
 :::warning
-Згенерований файл на 100 000 рядків (і тим більше на 500 000) **не можна додавати до репозиторію Git** — це кілька мегабайтів даних, які ніхто не читатиме, а історія репозиторію розпухне назавжди: видалити файл наступним комітом недостатньо, він лишиться в історії. Додайте до `.gitignore` рядки для згенерованих файлів, наприклад `data/big*.csv` і `data/compare.*`, і перед комітом перевірте командою `git status`, що цих файлів немає серед підготовлених до коміту. До репозиторію йде **код, який генерує файл**, а не сам файл.
+Згенерований файл на 20 000 рядків **не можна додавати до репозиторію Git** — це сотні кілобайтів даних, які ніхто не читатиме, а історія репозиторію розпухне назавжди: видалити файл наступним комітом недостатньо, він лишиться в історії. Додайте до `.gitignore` рядки для згенерованих файлів, наприклад `data/big*.csv` і `data/compare.*`, і перед комітом перевірте командою `git status`, що цих файлів немає серед підготовлених до коміту. До репозиторію йде **код, який генерує файл**, а не сам файл.
 :::
 
 **Фрагмент 1. Генерація файлу та порівняння двох способів читання.**
 
 ```csharp
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.Text;
 
-const int RowCount = 100_000;   // змінюйте на 10_000 і 500_000 для інших рядків таблиці
-
-var folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
-Directory.CreateDirectory(folder);
-var bigPath = Path.Combine(folder, $"big_{RowCount}.csv");
-
-// 1. Генеруємо файл, якщо його ще немає. Вміст складаємо StringBuilder (навички з ЛР10)
-if (!File.Exists(bigPath))
+namespace Lab11
 {
-    var content = new StringBuilder();
-    content.AppendLine("Номер;Прізвище;Бал");
-    var random = new Random(2024);   // фіксоване зерно: дані однакові при кожному запуску
-    for (var i = 1; i <= RowCount; i++)
+    internal class Program
     {
-        content.AppendLine($"{i};Студент_{i};{random.Next(60, 101)}");
-    }
-    File.WriteAllText(bigPath, content.ToString(), Encoding.UTF8);
-}
+        // 20 000 рядків: генерація миттєва, обидва способи читання лишаються вимірними.
+        // Змінюйте на 5_000 для другого рядка таблиці.
+        const int RowCount = 20_000;
 
-Console.WriteLine($"Рядків у файлі: {RowCount}");
-Console.WriteLine($"Розмір файлу: {new FileInfo(bigPath).Length / 1024} КБ");
-
-// 2. Спосіб перший: увесь файл одразу в масив рядків
-var watchAll = Stopwatch.StartNew();
-var lines = File.ReadAllLines(bigPath, Encoding.UTF8);
-var sumAll = 0L;
-for (var i = 1; i < lines.Length; i++)   // нульовий рядок — заголовок
-{
-    var parts = lines[i].Split(';');
-    if (parts.Length == 3 && int.TryParse(parts[2], out var score))
-    {
-        sumAll += score;
-    }
-}
-watchAll.Stop();
-Console.WriteLine($"ReadAllLines : {watchAll.Elapsed.TotalMilliseconds,8:F1} мс, " +
-                  $"у пам'яті одночасно {lines.Length} рядків");
-
-// 3. Спосіб другий: потокове читання рядок за рядком
-var watchStream = Stopwatch.StartNew();
-var sumStream = 0L;
-var processed = 0;
-using (var reader = new StreamReader(bigPath, Encoding.UTF8))
-{
-    reader.ReadLine();   // пропускаємо заголовок
-    string? current;
-    while ((current = reader.ReadLine()) != null)
-    {
-        var parts = current.Split(';');
-        if (parts.Length == 3 && int.TryParse(parts[2], out var score))
+        static void Main(string[] args)
         {
-            sumStream += score;
-            processed++;
+            string folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
+            Directory.CreateDirectory(folder);
+            string bigPath = Path.Combine(folder, $"big_{RowCount}.csv");
+
+            GenerateIfMissing(bigPath);
+
+            Console.WriteLine($"Рядків у файлі: {RowCount}");
+            Console.WriteLine($"Розмір файлу: {new FileInfo(bigPath).Length / 1024} КБ");
+
+            // 1. Спосіб перший: увесь файл одразу в масив рядків
+            var watchAll = Stopwatch.StartNew();
+            string[] lines = File.ReadAllLines(bigPath, Encoding.UTF8);
+            long sumAll = 0;
+            for (int i = 1; i < lines.Length; i++)   // нульовий рядок — заголовок
+            {
+                string[] parts = lines[i].Split(';');
+                if (parts.Length == 3 && int.TryParse(parts[2], out int score))
+                {
+                    sumAll += score;
+                }
+            }
+            watchAll.Stop();
+            Console.WriteLine($"ReadAllLines : {watchAll.Elapsed.TotalMilliseconds,8:F1} мс, " +
+                              $"у пам'яті одночасно {lines.Length} рядків");
+
+            // 2. Спосіб другий: потокове читання рядок за рядком
+            var watchStream = Stopwatch.StartNew();
+            long sumStream = 0;
+            int processed = 0;
+            using (var reader = new StreamReader(bigPath, Encoding.UTF8))
+            {
+                reader.ReadLine();   // пропускаємо заголовок
+                string? current;
+                while ((current = reader.ReadLine()) != null)
+                {
+                    string[] parts = current.Split(';');
+                    if (parts.Length == 3 && int.TryParse(parts[2], out int score))
+                    {
+                        sumStream += score;
+                        processed++;
+                    }
+                }
+            }
+            watchStream.Stop();
+            Console.WriteLine($"StreamReader : {watchStream.Elapsed.TotalMilliseconds,8:F1} мс, " +
+                              $"у пам'яті одночасно 1 рядок");
+
+            Console.WriteLine($"Оброблено записів: {processed}, " +
+                              $"суми збігаються: {sumAll == sumStream}");
+        }
+
+        // Генеруємо файл, якщо його ще немає.
+        // Вміст складаємо StringBuilder (навички з ЛР10)
+        static void GenerateIfMissing(string bigPath)
+        {
+            if (File.Exists(bigPath))
+            {
+                return;
+            }
+
+            var content = new StringBuilder();
+            content.AppendLine("Номер;Прізвище;Бал");
+            // фіксоване зерно: дані однакові при кожному запуску
+            var random = new Random(2024);
+            for (int i = 1; i <= RowCount; i++)
+            {
+                content.AppendLine($"{i};Студент_{i};{random.Next(60, 101)}");
+            }
+            File.WriteAllText(bigPath, content.ToString(), Encoding.UTF8);
         }
     }
 }
-watchStream.Stop();
-Console.WriteLine($"StreamReader : {watchStream.Elapsed.TotalMilliseconds,8:F1} мс, " +
-                  $"у пам'яті одночасно 1 рядок");
-
-Console.WriteLine($"Оброблено записів: {processed}, суми збігаються: {sumAll == sumStream}");
 ```
 
 **Фрагмент 2. Що стається з кирилицею без явного UTF-8.**
 
 ```csharp
+using System;
+using System.IO;
 using System.Text;
 
-Console.OutputEncoding = Encoding.UTF8;
+namespace Lab11
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = Encoding.UTF8;
 
-var folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
-Directory.CreateDirectory(folder);
-var sample = "Місто;Населення" + Environment.NewLine + "Київ;2952000";
+            string folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
+            Directory.CreateDirectory(folder);
+            string sample = "Місто;Населення" + Environment.NewLine + "Київ;2952000";
 
-// а) Кодування Latin1 не має українських літер — вони втрачаються незворотно
-var latinPath = Path.Combine(folder, "enc_latin1.csv");
-File.WriteAllText(latinPath, sample, Encoding.Latin1);
+            // а) Кодування Latin1 не має українських літер — вони втрачаються
+            string latinPath = Path.Combine(folder, "enc_latin1.csv");
+            File.WriteAllText(latinPath, sample, Encoding.Latin1);
 
-// б) Запис без указаного кодування: .NET 8 пише UTF-8, але БЕЗ позначки BOM
-var noBomPath = Path.Combine(folder, "enc_no_bom.csv");
-File.WriteAllText(noBomPath, sample);
+            // б) Без указаного кодування .NET 8 пише UTF-8, але БЕЗ позначки BOM
+            string noBomPath = Path.Combine(folder, "enc_no_bom.csv");
+            File.WriteAllText(noBomPath, sample);
 
-// в) Явний UTF-8 із позначкою BOM: сторонні програми розпізнають кодування однозначно
-var bomPath = Path.Combine(folder, "enc_utf8_bom.csv");
-File.WriteAllText(bomPath, sample, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            // в) Явний UTF-8 із BOM: сторонні програми розпізнають кодування однозначно
+            string bomPath = Path.Combine(folder, "enc_utf8_bom.csv");
+            File.WriteAllText(bomPath, sample,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
-// Читаємо всі три файли як UTF-8 і порівнюємо з вихідним текстом
-Console.WriteLine("Latin1       : " + File.ReadAllText(latinPath, Encoding.UTF8).Replace(Environment.NewLine, " | "));
-Console.WriteLine("UTF-8 без BOM: " + File.ReadAllText(noBomPath, Encoding.UTF8).Replace(Environment.NewLine, " | "));
-Console.WriteLine("UTF-8 з BOM  : " + File.ReadAllText(bomPath, Encoding.UTF8).Replace(Environment.NewLine, " | "));
+            // Читаємо всі три файли як UTF-8 і порівнюємо з вихідним текстом
+            Console.WriteLine("Latin1       : " + ReadFlat(latinPath));
+            Console.WriteLine("UTF-8 без BOM: " + ReadFlat(noBomPath));
+            Console.WriteLine("UTF-8 з BOM  : " + ReadFlat(bomPath));
 
-Console.WriteLine($"Розміри, байт: Latin1 = {new FileInfo(latinPath).Length}, " +
-                  $"без BOM = {new FileInfo(noBomPath).Length}, " +
-                  $"з BOM = {new FileInfo(bomPath).Length}");
+            Console.WriteLine($"Розміри, байт: Latin1 = {new FileInfo(latinPath).Length}, " +
+                              $"без BOM = {new FileInfo(noBomPath).Length}, " +
+                              $"з BOM = {new FileInfo(bomPath).Length}");
+        }
+
+        static string ReadFlat(string path)
+        {
+            return File.ReadAllText(path, Encoding.UTF8)
+                       .Replace(Environment.NewLine, " | ");
+        }
+    }
+}
 ```
 
 Після запуску **обов'язково відкрийте всі три файли** текстовим редактором і табличним процесором: частину відмінностей видно не в консолі, а саме в сторонній програмі, яка сама вгадує кодування. Зверніть увагу: `new UTF8Encoding(true)` і звична `Encoding.UTF8` — це одне й те саме, бо стандартний примірник `Encoding.UTF8` теж додає позначку BOM. Саме тому в решті роботи достатньо писати `Encoding.UTF8`.
@@ -859,50 +1016,65 @@ Console.WriteLine($"Розміри, байт: Latin1 = {new FileInfo(latinPath).
 **Фрагмент 3. Розмір тих самих даних у CSV і у вигляді текстового звіту.**
 
 ```csharp
+using System;
+using System.IO;
 using System.Text;
 
-const int Records = 1_000;
-
-var folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
-Directory.CreateDirectory(folder);
-var csvPath = Path.Combine(folder, "compare.csv");
-var txtPath = Path.Combine(folder, "compare.txt");
-
-var csv = new StringBuilder();
-var txt = new StringBuilder();
-csv.AppendLine("Номер;Прізвище;Бал");
-txt.AppendLine("Номер      Прізвище             Бал");
-
-for (var i = 1; i <= Records; i++)
+namespace Lab11
 {
-    var name = $"Студент_{i}";
-    var score = 60 + i % 41;
+    internal class Program
+    {
+        const int Records = 1_000;
 
-    csv.AppendLine($"{i};{name};{score}");            // лише дані й роздільники
-    txt.AppendLine($"{i,-10} {name,-20} {score,3}");  // дані плюс пробіли вирівнювання
+        static void Main(string[] args)
+        {
+            string folder = Path.Combine(Directory.GetCurrentDirectory(), "data");
+            Directory.CreateDirectory(folder);
+            string csvPath = Path.Combine(folder, "compare.csv");
+            string txtPath = Path.Combine(folder, "compare.txt");
+
+            var csv = new StringBuilder();
+            var txt = new StringBuilder();
+            csv.AppendLine("Номер;Прізвище;Бал");
+            txt.AppendLine("Номер      Прізвище             Бал");
+
+            for (int i = 1; i <= Records; i++)
+            {
+                string name = $"Студент_{i}";
+                int score = 60 + i % 41;
+
+                // лише дані й роздільники
+                csv.AppendLine($"{i};{name};{score}");
+                // дані плюс пробіли вирівнювання
+                txt.AppendLine($"{i,-10} {name,-20} {score,3}");
+            }
+
+            File.WriteAllText(csvPath, csv.ToString(), Encoding.UTF8);
+            File.WriteAllText(txtPath, txt.ToString(), Encoding.UTF8);
+
+            long csvSize = new FileInfo(csvPath).Length;
+            long txtSize = new FileInfo(txtPath).Length;
+
+            Console.WriteLine($"Записів: {Records}");
+            Console.WriteLine($"CSV                  : {csvSize} байт");
+            Console.WriteLine($"Текст з вирівнюванням: {txtSize} байт");
+            Console.WriteLine($"Текстовий звіт більший у {(double)txtSize / csvSize:F2} раза");
+        }
+    }
 }
-
-File.WriteAllText(csvPath, csv.ToString(), Encoding.UTF8);
-File.WriteAllText(txtPath, txt.ToString(), Encoding.UTF8);
-
-var csvSize = new FileInfo(csvPath).Length;
-var txtSize = new FileInfo(txtPath).Length;
-
-Console.WriteLine($"Записів: {Records}");
-Console.WriteLine($"CSV                  : {csvSize} байт");
-Console.WriteLine($"Текст з вирівнюванням: {txtSize} байт");
-Console.WriteLine($"Текстовий звіт більший у {(double)txtSize / csvSize:F2} раза");
 ```
 
 **Таблиця результатів** (заповніть і додайте до звіту):
 
 Таблиця 1. Два способи читання файлу.
 
-| Рядків у файлі | Розмір файлу, КБ | `ReadAllLines`, мс | `StreamReader`, мс | Рядків у пам'яті: `ReadAllLines` | Рядків у пам'яті: `StreamReader` |
-|---|---|---|---|---|---|
-| 10 000 |  |  |  | 10 000 | 1 |
-| 100 000 |  |  |  | 100 000 | 1 |
-| 500 000 |  |  |  | 500 000 | 1 |
+`StreamReader` завжди тримає в пам'яті рівно **один** рядок, тому окремої колонки
+для нього немає.
+
+| Рядків у файлі | Розмір файлу, КБ | `ReadAllLines`, мс | `StreamReader`, мс | Рядків у пам'яті: `ReadAllLines` |
+|---|---|---|---|---|
+| 5 000 |  |  |  | 5 000 |
+| 20 000 |  |  |  | 20 000 |
 
 Таблиця 2. Кодування і кирилиця.
 
@@ -923,7 +1095,7 @@ Console.WriteLine($"Текстовий звіт більший у {(double)txtSi
 
 ## Додаткове завдання (на вищу оцінку)
 
-Оцінюється у **2,0 бали**. Виконується за бажанням; ці бали компенсують втрачені в основній частині, але підсумкова оцінка за роботу не перевищує 4,0.
+Оцінюється у **2,0 бали**. Виконується **вдома**, за бажанням; ці бали компенсують втрачені в основній частині, але підсумкова оцінка за роботу не перевищує 4,0.
 
 Доповніть програму **режимом дописування записів**. Після формування звіту програма пропонує меню: додати новий запис, переглянути поточний вміст файлу, сформувати звіт заново, вийти.
 
@@ -964,7 +1136,7 @@ Console.WriteLine($"Текстовий звіт більший у {(double)txtSi
 |---|---|---|---|---|
 | **А. Репродуктивний** | базові пункти варіанта: підготувати й прочитати CSV-файл, обчислити та відсортувати, записати результат у файл | 3 | 0,5 | 1,5 |
 | **Б. Реконструктивний** | ускладнений пункт варіанта: перевірки й `try/catch`, пропуск зіпсованих рядків, текстовий звіт у UTF-8 із вирівняними колонками, розбиття на методи | 1 | 1,0 | 1,0 |
-| **В. Дослідницький** | експеримент із читанням файлу на 100 000 рядків і кодуваннями, заповнена таблиця вимірювань, письмовий висновок | 1 | 1,0 | 1,0 |
+| **В. Дослідницький** | експеримент із читанням файлу на 20 000 рядків і кодуваннями, заповнена таблиця вимірювань, письмовий висновок | 1 | 1,0 | 1,0 |
 | **Захист** | відповіді на контрольні питання, пояснення власного коду | 1 | 0,5 | 0,5 |
 | | | | **Разом** | **4,0** |
 

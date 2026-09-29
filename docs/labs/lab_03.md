@@ -19,7 +19,22 @@ title: "Лабораторна робота №3. Програмування л�
 та фактичні значення в таблицю й обґрунтувати висновок.
 
 ## Тривалість
-2 академічні години.
+2 академічні години (60 хвилин роботи за комп'ютером).
+
+Розподіл часу на занятті:
+
+| Етап | Хвилин |
+|---|---|
+| Створення проєкту `Lab03`, читання свого варіанта, запис псевдокоду | 5 |
+| Рівень А — введення через `TryParse`, обчислення з `Math`, таблиця результатів | 20 |
+| Рівень Б — межові й хибні набори даних, ручна перевірка одного результату | 10 |
+| Рівень В — дослід із діленням, остачею та округленням, заповнення таблиць | 15 |
+| Висновок і оформлення звіту | 10 |
+| **Разом** | **60** |
+
+Захист (контрольні питання) відбувається на початку наступного заняття і до цих
+60 хвилин не входить. Удома: повторення теоретичних відомостей перед заняттям,
+додаткове завдання та остаточне оформлення звіту, якщо не встигли на парі.
 
 ## Обладнання та програмне забезпечення
 Персональний комп'ютер, .NET 8 SDK, будь-яке середовище розробки або текстовий редактор
@@ -84,16 +99,27 @@ title: "Лабораторна робота №3. Програмування л�
 виконується звичайне ділення.
 
 ```csharp
-int sum = 17;
-int count = 4;
+using System;
 
-Console.WriteLine($"17 / 4   = {sum / count}");            // обидва int: ціле ділення
-Console.WriteLine($"17 % 4   = {sum % count}");            // остача
-Console.WriteLine($"17.0 / 4 = {17.0 / count}");           // один операнд дробовий
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int sum = 17;
+            int count = 4;
 
-double wrongAverage = sum / count;          // спершу 17/4 = 4 (ціле!), потім 4 → 4,0
-double rightAverage = (double)sum / count;  // одразу дробове ділення
-Console.WriteLine($"Неправильно: {wrongAverage}, правильно: {rightAverage}");
+            Console.WriteLine($"17 / 4   = {sum / count}");            // обидва int: ціле ділення
+            Console.WriteLine($"17 % 4   = {sum % count}");            // остача
+            Console.WriteLine($"17.0 / 4 = {17.0 / count}");           // один операнд дробовий
+
+            double wrongAverage = sum / count;          // спершу 17/4 = 4 (ціле!), потім 4 → 4,0
+            double rightAverage = (double)sum / count;  // одразу дробове ділення
+            Console.WriteLine($"Неправильно: {wrongAverage}, правильно: {rightAverage}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -111,17 +137,28 @@ Console.WriteLine($"Неправильно: {wrongAverage}, правильно: 
 Практичне застосування пари `/` і `%` — розкладання числа на частини:
 
 ```csharp
-int totalSeconds = 9_305;
-int hours = totalSeconds / 3600;              // скільки повних годин
-int minutes = totalSeconds % 3600 / 60;       // з остачі — скільки повних хвилин
-int seconds = totalSeconds % 60;              // остача від хвилин
-Console.WriteLine($"{totalSeconds} с = {hours} год {minutes} хв {seconds} с");
+using System;
 
-int amount = 1487;                            // сума в копійках
-Console.WriteLine($"{amount} коп = {amount / 100} грн {amount % 100} коп");
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int totalSeconds = 9_305;
+            int hours = totalSeconds / 3600;              // скільки повних годин
+            int minutes = totalSeconds % 3600 / 60;       // з остачі — скільки повних хвилин
+            int seconds = totalSeconds % 60;              // остача від хвилин
+            Console.WriteLine($"{totalSeconds} с = {hours} год {minutes} хв {seconds} с");
 
-int number = 4_729;
-Console.WriteLine($"Остання цифра: {number % 10}, число без неї: {number / 10}");
+            int amount = 1487;                            // сума в копійках
+            Console.WriteLine($"{amount} коп = {amount / 100} грн {amount % 100} коп");
+
+            int number = 4_729;
+            Console.WriteLine($"Остання цифра: {number % 10}, число без неї: {number / 10}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -148,8 +185,19 @@ Console.WriteLine($"Остання цифра: {number % 10}, число без 
 | 5 | `=`, `+=`, `-=`, `*=`, `/=`, `%=` | справа наліво |
 
 ```csharp
-Console.WriteLine($"{2 + 3 * 4} | {(2 + 3) * 4} | {10 - 4 - 3} | " +
-                  $"{20 / 4 * 5} | {20 / (4 * 5)} | {17 % 5 * 2}");
+using System;
+
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine($"{2 + 3 * 4} | {(2 + 3) * 4} | {10 - 4 - 3} | " +
+                              $"{20 / 4 * 5} | {20 / (4 * 5)} | {17 % 5 * 2}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -188,19 +236,30 @@ Console.WriteLine($"{2 + 3 * 4} | {(2 + 3) * 4} | {10 - 4 - 3} | " +
 | `x--` | `x = x - 1` |
 
 ```csharp
-decimal orderTotal = 0m;
-orderTotal += 149.50m;      // додали піцу
-orderTotal += 45m;          // додали напій
-orderTotal += 89.90m;       // додали десерт
-Console.WriteLine($"Сума позицій:    {orderTotal:F2} грн");
+using System;
 
-orderTotal *= 1.10m;        // додали 10 % сервісного збору
-orderTotal -= 30m;          // застосували промокод
-Console.WriteLine($"Разом до сплати: {orderTotal:F2} грн");
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            decimal orderTotal = 0m;
+            orderTotal += 149.50m;      // додали піцу
+            orderTotal += 45m;          // додали напій
+            orderTotal += 89.90m;       // додали десерт
+            Console.WriteLine($"Сума позицій:    {orderTotal:F2} грн");
 
-int counter = 10;
-counter += 2.9;             // компілюється: результат приводиться до int
-Console.WriteLine($"10 += 2,9 у типі int: {counter}");
+            orderTotal *= 1.10m;        // додали 10 % сервісного збору
+            orderTotal -= 30m;          // застосували промокод
+            Console.WriteLine($"Разом до сплати: {orderTotal:F2} грн");
+
+            int counter = 10;
+            counter += 2.9;             // компілюється: результат приводиться до int
+            Console.WriteLine($"10 += 2,9 у типі int: {counter}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -240,13 +299,24 @@ Console.WriteLine($"10 += 2,9 у типі int: {counter}");
 | `Math.Log(x)`, `Math.Log10(x)` | логарифми | `Math.Log10(1000)` | 3 |
 
 ```csharp
-double radius = 4.7;
-double area = Math.PI * radius * radius;
-double circumference = 2 * Math.PI * radius;
-double diagonal = Math.Sqrt(Math.Pow(3, 2) + Math.Pow(4, 2));
+using System;
 
-Console.WriteLine($"Площа кола: {area:F3} см², довжина кола: {circumference:F3} см");
-Console.WriteLine($"Гіпотенуза 3-4: {diagonal}, модуль -17,5: {Math.Abs(-17.5)}");
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            double radius = 4.7;
+            double area = Math.PI * radius * radius;
+            double circumference = 2 * Math.PI * radius;
+            double diagonal = Math.Sqrt(Math.Pow(3, 2) + Math.Pow(4, 2));
+
+            Console.WriteLine($"Площа кола: {area:F3} см², довжина кола: {circumference:F3} см");
+            Console.WriteLine($"Гіпотенуза 3-4: {diagonal}, модуль -17,5: {Math.Abs(-17.5)}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -264,11 +334,22 @@ Console.WriteLine($"Гіпотенуза 3-4: {diagonal}, модуль -17,5: {M
 особливо помітна на від'ємних числах:
 
 ```csharp
-double a = 7.6;
-double b = -7.6;
-Console.WriteLine($"{"Значення",10}{"Floor",10}{"Ceiling",10}{"Round",10}{"Truncate",10}");
-Console.WriteLine($"{a,10}{Math.Floor(a),10}{Math.Ceiling(a),10}{Math.Round(a),10}{Math.Truncate(a),10}");
-Console.WriteLine($"{b,10}{Math.Floor(b),10}{Math.Ceiling(b),10}{Math.Round(b),10}{Math.Truncate(b),10}");
+using System;
+
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            double a = 7.6;
+            double b = -7.6;
+            Console.WriteLine($"{"Значення",10}{"Floor",10}{"Ceiling",10}{"Round",10}{"Truncate",10}");
+            Console.WriteLine($"{a,10}{Math.Floor(a),10}{Math.Ceiling(a),10}{Math.Round(a),10}{Math.Truncate(a),10}");
+            Console.WriteLine($"{b,10}{Math.Floor(b),10}{Math.Ceiling(b),10}{Math.Round(b),10}{Math.Truncate(b),10}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -283,13 +364,24 @@ Console.WriteLine($"{b,10}{Math.Floor(b),10}{Math.Ceiling(b),10}{Math.Round(b),1
 (банківське округлення). Щоб отримати звичне шкільне округлення, додають третій аргумент:
 
 ```csharp
-Console.WriteLine($"Round(2.5) = {Math.Round(2.5)}, Round(3.5) = {Math.Round(3.5)}");
-Console.WriteLine($"AwayFromZero: {Math.Round(2.5, MidpointRounding.AwayFromZero)}");
-Console.WriteLine($"Round(2.567, 2) = {Math.Round(2.567, 2)}");
+using System;
 
-int peopleCount = 23;                                   // округлення вгору:
-double exactBuses = (double)peopleCount / 8;            // скільки автобусів по 8 місць
-Console.WriteLine($"Точно: {exactBuses:F3}, замовити: {Math.Ceiling(exactBuses)}");
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine($"Round(2.5) = {Math.Round(2.5)}, Round(3.5) = {Math.Round(3.5)}");
+            Console.WriteLine($"AwayFromZero: {Math.Round(2.5, MidpointRounding.AwayFromZero)}");
+            Console.WriteLine($"Round(2.567, 2) = {Math.Round(2.567, 2)}");
+
+            int peopleCount = 23;                                   // округлення вгору:
+            double exactBuses = (double)peopleCount / 8;            // скільки автобусів по 8 місць
+            Console.WriteLine($"Точно: {exactBuses:F3}, замовити: {Math.Ceiling(exactBuses)}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -308,14 +400,25 @@ Round(2.567, 2) = 2,57
 аварійно, а повертає ознаку успіху.
 
 ```csharp
-Console.Write("Довжина ділянки, м: ");
-bool okLength = double.TryParse(Console.ReadLine(), out double length);
+using System;
 
-Console.Write("Ширина ділянки, м: ");
-bool okWidth = double.TryParse(Console.ReadLine(), out double width);
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Write("Довжина ділянки, м: ");
+            bool okLength = double.TryParse(Console.ReadLine(), out double length);
 
-Console.WriteLine($"Введення розпізнано: довжина — {okLength}, ширина — {okWidth}");
-Console.WriteLine($"Площа: {length * width:F2} м²");
+            Console.Write("Ширина ділянки, м: ");
+            bool okWidth = double.TryParse(Console.ReadLine(), out double width);
+
+            Console.WriteLine($"Введення розпізнано: довжина — {okLength}, ширина — {okWidth}");
+            Console.WriteLine($"Площа: {length * width:F2} м²");
+        }
+    }
+}
 ```
 
 Вивід (введено 25 і 18,5):
@@ -348,6 +451,7 @@ Console.WriteLine($"Площа: {length * width:F2} м²");
 скористайтеся розширеною формою:
 
 ```csharp
+// уривок: директива на початку файлу й виклик у тілі Main
 using System.Globalization;
 
 double.TryParse(Console.ReadLine(), NumberStyles.Any,
@@ -375,17 +479,28 @@ double.TryParse(Console.ReadLine(), NumberStyles.Any,
 Акуратний бланк результату:
 
 ```csharp
-double distanceKm = 348.6;
-double fuelUsed = 24.75;
-decimal cost = 1287.45m;
+using System;
 
-Console.WriteLine("┌────────────────────────┬──────────────┐");
-Console.WriteLine($"│ {"Показник",-22} │ {"Значення",12} │");
-Console.WriteLine("├────────────────────────┼──────────────┤");
-Console.WriteLine($"│ {"Відстань, км",-22} │ {distanceKm,12:F1} │");
-Console.WriteLine($"│ {"Пальне, л",-22} │ {fuelUsed,12:F2} │");
-Console.WriteLine($"│ {"Вартість",-22} │ {cost,12:C} │");
-Console.WriteLine("└────────────────────────┴──────────────┘");
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            double distanceKm = 348.6;
+            double fuelUsed = 24.75;
+            decimal cost = 1287.45m;
+
+            Console.WriteLine("┌────────────────────────┬──────────────┐");
+            Console.WriteLine($"│ {"Показник",-22} │ {"Значення",12} │");
+            Console.WriteLine("├────────────────────────┼──────────────┤");
+            Console.WriteLine($"│ {"Відстань, км",-22} │ {distanceKm,12:F1} │");
+            Console.WriteLine($"│ {"Пальне, л",-22} │ {fuelUsed,12:F2} │");
+            Console.WriteLine($"│ {"Вартість",-22} │ {cost,12:C} │");
+            Console.WriteLine("└────────────────────────┴──────────────┘");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -455,78 +570,87 @@ Console.WriteLine("└───────────────────�
 ```csharp
 using System;
 
-Console.OutputEncoding = System.Text.Encoding.UTF8;
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-const int MinutesPerHour = 60;
-const double KmPerConsumptionUnit = 100.0;   // витрата задається на 100 км
+            const int MinutesPerHour = 60;
+            const double KmPerConsumptionUnit = 100.0;   // витрата задається на 100 км
 
-Console.WriteLine("=== РОЗРАХУНОК ВАРТОСТІ ПОЇЗДКИ ===\n");
+            Console.WriteLine("=== РОЗРАХУНОК ВАРТОСТІ ПОЇЗДКИ ===\n");
 
-// --- Введення вихідних даних ---
+            // --- Введення вихідних даних ---
 
-Console.Write("Відстань, км:                 ");
-bool okDistance = double.TryParse(Console.ReadLine(), out double distanceKm);
+            Console.Write("Відстань, км:                 ");
+            bool okDistance = double.TryParse(Console.ReadLine(), out double distanceKm);
 
-Console.Write("Витрата пального, л/100 км:   ");
-bool okRate = double.TryParse(Console.ReadLine(), out double consumptionRate);
+            Console.Write("Витрата пального, л/100 км:   ");
+            bool okRate = double.TryParse(Console.ReadLine(), out double consumptionRate);
 
-Console.Write("Ціна літра, грн:              ");
-bool okPrice = decimal.TryParse(Console.ReadLine(), out decimal pricePerLiter);
+            Console.Write("Ціна літра, грн:              ");
+            bool okPrice = decimal.TryParse(Console.ReadLine(), out decimal pricePerLiter);
 
-Console.Write("Середня швидкість, км/год:    ");
-bool okSpeed = double.TryParse(Console.ReadLine(), out double averageSpeed);
+            Console.Write("Середня швидкість, км/год:    ");
+            bool okSpeed = double.TryParse(Console.ReadLine(), out double averageSpeed);
 
-Console.Write("Кількість пасажирів:          ");
-bool okPeople = int.TryParse(Console.ReadLine(), out int passengerCount);
+            Console.Write("Кількість пасажирів:          ");
+            bool okPeople = int.TryParse(Console.ReadLine(), out int passengerCount);
 
-Console.WriteLine();
-Console.WriteLine($"Розпізнано: відстань — {okDistance}, витрата — {okRate}, " +
-                  $"ціна — {okPrice}, швидкість — {okSpeed}, пасажири — {okPeople}");
-Console.WriteLine();
+            Console.WriteLine();
+            Console.WriteLine($"Розпізнано: відстань — {okDistance}, витрата — {okRate}, " +
+                              $"ціна — {okPrice}, швидкість — {okSpeed}, пасажири — {okPeople}");
+            Console.WriteLine();
 
-// --- Обчислення ---
+            // --- Обчислення ---
 
-// Пальне: скільки разів по 100 км проїхали, помножено на витрату
-double fuelUsed = distanceKm / KmPerConsumptionUnit * consumptionRate;
+            // Пальне: скільки разів по 100 км проїхали, помножено на витрату
+            double fuelUsed = distanceKm / KmPerConsumptionUnit * consumptionRate;
 
-// Вартість: обсяг пального перетворюємо в decimal, бо гроші рахуємо в decimal
-decimal totalCost = (decimal)fuelUsed * pricePerLiter;
+            // Вартість: обсяг пального перетворюємо в decimal, бо гроші рахуємо в decimal
+            decimal totalCost = (decimal)fuelUsed * pricePerLiter;
 
-// Частка одного пасажира: int у знаменнику неявно розширюється до decimal
-decimal costPerPassenger = totalCost / passengerCount;
+            // Частка одного пасажира: int у знаменнику неявно розширюється до decimal
+            decimal costPerPassenger = totalCost / passengerCount;
 
-// Вартість кілометра
-decimal costPerKm = totalCost / (decimal)distanceKm;
+            // Вартість кілометра
+            decimal costPerKm = totalCost / (decimal)distanceKm;
 
-// Час у дорозі
-double travelTimeHours = distanceKm / averageSpeed;
-double fullHours = Math.Floor(travelTimeHours);                       // цілі години
-double leftoverMinutes = Math.Round((travelTimeHours - fullHours) * MinutesPerHour);
+            // Час у дорозі
+            double travelTimeHours = distanceKm / averageSpeed;
+            double fullHours = Math.Floor(travelTimeHours);                       // цілі години
+            double leftoverMinutes = Math.Round((travelTimeHours - fullHours) * MinutesPerHour);
 
-// Скільки заправок по 40 л знадобиться (округлення вгору)
-const double TankVolume = 40.0;
-double refuelCount = Math.Ceiling(fuelUsed / TankVolume);
+            // Скільки заправок по 40 л знадобиться (округлення вгору)
+            const double TankVolume = 40.0;
+            double refuelCount = Math.Ceiling(fuelUsed / TankVolume);
 
-// --- Виведення результатів ---
+            // --- Виведення результатів ---
 
-Console.WriteLine("┌──────────────────────────────┬─────────────────┐");
-Console.WriteLine($"│ {"Показник",-28} │ {"Значення",15} │");
-Console.WriteLine("├──────────────────────────────┼─────────────────┤");
-Console.WriteLine($"│ {"Відстань, км",-28} │ {distanceKm,15:N1} │");
-Console.WriteLine($"│ {"Витрачено пального, л",-28} │ {fuelUsed,15:F2} │");
-Console.WriteLine($"│ {"Ціна літра",-28} │ {pricePerLiter,15:C} │");
-Console.WriteLine($"│ {"Повна вартість поїздки",-28} │ {totalCost,15:C} │");
-Console.WriteLine($"│ {"На одного пасажира",-28} │ {costPerPassenger,15:C} │");
-Console.WriteLine($"│ {"Вартість 1 км",-28} │ {costPerKm,15:F3} │");
-Console.WriteLine($"│ {"Час у дорозі, год",-28} │ {travelTimeHours,15:F3} │");
-Console.WriteLine($"│ {"Заправок по 40 л",-28} │ {refuelCount,15:F0} │");
-Console.WriteLine("└──────────────────────────────┴─────────────────┘");
+            Console.WriteLine("┌──────────────────────────────┬─────────────────┐");
+            Console.WriteLine($"│ {"Показник",-28} │ {"Значення",15} │");
+            Console.WriteLine("├──────────────────────────────┼─────────────────┤");
+            Console.WriteLine($"│ {"Відстань, км",-28} │ {distanceKm,15:N1} │");
+            Console.WriteLine($"│ {"Витрачено пального, л",-28} │ {fuelUsed,15:F2} │");
+            Console.WriteLine($"│ {"Ціна літра",-28} │ {pricePerLiter,15:C} │");
+            Console.WriteLine($"│ {"Повна вартість поїздки",-28} │ {totalCost,15:C} │");
+            Console.WriteLine($"│ {"На одного пасажира",-28} │ {costPerPassenger,15:C} │");
+            Console.WriteLine($"│ {"Вартість 1 км",-28} │ {costPerKm,15:F3} │");
+            Console.WriteLine($"│ {"Час у дорозі, год",-28} │ {travelTimeHours,15:F3} │");
+            Console.WriteLine($"│ {"Заправок по 40 л",-28} │ {refuelCount,15:F0} │");
+            Console.WriteLine("└──────────────────────────────┴─────────────────┘");
 
-Console.WriteLine();
-Console.Write("Час у дорозі: ");
-Console.Write($"{fullHours:F0} год ");
-Console.WriteLine($"{leftoverMinutes:F0} хв");
-Console.WriteLine($"Середня витрата на пасажира: {fuelUsed / passengerCount:F2} л");
+            Console.WriteLine();
+            Console.Write("Час у дорозі: ");
+            Console.Write($"{fullHours:F0} год ");
+            Console.WriteLine($"{leftoverMinutes:F0} хв");
+            Console.WriteLine($"Середня витрата на пасажира: {fuelUsed / passengerCount:F2} л");
+        }
+    }
+}
 ```
 
 ### Вивід програми
@@ -578,42 +702,36 @@ to operands of type `double` and `decimal`». Компілятор навмис�
 
 ## Хід роботи
 
-1. Створіть проєкт командою `dotnet new console -n Lab03`. Установіть кодування виведення
-   в UTF-8 першим рядком програми.
+1. Створіть проєкт командою `dotnet new console -n Lab03`. Приведіть `Program.cs`
+   до вигляду `using System;` / `namespace Lab03` / `internal class Program` /
+   `static void Main(string[] args)` і встановіть кодування виведення в UTF-8
+   першим рядком у тілі `Main`.
 
-2. Запишіть у зошиті псевдокод свого варіанта: перелічіть вихідні дані, формули
-   й результати. Переконайтеся, що в жодному пункті немає слів «якщо» й «повторити».
-   Псевдокод занесіть у звіт — його перевіряють окремо від коду.
+2. Запишіть псевдокод свого варіанта: вихідні дані, формули, результати.
+   Переконайтеся, що в жодному пункті немає слів «якщо» й «повторити». Поруч складіть
+   таблицю величин: назва, одиниця вимірювання, тип C#, обґрунтування вибору типу
+   (гроші — `decimal`, фізичні величини — `double`, лічильники — `int`).
+   Обидва документи занесіть у звіт.
 
-3. Складіть таблицю величин: назва, одиниця вимірювання, тип C#, обґрунтування вибору
-   типу. Грошові величини мають бути `decimal`, фізичні — `double`, лічильники — `int`.
-
-4. Оголосіть константи для всіх сталих величин задачі (коефіцієнти, ставки, нормативи).
+3. Оголосіть константи для всіх сталих величин задачі (коефіцієнти, ставки, нормативи).
    Числа без імені у формулах не допускаються.
 
-5. Реалізуйте введення всіх вихідних даних. Кожне значення зчитується через `TryParse`
-   відповідного типу; перед введенням виводиться підказка через `Console.Write`,
-   щоб курсор лишався в тому самому рядку. Виведіть ознаку успішного розпізнавання.
+4. Реалізуйте введення всіх вихідних даних: кожне значення — через `TryParse`
+   відповідного типу, з підказкою через `Console.Write` перед ним. Виведіть ознаку
+   успішного розпізнавання.
 
-6. Запишіть формули обчислень. Простежте за двома речами: чи не сталося ненавмисного
-   цілочисельного ділення й чи правильно розставлені дужки. Довгі формули розбийте
-   на кілька проміжних змінних з осмисленими іменами — це полегшує пошук помилки.
-
-7. Застосуйте щонайменше два різні методи класу `Math`, зазначені у вашому варіанті,
+5. Запишіть формули обчислень, стежачи за ненавмисним цілочисельним діленням
+   і за дужками; довгі формули розбийте на проміжні змінні з осмисленими іменами.
+   Застосуйте щонайменше два різні методи класу `Math`, зазначені у вашому варіанті,
    і щонайменше один складений оператор присвоєння.
 
-8. Оформіть вивід результатів у вигляді таблиці або бланка з вирівнюванням по стовпцях.
-   Використайте не менше трьох різних специфікаторів формату. Кожне число має
-   супроводжуватися одиницею вимірювання.
+6. Оформіть вивід результатів таблицею або бланком із вирівнюванням по стовпцях:
+   не менше трьох різних специфікаторів формату, кожне число — з одиницею вимірювання.
+   Перевірте програму на трьох наборах даних: типовому, граничному й хибному
+   (замість числа введено текст); усі три результати занесіть у звіт.
 
-9. Перевірте програму на трьох наборах даних: типовому, граничному (дуже мале
-   або дуже велике значення) і хибному (замість числа введено текст). Усі три результати
-   занесіть у звіт і поясніть поведінку програми в кожному випадку.
-
-10. Виконайте дослідження з розділу «Дослідницька частина», заповніть таблицю
-    та запишіть висновок.
-
-11. Оформіть звіт і відповіді на контрольні питання.
+7. Виконайте дослідження з розділу «Дослідницька частина», заповніть таблиці,
+   запишіть висновок і оформіть звіт.
 
 ## Індивідуальне завдання
 
@@ -680,88 +798,79 @@ to operands of type `double` and `decimal`». Компілятор навмис�
 
 **Хід дослідження.**
 
-1. Створіть окремий проєкт `Lab03Research` (або допишіть наведений нижче код
-   у кінець своєї програми).
-2. **До запуску** заповніть у таблиці стовпець «Очікували»: запишіть результат,
+1. Створіть окремий проєкт `Lab03Research` і скопіюйте наведену нижче програму
+   повністю (або перенесіть її тіло в кінець методу `Main` своєї програми).
+2. **До запуску** заповніть у таблицях стовпець «Очікували»: запишіть результат,
    який ви передбачаєте для кожного виразу, спираючись на звичні правила арифметики.
    Це і є перевірка гіпотези — змінювати записане потім не можна.
-3. Скопіюйте фрагмент коду повністю. Він виконується згори вниз, без розгалужень
-   і повторень.
-4. Запустіть програму і занесіть фактичні значення в стовпець «Отримали».
-5. Для кожного рядка, де очікуване й фактичне значення розійшлися, запишіть
+3. Запустіть програму і занесіть фактичні значення в стовпець «Отримали».
+4. Для кожного рядка, де очікуване й фактичне значення розійшлися, запишіть
    у стовпець «Пояснення», яке саме правило мови це спричинило.
 
 ```csharp
 using System;
 
-Console.OutputEncoding = System.Text.Encoding.UTF8;
+namespace Lab03
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-// Частина 1. Цілочисельне ділення й остача
-Console.WriteLine($"7 / 2                  = {7 / 2}");
-Console.WriteLine($"-7 / 2                 = {-7 / 2}");
-Console.WriteLine($"7 / 2.0                = {7 / 2.0}");
-Console.WriteLine($"7 % 3                  = {7 % 3}");
-Console.WriteLine($"-7 % 3                 = {-7 % 3}");
-Console.WriteLine($"7 % -3                 = {7 % -3}");
-Console.WriteLine($"-7.5 % 2               = {-7.5 % 2}");
-Console.WriteLine();
+            // Частина 1. Цілочисельне ділення й остача
+            Console.WriteLine($"7 / 2                  = {7 / 2}");
+            Console.WriteLine($"-7 / 2                 = {-7 / 2}");
+            Console.WriteLine($"7 / 2.0                = {7 / 2.0}");
+            Console.WriteLine($"-7 % 3                 = {-7 % 3}");
+            Console.WriteLine();
 
-// Частина 2. Округлення «половинок»
-Console.WriteLine($"Math.Round(2.5)        = {Math.Round(2.5)}");
-Console.WriteLine($"Math.Round(3.5)        = {Math.Round(3.5)}");
-Console.WriteLine($"Math.Round(-2.5)       = {Math.Round(-2.5)}");
-Console.WriteLine($"Math.Round(2.5, MidpointRounding.AwayFromZero) = {Math.Round(2.5, MidpointRounding.AwayFromZero)}");
-Console.WriteLine();
-
-// Частина 3. Округлення від'ємного дробового числа чотирма способами
-Console.WriteLine($"Math.Round(-3.7)       = {Math.Round(-3.7)}");
-Console.WriteLine($"Math.Floor(-3.7)       = {Math.Floor(-3.7)}");
-Console.WriteLine($"Math.Ceiling(-3.7)     = {Math.Ceiling(-3.7)}");
-Console.WriteLine($"Math.Truncate(-3.7)    = {Math.Truncate(-3.7)}");
-Console.WriteLine();
-
-// Частина 4. Приведення до int проти округлення
-double value = 7.89;
-Console.WriteLine($"(int)7.89              = {(int)value}");
-Console.WriteLine($"Convert.ToInt32(7.89)  = {Convert.ToInt32(value)}");
-Console.WriteLine($"Convert.ToInt32(2.5)   = {Convert.ToInt32(2.5)}");
+            // Частина 2. Округлення й приведення до цілого
+            double value = 7.89;
+            Console.WriteLine($"Math.Round(2.5)        = {Math.Round(2.5)}");
+            Console.WriteLine($"Math.Round(2.5, MidpointRounding.AwayFromZero) = {Math.Round(2.5, MidpointRounding.AwayFromZero)}");
+            Console.WriteLine($"Math.Floor(-3.7)       = {Math.Floor(-3.7)}");
+            Console.WriteLine($"(int)7.89              = {(int)value}");
+        }
+    }
+}
 ```
 
 **Що фіксуємо.** Для кожного виразу — очікуваний результат (записаний до запуску),
 фактичний результат програми та правило мови, яким пояснюється розбіжність;
 окремо — кількість рядків, у яких очікування не збіглося з дійсністю.
 
-**Таблиця результатів** (заповніть і додайте до звіту):
+**Таблиці результатів** (заповніть і додайте до звіту):
+
+Таблиця 1 — цілочисельне ділення й остача.
 
 | Вираз | Очікували | Отримали | Пояснення |
 |---|---|---|---|
 | `7 / 2` |  |  |  |
 | `-7 / 2` |  |  |  |
 | `7 / 2.0` |  |  |  |
-| `7 % 3` |  |  |  |
 | `-7 % 3` |  |  |  |
-| `7 % -3` |  |  |  |
-| `-7.5 % 2` |  |  |  |
-| `Math.Round(2.5)` |  |  |  |
-| `Math.Round(3.5)` |  |  |  |
-| `Math.Round(-2.5)` |  |  |  |
-| `Math.Round(2.5, MidpointRounding.AwayFromZero)` |  |  |  |
-| `Math.Round(-3.7)` |  |  |  |
-| `Math.Floor(-3.7)` |  |  |  |
-| `Math.Ceiling(-3.7)` |  |  |  |
-| `Math.Truncate(-3.7)` |  |  |  |
-| `(int)7.89` |  |  |  |
-| `Convert.ToInt32(7.89)` |  |  |  |
-| `Convert.ToInt32(2.5)` |  |  |  |
 
-Під таблицею вкажіть, у скількох рядках із вісімнадцяти ваше очікування не збіглося
+Таблиця 2 — округлення й приведення до цілого.
+
+| Вираз | Очікували | Отримали | Пояснення |
+|---|---|---|---|
+| `Math.Round(2.5)` |  |  |  |
+| `Math.Round(2.5, MidpointRounding.AwayFromZero)` |  |  |  |
+| `Math.Floor(-3.7)` |  |  |  |
+| `(int)7.89` |  |  |  |
+
+Під таблицями вкажіть, у скількох рядках із восьми ваше очікування не збіглося
 з результатом, і назвіть той вираз, розбіжність у якому найнебезпечніша для розрахунків
 вашого варіанта.
 
 **Висновок.** Напишіть 2–3 речення: чи підтвердилась гіпотеза, чому так вийшло
 і де це знання знадобиться на практиці.
 
-## Додаткове завдання (на вищу оцінку, 2,0 бали)
+## Додаткове завдання (на вищу оцінку, 2,0 бали) — виконується вдома
+
+> **Це завдання не входить до 60 хвилин аудиторної роботи.** Воно виконується
+> самостійно вдома й здається разом зі звітом.
 
 Доповніть свою програму трьома елементами.
 
@@ -811,10 +920,10 @@ Console.WriteLine($"Convert.ToInt32(2.5)   = {Convert.ToInt32(2.5)}");
 8. Вивід програми для трьох наборів даних: типового, граничного й хибного.
 9. Перевірка одного з результатів ручним розрахунком: обчисліть його на калькуляторі
    й порівняйте з виводом програми.
-10. Заповнена таблиця результатів дослідження «вираз — очікували — отримали —
+10. Заповнені таблиці результатів дослідження «вираз — очікували — отримали —
     пояснення» та письмовий висновок дослідження: чи підтвердилась гіпотеза й чому.
 11. Відповіді на контрольні питання.
-12. Висновок: 3–5 речень про те, які помилки в лінійних обчисленнях трапляються
+12. Висновок: 2–3 речення про те, які помилки в лінійних обчисленнях трапляються
     найчастіше і як їх виявити.
 
 ## Критерії оцінювання

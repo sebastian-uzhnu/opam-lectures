@@ -17,10 +17,23 @@ title: "Лабораторна робота №6. Програмування ц�
 до стоп-слова. Навчитися виявляти нескінченні цикли та зсув на одиницю. Робота містить
 дослідницький складник: ви підрахуєте, скільки разів насправді виконується тіло кожного
 з трьох видів циклу, виміряєте зростання кількості операцій у вкладених циклах
-при `n` = 10, 100 і 1000, занесете результати в таблиці та сформулюєте висновок.
+при `n` = 10, 100, 300 і 1000, занесете результати в таблиці та сформулюєте висновок.
 
 ## Тривалість
-2 академічні години.
+
+**Тривалість:** 2 академічні години (60 хвилин роботи за комп'ютером).
+
+| Етап | Хвилин |
+|---|---|
+| Створити проєкт `Lab06`, прочитати своє завдання | 5 |
+| Рівень А — три базові пункти | 20 |
+| Рівень Б — ускладнений пункт | 10 |
+| Дослідницька частина: два фрагменти, вимірювання, таблиці | 15 |
+| Висновок і оформлення звіту | 10 |
+| **Разом** | **60** |
+
+Захист (контрольні питання) відбувається на початку наступного заняття
+й до цих 60 хвилин не входить. «Додаткове завдання» виконується вдома.
 
 ## Обладнання та програмне забезпечення
 Персональний комп'ютер, .NET 8 SDK, будь-яке середовище розробки або текстовий редактор
@@ -91,10 +104,21 @@ for (ініціалізація; умова; крок)
 Приклад: касир формує чек на 5 однакових товарів і нумерує позиції.
 
 ```csharp
-double itemPrice = 24.50;
-for (int i = 1; i <= 5; i++)
+using System;
+
+namespace Lab06
 {
-    Console.WriteLine($"Позиція {i}: сік яблучний — {itemPrice:F2} грн");
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            double itemPrice = 24.50;
+            for (int i = 1; i <= 5; i++)
+            {
+                Console.WriteLine($"Позиція {i}: сік яблучний — {itemPrice:F2} грн");
+            }
+        }
+    }
 }
 ```
 
@@ -114,7 +138,8 @@ for (int i = 1; i <= 5; i++)
 **Змінна циклу** `i` існує лише всередині циклу: після закритої дужки звертатися до неї
 не можна. Якщо значення потрібне після циклу, оголошуйте змінну до нього.
 
-Крок не обов'язково дорівнює одиниці:
+Крок не обов'язково дорівнює одиниці (нижче — лише заголовки циклів, це уривки,
+а не готова програма):
 
 ```csharp
 for (int i = 10; i >= 1; i--)         // зворотний відлік 10, 9, …, 1
@@ -130,17 +155,28 @@ for (double x = 0; x <= 1.0; x += 0.5)  // 0; 0,5; 1 — обережно з д�
 Умову перевіряють **перед** кожною ітерацією, тож тіло може не виконатися жодного разу.
 
 ```csharp
-// Скільки разів треба скласти аркуш паперу навпіл, щоб товщина перевищила 1 мм?
-double thickness = 0.1;               // початкова товщина, мм
-int foldCount = 0;
+using System;
 
-while (thickness <= 1.0)
+namespace Lab06
 {
-    thickness *= 2;
-    foldCount++;
-}
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            // Скільки разів треба скласти аркуш паперу навпіл, щоб товщина перевищила 1 мм?
+            double thickness = 0.1;               // початкова товщина, мм
+            int foldCount = 0;
 
-Console.WriteLine($"Потрібно згинань: {foldCount}, товщина: {thickness:F2} мм");
+            while (thickness <= 1.0)
+            {
+                thickness *= 2;
+                foldCount++;
+            }
+
+            Console.WriteLine($"Потрібно згинань: {foldCount}, товщина: {thickness:F2} мм");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -155,15 +191,26 @@ Console.WriteLine($"Потрібно згинань: {foldCount}, товщина
 один раз. Крапка з комою після `while (умова)` обов'язкова.
 
 ```csharp
-int number;
-do
-{
-    Console.Write("Введіть додатне число: ");
-    number = int.Parse(Console.ReadLine());
-}
-while (number <= 0);
+using System;
 
-Console.WriteLine($"Прийнято: {number}");
+namespace Lab06
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int number;
+            do
+            {
+                Console.Write("Введіть додатне число: ");
+                number = int.Parse(Console.ReadLine());
+            }
+            while (number <= 0);
+
+            Console.WriteLine($"Прийнято: {number}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -201,25 +248,36 @@ Console.WriteLine($"Прийнято: {number}");
 дані надходять по одному).
 
 ```csharp
-int sum = 0;
-int max = int.MinValue;
-int min = int.MaxValue;
-int warmDays = 0;
+using System;
 
-for (int day = 1; day <= 7; day++)
+namespace Lab06
 {
-    Console.Write($"Температура за день {day}: ");
-    int t = int.Parse(Console.ReadLine());
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int sum = 0;
+            int max = int.MinValue;
+            int min = int.MaxValue;
+            int warmDays = 0;
 
-    sum += t;                              // накопичувач суми
-    if (t > max) { max = t; }              // максимум «на льоту»
-    if (t < min) { min = t; }              // мінімум «на льоту»
-    if (t >= 20) { warmDays++; }           // лічильник теплих днів
+            for (int day = 1; day <= 7; day++)
+            {
+                Console.Write($"Температура за день {day}: ");
+                int t = int.Parse(Console.ReadLine());
+
+                sum += t;                              // накопичувач суми
+                if (t > max) { max = t; }              // максимум «на льоту»
+                if (t < min) { min = t; }              // мінімум «на льоту»
+                if (t >= 20) { warmDays++; }           // лічильник теплих днів
+            }
+
+            Console.WriteLine($"Середня температура: {(double)sum / 7:F1} °C");
+            Console.WriteLine($"Найтепліше: {max} °C, найхолодніше: {min} °C");
+            Console.WriteLine($"Теплих днів (від 20 °C): {warmDays}");
+        }
+    }
 }
-
-Console.WriteLine($"Середня температура: {(double)sum / 7:F1} °C");
-Console.WriteLine($"Найтепліше: {max} °C, найхолодніше: {min} °C");
-Console.WriteLine($"Теплих днів (від 20 °C): {warmDays}");
 ```
 
 **Вивід:**
@@ -250,29 +308,40 @@ Console.WriteLine($"Теплих днів (від 20 °C): {warmDays}");
 | `continue` | завершує поточну ітерацію й переходить до наступної | цей елемент пропускаємо, решту обробляємо |
 
 ```csharp
-// Перший дільник числа, більший за одиницю
-int number = 91;
-int firstDivisor = 0;
+using System;
 
-for (int d = 2; d <= number; d++)
+namespace Lab06
 {
-    if (number % d == 0)
+    internal class Program
     {
-        firstDivisor = d;
-        break;                      // далі перевіряти немає сенсу
+        static void Main(string[] args)
+        {
+            // Перший дільник числа, більший за одиницю
+            int number = 91;
+            int firstDivisor = 0;
+
+            for (int d = 2; d <= number; d++)
+            {
+                if (number % d == 0)
+                {
+                    firstDivisor = d;
+                    break;                      // далі перевіряти немає сенсу
+                }
+            }
+
+            Console.WriteLine($"Найменший дільник числа {number}: {firstDivisor}");
+
+            // Сума лише непарних чисел від 1 до 10
+            int oddSum = 0;
+            for (int i = 1; i <= 10; i++)
+            {
+                if (i % 2 == 0) { continue; }   // парні пропускаємо
+                oddSum += i;
+            }
+            Console.WriteLine($"Сума непарних чисел від 1 до 10: {oddSum}");
+        }
     }
 }
-
-Console.WriteLine($"Найменший дільник числа {number}: {firstDivisor}");
-
-// Сума лише непарних чисел від 1 до 10
-int oddSum = 0;
-for (int i = 1; i <= 10; i++)
-{
-    if (i % 2 == 0) { continue; }   // парні пропускаємо
-    oddSum += i;
-}
-Console.WriteLine($"Сума непарних чисел від 1 до 10: {oddSum}");
 ```
 
 **Вивід:**
@@ -293,14 +362,25 @@ Console.WriteLine($"Сума непарних чисел від 1 до 10: {oddS
 зовнішнього: якщо зовнішній робить 3 ітерації, а внутрішній 4, тіло спрацює 12 разів.
 
 ```csharp
-// Таблиця множення від 2 до 4
-for (int i = 2; i <= 4; i++)
+using System;
+
+namespace Lab06
 {
-    for (int j = 1; j <= 5; j++)
+    internal class Program
     {
-        Console.Write($"{i} x {j} = {i * j,-3}  ");
+        static void Main(string[] args)
+        {
+            // Таблиця множення від 2 до 4
+            for (int i = 2; i <= 4; i++)
+            {
+                for (int j = 1; j <= 5; j++)
+                {
+                    Console.Write($"{i} x {j} = {i * j,-3}  ");
+                }
+                Console.WriteLine();            // перехід на новий рядок після кожного i
+            }
+        }
     }
-    Console.WriteLine();            // перехід на новий рядок після кожного i
 }
 ```
 
@@ -316,12 +396,23 @@ for (int i = 2; i <= 4; i++)
 як кількість символів у рядку залежить від номера рядка.
 
 ```csharp
-int height = 5;
-for (int row = 1; row <= height; row++)
+using System;
+
+namespace Lab06
 {
-    for (int space = 1; space <= height - row; space++) { Console.Write(" "); }
-    for (int star = 1; star <= 2 * row - 1; star++) { Console.Write("*"); }
-    Console.WriteLine();
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int height = 5;
+            for (int row = 1; row <= height; row++)
+            {
+                for (int space = 1; space <= height - row; space++) { Console.Write(" "); }
+                for (int star = 1; star <= 2 * row - 1; star++) { Console.Write("*"); }
+                Console.WriteLine();
+            }
+        }
+    }
 }
 ```
 
@@ -345,7 +436,7 @@ for (int row = 1; row <= height; row++)
 **Нескінченний цикл** — цикл, умова якого ніколи не стає хибною. Програма «зависає»,
 її доводиться переривати вручну (у терміналі — Ctrl+C).
 
-Три найчастіші причини:
+Три найчастіші причини (уривки, які не треба запускати):
 
 ```csharp
 int i = 1;
@@ -375,22 +466,33 @@ for (int k = 10; k >= 1; k++)   // 3) крок у протилежний бік 
 або **стоп-значення** — ознаку завершення введення.
 
 ```csharp
-Console.WriteLine("Уводьте суми чеків. Для завершення введіть 0.");
-double total = 0;
-int checkCount = 0;
+using System;
 
-while (true)
+namespace Lab06
 {
-    Console.Write("Сума чека: ");
-    double amount = double.Parse(Console.ReadLine());
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Уводьте суми чеків. Для завершення введіть 0.");
+            double total = 0;
+            int checkCount = 0;
 
-    if (amount == 0) { break; }            // стоп-значення
+            while (true)
+            {
+                Console.Write("Сума чека: ");
+                double amount = double.Parse(Console.ReadLine());
 
-    total += amount;
-    checkCount++;
+                if (amount == 0) { break; }            // стоп-значення
+
+                total += amount;
+                checkCount++;
+            }
+
+            Console.WriteLine($"Чеків: {checkCount}, разом: {total:F2} грн");
+        }
+    }
 }
-
-Console.WriteLine($"Чеків: {checkCount}, разом: {total:F2} грн");
 ```
 
 **Вивід:**
@@ -423,11 +525,22 @@ Console.WriteLine($"Чеків: {checkCount}, разом: {total:F2} грн");
 Порівняйте два цикли та їх результати:
 
 ```csharp
-int sumWrong = 0;
-for (int i = 1; i < 5; i++) { sumWrong += i; }      // 1+2+3+4
-int sumRight = 0;
-for (int i = 1; i <= 5; i++) { sumRight += i; }     // 1+2+3+4+5
-Console.WriteLine($"i < 5 дає {sumWrong}, i <= 5 дає {sumRight}");
+using System;
+
+namespace Lab06
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int sumWrong = 0;
+            for (int i = 1; i < 5; i++) { sumWrong += i; }      // 1+2+3+4
+            int sumRight = 0;
+            for (int i = 1; i <= 5; i++) { sumRight += i; }     // 1+2+3+4+5
+            Console.WriteLine($"i < 5 дає {sumWrong}, i <= 5 дає {sumRight}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -477,64 +590,75 @@ i < 5 дає 10, i <= 5 дає 15
 **Код:**
 
 ```csharp
-// Облік деталей, виготовлених за зміну
-Console.WriteLine("=== Контроль якості деталей ===");
-Console.WriteLine("Уводьте масу деталі в грамах. Для завершення введіть 0.");
+using System;
 
-const int MinNorm = 480;        // нижня межа норми, г
-const int MaxNorm = 520;        // верхня межа норми, г
-
-int totalMass = 0;              // накопичувач сумарної маси
-int partCount = 0;              // лічильник усіх деталей
-int goodCount = 0;              // лічильник придатних
-int badCount = 0;               // лічильник бракованих
-int maxMass = int.MinValue;     // найбільша маса «на льоту»
-int minMass = int.MaxValue;     // найменша маса «на льоту»
-
-while (true)
+namespace Lab06
 {
-    Console.Write($"Маса деталі {partCount + 1}: ");
-    int mass = int.Parse(Console.ReadLine());
-
-    if (mass == 0) { break; }             // стоп-значення: виходимо з циклу
-    if (mass < 0)
+    internal class Program
     {
-        Console.WriteLine("Маса не може бути від'ємною, значення пропущено.");
-        continue;                          // ця ітерація далі не виконується
+        static void Main(string[] args)
+        {
+            // Облік деталей, виготовлених за зміну
+            Console.WriteLine("=== Контроль якості деталей ===");
+            Console.WriteLine("Уводьте масу деталі в грамах. Для завершення введіть 0.");
+
+            const int MinNorm = 480;        // нижня межа норми, г
+            const int MaxNorm = 520;        // верхня межа норми, г
+
+            int totalMass = 0;              // накопичувач сумарної маси
+            int partCount = 0;              // лічильник усіх деталей
+            int goodCount = 0;              // лічильник придатних
+            int badCount = 0;               // лічильник бракованих
+            int maxMass = int.MinValue;     // найбільша маса «на льоту»
+            int minMass = int.MaxValue;     // найменша маса «на льоту»
+
+            while (true)
+            {
+                Console.Write($"Маса деталі {partCount + 1}: ");
+                int mass = int.Parse(Console.ReadLine());
+
+                if (mass == 0) { break; }             // стоп-значення: виходимо з циклу
+                if (mass < 0)
+                {
+                    Console.WriteLine("Маса не може бути від'ємною, значення пропущено.");
+                    continue;                          // ця ітерація далі не виконується
+                }
+
+                partCount++;
+                totalMass += mass;
+                if (mass > maxMass) { maxMass = mass; }
+                if (mass < minMass) { minMass = mass; }
+
+                if (mass >= MinNorm && mass <= MaxNorm) { goodCount++; }
+                else { badCount++; }
+            }
+
+            Console.WriteLine();
+            if (partCount == 0)
+            {
+                Console.WriteLine("Жодної деталі не введено, звіт порожній.");
+            }
+            else
+            {
+                double averageMass = (double)totalMass / partCount;   // зведення типу обов'язкове
+                double badPercent = (double)badCount / partCount * 100;
+
+                Console.WriteLine($"Усього деталей: {partCount}");
+                Console.WriteLine($"Придатних: {goodCount}, бракованих: {badCount}");
+                Console.WriteLine($"Сумарна маса: {totalMass} г");
+                Console.WriteLine($"Середня маса: {averageMass:F1} г");
+                Console.WriteLine($"Найбільша: {maxMass} г, найменша: {minMass} г");
+                Console.WriteLine($"Відсоток браку: {badPercent:F1} %");
+
+                Console.Write("Придатні деталі: ");
+                for (int i = 1; i <= goodCount; i++)
+                {
+                    Console.Write("*");
+                }
+                Console.WriteLine();
+            }
+        }
     }
-
-    partCount++;
-    totalMass += mass;
-    if (mass > maxMass) { maxMass = mass; }
-    if (mass < minMass) { minMass = mass; }
-
-    if (mass >= MinNorm && mass <= MaxNorm) { goodCount++; }
-    else { badCount++; }
-}
-
-Console.WriteLine();
-if (partCount == 0)
-{
-    Console.WriteLine("Жодної деталі не введено, звіт порожній.");
-}
-else
-{
-    double averageMass = (double)totalMass / partCount;   // зведення типу обов'язкове
-    double badPercent = (double)badCount / partCount * 100;
-
-    Console.WriteLine($"Усього деталей: {partCount}");
-    Console.WriteLine($"Придатних: {goodCount}, бракованих: {badCount}");
-    Console.WriteLine($"Сумарна маса: {totalMass} г");
-    Console.WriteLine($"Середня маса: {averageMass:F1} г");
-    Console.WriteLine($"Найбільша: {maxMass} г, найменша: {minMass} г");
-    Console.WriteLine($"Відсоток браку: {badPercent:F1} %");
-
-    Console.Write("Придатні деталі: ");
-    for (int i = 1; i <= goodCount; i++)
-    {
-        Console.Write("*");
-    }
-    Console.WriteLine();
 }
 ```
 
@@ -577,19 +701,14 @@ else
 4. Запрограмуйте основний цикл. Вид циклу обирайте свідомо: `for` — коли кількість
    повторень відома, `while` — коли залежить від умови, `do while` — коли тіло має
    виконатися хоча б раз.
-5. Зробіть коміт із повідомленням «Реалізовано основний цикл варіанта N».
-6. Складіть **таблицю трасування** перших трьох ітерацій циклу: номер ітерації, значення
-   лічильника, значення накопичувача, результат перевірки умови. Таблицю внесіть у звіт.
-7. Перевірте програму на трьох наборах даних, зокрема на **межовому** випадку, коли тіло
-   циклу не виконується жодного разу (наприклад, `n` дорівнює нулю) — програма не повинна
-   аварійно завершуватися чи ділити на нуль.
-8. Перепишіть основний цикл іншим видом циклу (`for` на `while` або навпаки). Обидві
+5. Складіть **таблицю трасування** перших трьох ітерацій (номер ітерації, лічильник,
+   накопичувач, результат перевірки умови) і перевірте програму на трьох наборах даних,
+   зокрема на **межовому**, коли тіло циклу не виконується жодного разу.
+6. Перепишіть основний цикл іншим видом циклу (`for` на `while` або навпаки). Обидві
    версії наведіть у звіті й поясніть, яка читається краще саме у вашій задачі.
-9. Зробіть підсумковий коміт і відправте роботу у віддалений репозиторій.
-10. Виконайте дослідження з розділу «Дослідницька частина», заповніть таблиці
-    та запишіть висновок.
-11. Оформіть звіт: блок-схема, код, таблиця трасування, результати тестування,
-    таблиці дослідження, висновок.
+7. Виконайте дослідження з розділу «Дослідницька частина», зробіть підсумковий коміт,
+   відправте роботу у віддалений репозиторій і оформіть звіт (остаточне оформлення
+   за потреби завершіть удома).
 
 ## Індивідуальне завдання
 
@@ -653,115 +772,145 @@ else
 **Гіпотеза.** На одній і тій самій задачі `for` і `while` виконують однакову кількість
 ітерацій, а `do while` на межовому випадку виконує тіло на один раз більше; у двох
 вкладених циклах кількість операцій зростає як `n²`, тому збільшення `n` у 10 разів
-збільшує кількість операцій і час роботи приблизно у 100 разів.
+збільшує кількість операцій і час роботи приблизно у 100 разів, а кожен наступний
+рівень вкладеності множить обсяг роботи ще на `n`.
 
 **Хід дослідження.**
 
 1. Створіть окремий проєкт `dotnet new console -n Lab06Research`, щоб не змішувати
    дослідження з програмою варіанта. Два фрагменти запускайте по черзі, щоразу
-   замінюючи вміст `Program.cs`: інакше однойменні змінні конфліктуватимуть.
-2. Скопіюйте перший фрагмент. Він розв'язує одну задачу — суму чисел від 1 до `n` —
-   трьома видами циклу й рахує ітерації кожного. Запустіть його для `n` = 0, 1, 5, 10
-   і занесіть результати в першу таблицю.
+   замінюючи вміст файла `Program.cs`: інакше однойменні змінні конфліктуватимуть.
+2. Перший фрагмент розв'язує одну задачу — суму чисел від 1 до `n` — трьома видами
+   циклу й рахує ітерації кожного. Запустіть його для `n` = 0, 1, 5, 10 і заповніть
+   таблицю 1.
 
 ```csharp
-// Дослід 1. Скільки разів виконується тіло кожного виду циклу
-Console.Write("Введіть n: ");
-int n = int.Parse(Console.ReadLine());
+using System;
 
-// Цикл for
-int forIterations = 0;
-int forSum = 0;
-for (int i = 1; i <= n; i++)
+namespace Lab06
 {
-    forSum += i;
-    forIterations++;
-}
-
-// Цикл while
-int whileIterations = 0;
-int whileSum = 0;
-int k = 1;
-while (k <= n)
-{
-    whileSum += k;
-    whileIterations++;
-    k++;
-}
-
-// Цикл do while
-int doIterations = 0;
-int doSum = 0;
-int m = 1;
-do
-{
-    if (m <= n) { doSum += m; }      // зайвий доданок у суму не потрапляє
-    doIterations++;                  // а ось ітерація вже відбулася
-    m++;
-}
-while (m <= n);
-
-Console.WriteLine($"for:      сума {forSum}, ітерацій {forIterations}");
-Console.WriteLine($"while:    сума {whileSum}, ітерацій {whileIterations}");
-Console.WriteLine($"do while: сума {doSum}, ітерацій {doIterations}");
-```
-
-3. Для вимірювання часу застосуйте клас **`Stopwatch`** із простору імен
-   `System.Diagnostics` — це секундомір, який рахує час виконання ділянки коду.
-   Метод `Stopwatch.StartNew()` створює й одразу запускає секундомір, `Restart()`
-   обнуляє й запускає його знову, `Stop()` зупиняє, а властивість
-   `Elapsed.TotalMilliseconds` повертає виміряний час у мілісекундах.
-4. Скопіюйте другий фрагмент повністю, разом із рядком `using System.Diagnostics;`
-   на самому початку файлу. Запустіть його для `n` = 10, 100 і 1000 та занесіть
-   результати в другу таблицю. Для `n` = 10 заповніть лише стовпці з кількістю
-   операцій, а клітинки часу залиште прочерком: сто чи тисяча інкрементів
-   виконуються швидше, ніж мінімальний крок секундоміра, — дуже короткі проміжки
-   таймер не розрізняє й друкує `0,000` мс.
-
-```csharp
-using System.Diagnostics;   // цей рядок має стояти на самому початку файлу
-
-Console.Write("Введіть n: ");
-int n = int.Parse(Console.ReadLine());
-
-// Один цикл: n операцій
-var timer = Stopwatch.StartNew();
-long singleOps = 0;                       // long, бо операцій може бути дуже багато
-for (int i = 1; i <= n; i++)
-{
-    singleOps++;
-}
-timer.Stop();
-Console.WriteLine($"Один цикл:    операцій {singleOps}, час {timer.Elapsed.TotalMilliseconds:F3} мс");
-
-// Два вкладені цикли: n * n операцій
-timer.Restart();
-long doubleOps = 0;
-for (int i = 1; i <= n; i++)
-{
-    for (int j = 1; j <= n; j++)
+    internal class Program
     {
-        doubleOps++;
-    }
-}
-timer.Stop();
-Console.WriteLine($"Два вкладені: операцій {doubleOps}, час {timer.Elapsed.TotalMilliseconds:F3} мс");
-
-// Три вкладені цикли: n * n * n операцій
-timer.Restart();
-long tripleOps = 0;
-for (int i = 1; i <= n; i++)
-{
-    for (int j = 1; j <= n; j++)
-    {
-        for (int p = 1; p <= n; p++)
+        static void Main(string[] args)
         {
-            tripleOps++;
+            // Дослід 1. Скільки разів виконується тіло кожного виду циклу
+            Console.Write("Введіть n: ");
+            int n = int.Parse(Console.ReadLine());
+
+            // Цикл for
+            int forIterations = 0;
+            int forSum = 0;
+            for (int i = 1; i <= n; i++)
+            {
+                forSum += i;
+                forIterations++;
+            }
+
+            // Цикл while
+            int whileIterations = 0;
+            int whileSum = 0;
+            int k = 1;
+            while (k <= n)
+            {
+                whileSum += k;
+                whileIterations++;
+                k++;
+            }
+
+            // Цикл do while
+            int doIterations = 0;
+            int doSum = 0;
+            int m = 1;
+            do
+            {
+                if (m <= n) { doSum += m; }      // зайвий доданок у суму не потрапляє
+                doIterations++;                  // а ось ітерація вже відбулася
+                m++;
+            }
+            while (m <= n);
+
+            Console.WriteLine($"for:      сума {forSum}, ітерацій {forIterations}");
+            Console.WriteLine($"while:    сума {whileSum}, ітерацій {whileIterations}");
+            Console.WriteLine($"do while: сума {doSum}, ітерацій {doIterations}");
         }
     }
 }
-timer.Stop();
-Console.WriteLine($"Три вкладені: операцій {tripleOps}, час {timer.Elapsed.TotalMilliseconds:F3} мс");
+```
+
+3. Для вимірювання часу застосуйте клас **`Stopwatch`** із простору імен
+   `System.Diagnostics`: `Stopwatch.StartNew()` створює й одразу запускає секундомір,
+   `Restart()` обнуляє й запускає його знову, `Stop()` зупиняє, а властивість
+   `Elapsed.TotalMilliseconds` повертає виміряний час у мілісекундах. Директива
+   `using System.Diagnostics;` стоїть на початку файлу, перед простором імен.
+4. Скопіюйте другий фрагмент повністю й запустіть його для `n` = 10, 100, 300 і 1000.
+   Три вкладені цикли фрагмент виконує лише до `n` = 300: при `n` = 1000 це мільярд
+   операцій і десятки секунд очікування, тому для `n` = 1000 заповнюються лише стовпці
+   двох вкладених циклів. Для `n` = 10 клітинки часу залиште прочерком — сотня операцій
+   виконується швидше за мінімальний крок секундоміра, і таймер друкує `0,000` мс.
+
+```csharp
+using System;
+using System.Diagnostics;
+
+namespace Lab06
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Write("Введіть n: ");
+            int n = int.Parse(Console.ReadLine());
+
+            // Один цикл: n операцій
+            var timer = Stopwatch.StartNew();
+            long singleOps = 0;                       // long, бо операцій може бути дуже багато
+            for (int i = 1; i <= n; i++)
+            {
+                singleOps++;
+            }
+            timer.Stop();
+            Console.WriteLine($"Один цикл:    операцій {singleOps}, час {timer.Elapsed.TotalMilliseconds:F3} мс");
+
+            // Два вкладені цикли: n * n операцій
+            timer.Restart();
+            long doubleOps = 0;
+            for (int i = 1; i <= n; i++)
+            {
+                for (int j = 1; j <= n; j++)
+                {
+                    doubleOps++;
+                }
+            }
+            timer.Stop();
+            Console.WriteLine($"Два вкладені: операцій {doubleOps}, час {timer.Elapsed.TotalMilliseconds:F3} мс");
+
+            // Три вкладені цикли: n * n * n операцій.
+            // Виконуємо лише до n = 300 (2,7 * 10^7 операцій): при n = 1000 це мільярд
+            // операцій і десятки секунд очікування на кожному запуску.
+            if (n <= 300)
+            {
+                timer.Restart();
+                long tripleOps = 0;
+                for (int i = 1; i <= n; i++)
+                {
+                    for (int j = 1; j <= n; j++)
+                    {
+                        for (int p = 1; p <= n; p++)
+                        {
+                            tripleOps++;
+                        }
+                    }
+                }
+                timer.Stop();
+                Console.WriteLine($"Три вкладені: операцій {tripleOps}, час {timer.Elapsed.TotalMilliseconds:F3} мс");
+            }
+            else
+            {
+                Console.WriteLine("Три вкладені: не виконуємо, бо n > 300");
+            }
+        }
+    }
+}
 ```
 
 :::warning
@@ -776,48 +925,45 @@ Console.WriteLine($"Три вкладені: операцій {tripleOps}, ча�
 :::
 
 5. Виконуйте вимірювання за правилами із застереження вище. Зверніть увагу: від запуску
-   до запуску кількість операцій не змінюється, а час змінюється — це і є ознака того,
-   що кількість операцій не залежить від комп'ютера, а час залежить.
-6. При `n` = 1000 три вкладені цикли дають мільярд операцій, і програма працюватиме
-   помітно довго. Дочекайтеся завершення й запишіть час — довге очікування саме
-   й показує, чого коштує зайвий рівень вкладеності.
-7. Для кожного рядка другої таблиці обчисліть, у скільки разів зросла кількість операцій
-   порівняно з попереднім значенням `n`. Відношення часу порахуйте лише для пари
-   100 → 1000, бо для `n` = 10 часу в таблиці немає. Порівняйте зростання кількості
-   операцій і зростання часу між собою.
+   до запуску кількість операцій не змінюється, а час змінюється — це й є ознака того,
+   що кількість операцій не залежить від комп'ютера, а час залежить. Усі запуски разом
+   займають менше пів хвилини.
 
 **Що фіксуємо.** Кількість ітерацій кожного з трьох видів циклу та отриману суму
-для кожного `n`; кількість операцій в одинарному, подвійному та потрійному вкладеному
-циклі; час виконання подвійного й потрійного циклів у мілісекундах для `n` = 100
-і 1000; відношення значень для сусідніх `n`.
+для кожного `n`; кількість операцій і час для двох вкладених циклів при всіх `n`,
+а для трьох вкладених — при `n` до 300.
 
 **Таблиця результатів 1. Кількість ітерацій трьох видів циклу**
 (заповніть і додайте до звіту):
 
-| n | Ітерацій `for` | Ітерацій `while` | Ітерацій `do while` | Сума за `for` | Сума за `do while` | Який цикл поводиться інакше і чому |
-|---|---|---|---|---|---|---|
-| 0 |   |   |   |   |   |   |
-| 1 |   |   |   |   |   |   |
-| 5 |   |   |   |   |   |   |
-| 10 |   |   |   |   |   |   |
+| n | Ітерацій `for` | Ітерацій `while` | Ітерацій `do while` | Сума за `do while` |
+|---|---|---|---|---|
+| 0 |   |   |   |   |
+| 1 |   |   |   |   |
+| 5 |   |   |   |   |
+| 10 |   |   |   |   |
 
 **Таблиця результатів 2. Зростання кількості операцій у вкладених циклах**
 (заповніть і додайте до звіту):
 
-| n | Операцій: один цикл | Операцій: два вкладені | Операцій: три вкладені | Час двох вкладених, мс | Час трьох вкладених, мс | У скільки разів зросли операції проти попереднього n | У скільки разів зріс час |
-|---|---|---|---|---|---|---|---|
-| 10 |   |   |   | — | — | — | — |
-| 100 |   |   |   |   |   |   | — |
-| 1000 |   |   |   |   |   |   |   |
+| n | Операцій: два вкладені | Час двох вкладених, мс | Операцій: три вкладені | Час трьох вкладених, мс |
+|---|---|---|---|---|
+| 10 |   | — |   | — |
+| 100 |   |   |   |   |
+| 300 |   |   |   |   |
+| 1000 |   |   | — | — |
 
-**Висновок.** Напишіть 2–3 речення: чи підтвердилась гіпотеза, чому так вийшло
-і де це знання знадобиться на практиці. Обов'язково зазначте, у якому випадку `do while`
-дає інший результат, ніж `while`, і чому до зайвого рівня вкладеності циклів треба
-ставитися обережно.
+У скільки разів зросли кількість операцій і час порівняно з попереднім рядком,
+порахуйте усно й наведіть у висновку.
+
+**Висновок (2–3 речення).** Зазначте, чи підтвердилась гіпотеза, у якому випадку
+`do while` дає інший результат, ніж `while`, і чому до зайвого рівня вкладеності
+циклів треба ставитися обережно.
 
 ## Додаткове завдання (на вищу оцінку, 2,0 бали)
 
-Завдання оцінюється у **2,0 бали** і виконується за бажанням.
+Завдання оцінюється у **2,0 бали**, виконується за бажанням **удома** — на занятті
+на нього часу не передбачено.
 
 Доповніть програму свого варіанта режимом повторного запуску: після виведення результату
 програма запитує «Повторити розрахунок? (так/ні)» і, якщо відповідь «так», виконує
@@ -861,7 +1007,7 @@ Console.WriteLine($"Три вкладені: операцій {tripleOps}, ча�
 5. Таблиця трасування перших трьох ітерацій циклу.
 6. Результати тестування на трьох наборах даних, зокрема на межовому випадку,
    з текстом виведення програми.
-7. Дві версії основного циклу (крок 8 ходу роботи) з поясненням.
+7. Дві версії основного циклу (крок 6 ходу роботи) з поясненням.
 8. Заповнені таблиці дослідження (кількість ітерацій трьох видів циклу та зростання
    кількості операцій у вкладених циклах із виміряним часом) з письмовим висновком
    за результатами дослідження.

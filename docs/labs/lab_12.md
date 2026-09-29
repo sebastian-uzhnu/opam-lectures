@@ -53,7 +53,7 @@ title: "Лабораторна робота №12. Колекції .NET та у
 
 ### 2. Простір імен System.Collections.Generic
 
-У .NET є два покоління колекцій. **Старі, нетипізовані** (`System.Collections`): `ArrayList`, `Hashtable`. Вони зберігають усе як `object`, тому в них можна покласти одночасно число, рядок і дату, а діставати доводиться з приведенням типу; компілятор при цьому нічим не допомагає, і помилка проявиться лише під час виконання. У новому коді їх не використовують. **Сучасні, узагальнені** (`System.Collections.Generic`): `List<T>`, `Dictionary<TKey, TValue>`, `HashSet<T>`, `Queue<T>`, `Stack<T>`. Саме з ними працюють у .NET 8. У проєктах .NET 8 увімкнено **неявні підключення просторів імен** (`ImplicitUsings` у файлі `.csproj`), тому директиву `using System.Collections.Generic;` писати не потрібно — вона підключається автоматично. Якщо ви бачите цей рядок у старому коді, це не помилка, просто в новому проєкті він зайвий.
+У .NET є два покоління колекцій. **Старі, нетипізовані** (`System.Collections`): `ArrayList`, `Hashtable`. Вони зберігають усе як `object`, тому в них можна покласти одночасно число, рядок і дату, а діставати доводиться з приведенням типу; компілятор при цьому нічим не допомагає, і помилка проявиться лише під час виконання. У новому коді їх не використовують. **Сучасні, узагальнені** (`System.Collections.Generic`): `List<T>`, `Dictionary<TKey, TValue>`, `HashSet<T>`, `Queue<T>`, `Stack<T>`. Саме з ними працюють у .NET 8. Щоб користуватися ними, на початку файлу пишуть директиву `using System.Collections.Generic;`. У цьому курсі **всі потрібні простори імен перелічуються явно**: так з першого рядка видно, звідки взято кожен тип.
 
 ### 3. Узагальнені типи: навіщо потрібен параметр типу
 
@@ -98,20 +98,32 @@ List<double> temps = [12.5, 14.0, 9.75];       // колекційний вир�
 Приклад:
 
 ```csharp
-var queueOfNames = new List<string> { "Петренко", "Іванчук", "Ковальчук" };
+using System;
+using System.Collections.Generic;
 
-queueOfNames.Add("Мельник");            // у кінець
-queueOfNames.Insert(0, "Гнатюк");       // на початок
-queueOfNames.Remove("Іванчук");         // за значенням
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var queueOfNames = new List<string> { "Петренко", "Іванчук", "Ковальчук" };
 
-Console.WriteLine($"У черзі {queueOfNames.Count} осіб:");
-for (int i = 0; i < queueOfNames.Count; i++)
-    Console.WriteLine($"  {i + 1}. {queueOfNames[i]}");
+            queueOfNames.Add("Мельник");            // у кінець
+            queueOfNames.Insert(0, "Гнатюк");       // на початок
+            queueOfNames.Remove("Іванчук");         // за значенням
 
-queueOfNames.Sort();                    // за алфавітом
-Console.WriteLine($"Перший за алфавітом: {queueOfNames[0]}");
-Console.WriteLine($"Чи є Мельник: {queueOfNames.Contains("Мельник")}");
-Console.WriteLine($"Позиція Ковальчука: {queueOfNames.IndexOf("Ковальчук")}");
+            Console.WriteLine($"У черзі {queueOfNames.Count} осіб:");
+            for (int i = 0; i < queueOfNames.Count; i++)
+                Console.WriteLine($"  {i + 1}. {queueOfNames[i]}");
+
+            queueOfNames.Sort();                    // за алфавітом
+            Console.WriteLine($"Перший за алфавітом: {queueOfNames[0]}");
+            Console.WriteLine($"Чи є Мельник: {queueOfNames.Contains("Мельник")}");
+            Console.WriteLine($"Позиція Ковальчука: {queueOfNames.IndexOf("Ковальчук")}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -185,33 +197,45 @@ for (int i = scores.Count - 1; i >= 0; i--)
 | `Values` | набір усіх значень |
 
 ```csharp
-var brands = new Dictionary<int, string>
+using System;
+using System.Collections.Generic;
+
+namespace ServiceCenter
 {
-    [1] = "Lenovo",
-    [2] = "Asus",
-    [3] = "Acer"
-};
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var brands = new Dictionary<int, string>
+            {
+                [1] = "Lenovo",
+                [2] = "Asus",
+                [3] = "Acer"
+            };
 
-brands.Add(4, "HP");          // додали ще один бренд
-brands[2] = "ASUS";           // замінили значення наявного ключа
+            brands.Add(4, "HP");          // додали ще один бренд
+            brands[2] = "ASUS";           // замінили значення наявного ключа
 
-Console.WriteLine($"Брендів у довіднику: {brands.Count}");
+            Console.WriteLine($"Брендів у довіднику: {brands.Count}");
 
-// Безпечне читання: ключа може й не бути
-if (brands.TryGetValue(3, out string? found))
-    Console.WriteLine($"Код 3 — це {found}");
+            // Безпечне читання: ключа може й не бути
+            if (brands.TryGetValue(3, out string? found))
+                Console.WriteLine($"Код 3 — це {found}");
 
-if (!brands.ContainsKey(9))
-    Console.WriteLine("Бренду з кодом 9 немає.");
+            if (!brands.ContainsKey(9))
+                Console.WriteLine("Бренду з кодом 9 немає.");
 
-// Перебір: кожен елемент словника — пара KeyValuePair
-foreach (KeyValuePair<int, string> pair in brands)
-    Console.WriteLine($"  {pair.Key} — {pair.Value}");
+            // Перебір: кожен елемент словника — пара KeyValuePair
+            foreach (KeyValuePair<int, string> pair in brands)
+                Console.WriteLine($"  {pair.Key} — {pair.Value}");
 
-// Лише ключі або лише значення
-foreach (int code in brands.Keys)
-    Console.Write($"{code} ");
-Console.WriteLine();
+            // Лише ключі або лише значення
+            foreach (int code in brands.Keys)
+                Console.Write($"{code} ");
+            Console.WriteLine();
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -239,19 +263,31 @@ foreach (int code in codes)
 Класичний прийом — **підрахунок кількостей за допомогою словника**:
 
 ```csharp
-string[] words = ["Asus", "Acer", "Asus", "HP", "Acer", "Asus"];
-var counts = new Dictionary<string, int>();
+using System;
+using System.Collections.Generic;
 
-foreach (string word in words)
+namespace ServiceCenter
 {
-    if (counts.ContainsKey(word))
-        counts[word] = counts[word] + 1;
-    else
-        counts[word] = 1;
-}
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string[] words = ["Asus", "Acer", "Asus", "HP", "Acer", "Asus"];
+            var counts = new Dictionary<string, int>();
 
-foreach (KeyValuePair<string, int> pair in counts)
-    Console.WriteLine($"{pair.Key}: {pair.Value}");
+            foreach (string word in words)
+            {
+                if (counts.ContainsKey(word))
+                    counts[word] = counts[word] + 1;
+                else
+                    counts[word] = 1;
+            }
+
+            foreach (KeyValuePair<string, int> pair in counts)
+                Console.WriteLine($"{pair.Key}: {pair.Value}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -280,15 +316,27 @@ Console.WriteLine(usedCodes.Count);            // 1
 **`Queue<T>`** — черга, правило «перший прийшов — перший вийшов»: `Enqueue` кладе в кінець, `Dequeue` забирає з початку, `Peek` дивиться, не забираючи. Модель живої черги клієнтів. **`Stack<T>`** — стек, правило «останній прийшов — перший вийшов»: `Push` кладе зверху, `Pop` знімає зверху. Модель стосу документів або скасування дій.
 
 ```csharp
-var queue = new Queue<string>();
-queue.Enqueue("Коваль");
-queue.Enqueue("Гнатюк");
-Console.WriteLine(queue.Dequeue());   // Коваль — обслужили першого
+using System;
+using System.Collections.Generic;
 
-var stack = new Stack<string>();
-stack.Push("крок 1");
-stack.Push("крок 2");
-Console.WriteLine(stack.Pop());       // крок 2 — скасовуємо останню дію
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var queue = new Queue<string>();
+            queue.Enqueue("Коваль");
+            queue.Enqueue("Гнатюк");
+            Console.WriteLine(queue.Dequeue());   // Коваль — обслужили першого
+
+            var stack = new Stack<string>();
+            stack.Push("крок 1");
+            stack.Push("крок 2");
+            Console.WriteLine(stack.Pop());       // крок 2 — скасовуємо останню дію
+        }
+    }
+}
 ```
 
 ### 8. Кортежі: тимчасова заміна класу
@@ -314,21 +362,34 @@ Console.WriteLine($"{stat.Brand}: {stat.Count}");   // Lenovo: 5
 Кортеж зручно повертати з методу, коли результатів кілька:
 
 ```csharp
-(decimal Min, decimal Max, decimal Average) Analyze(List<decimal> values)
-{
-    decimal min = values[0], max = values[0], sum = 0;
-    foreach (decimal v in values)
-    {
-        if (v < min) min = v;
-        if (v > max) max = v;
-        sum += v;
-    }
-    return (min, max, sum / values.Count);
-}
+using System;
+using System.Collections.Generic;
 
-var prices = new List<decimal> { 1250m, 780m, 2400m, 990m };
-var result = Analyze(prices);
-Console.WriteLine($"Мін: {result.Min}, макс: {result.Max}, середнє: {result.Average:F2}");
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        // Допоміжний метод — статичний член класу Program
+        static (decimal Min, decimal Max, decimal Average) Analyze(List<decimal> values)
+        {
+            decimal min = values[0], max = values[0], sum = 0;
+            foreach (decimal v in values)
+            {
+                if (v < min) min = v;
+                if (v > max) max = v;
+                sum += v;
+            }
+            return (min, max, sum / values.Count);
+        }
+
+        static void Main(string[] args)
+        {
+            var prices = new List<decimal> { 1250m, 780m, 2400m, 990m };
+            var result = Analyze(prices);
+            Console.WriteLine($"Мін: {result.Min}, макс: {result.Max}, середнє: {result.Average:F2}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -340,12 +401,24 @@ Console.WriteLine($"Мін: {result.Min}, макс: {result.Max}, середнє
 І головне для нашого проєкту — **список кортежів**:
 
 ```csharp
-var orders = new List<(int Id, string Owner, string Brand, decimal Cost)>();
-orders.Add((1, "Коваль О.", "Lenovo", 1250m));
-orders.Add((2, "Гнатюк І.", "Asus", 2400m));
+using System;
+using System.Collections.Generic;
 
-foreach (var order in orders)
-    Console.WriteLine($"№{order.Id} {order.Owner}: {order.Brand}, {order.Cost} грн");
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var orders = new List<(int Id, string Owner, string Brand, decimal Cost)>();
+            orders.Add((1, "Коваль О.", "Lenovo", 1250m));
+            orders.Add((2, "Гнатюк І.", "Asus", 2400m));
+
+            foreach (var order in orders)
+                Console.WriteLine($"№{order.Id} {order.Owner}: {order.Brand}, {order.Cost} грн");
+        }
+    }
+}
 ```
 
 **Два обмеження кортежу, які варто знати вже зараз.** Перше: кортеж — **значеннєвий тип**, тому індексатор списку повертає його **копію**. Рядок `orders[0].Cost = 999m;` не скомпілюється: ви намагалися б змінити копію, і компілятор чесно про це попереджає. Щоб змінити запис, його треба **замінити цілком**:
@@ -382,218 +455,229 @@ orders[0] = (item.Id, item.Owner, item.Brand, 999m);
 
 Бренд користувач не вводить руками: помилка в написанні («Асус» кирилицею замість «Asus») зіпсувала б подальший пошук і звіт. Замість цього показуємо довідник і просимо **код** бренду. Довідник — `Dictionary<int, string>`, бо звертання до нього — це класичний пошук за ключем. Номер заявки програма призначає сама: тримаємо змінну-лічильник `nextId`, яка збільшується після кожного додавання; видалення заявки лічильник **не зменшує**, інакше номери почали б повторюватися.
 
-Кожен пункт меню оформлюємо окремим методом (**локальною функцією** — методом, оголошеним усередині програми з операторами верхнього рівня). Локальна функція бачить змінні, оголошені вище, тому список `orders` і словник `brands` не треба передавати параметрами. Введення користувача перевіряємо завжди: `int.TryParse` для чисел, `DateTime.TryParseExact` для дати, перевірка на порожній рядок для тексту.
+Кожен пункт меню оформлюємо окремим **статичним методом класу `Program`**. Спільні дані — список `orders`, довідник `brands` і лічильник `nextId` — оголошуємо **статичними полями** того самого класу: тоді їх бачить кожен метод меню і не доводиться передавати їх параметрами. Введення користувача перевіряємо завжди: `int.TryParse` для чисел, `DateTime.TryParseExact` для дати, перевірка на порожній рядок для тексту.
 
 **Код.**
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-Console.OutputEncoding = Encoding.UTF8;
-
-// --- Довідник брендів: код -> назва. Пошук за ключем, тому Dictionary. ---
-var brands = new Dictionary<int, string>
+namespace ServiceCenter
 {
-    [1] = "Lenovo",
-    [2] = "Asus",
-    [3] = "Acer",
-    [4] = "HP",
-    [5] = "Dell"
-};
-
-// --- Головна колекція: перелік заявок. Один запис — кортеж із семи полів. ---
-var orders = new List<(int Id, string OwnerName, string Brand, string Model,
-                       DateTime ReceivedDate, decimal RepairCost, bool IsDone)>();
-
-int nextId = 1;   // лічильник для автонумерації заявок
-
-// Демонстраційні дані, щоб не вводити все руками при кожному запуску
-orders.Add((nextId++, "Коваль О.", "Lenovo", "IdeaPad 3",
-            new DateTime(2025, 10, 14), 1250m, true));
-orders.Add((nextId++, "Гнатюк І.", "Asus", "VivoBook 15",
-            new DateTime(2025, 11, 2), 2400m, false));
-orders.Add((nextId++, "Марчук С.", "Acer", "Aspire 5",
-            new DateTime(2025, 11, 5), 780m, false));
-
-bool running = true;
-while (running)
-{
-    Console.WriteLine();
-    Console.WriteLine("=== Сервісний центр: облік ноутбуків ===");
-    Console.WriteLine("1 — додати заявку");
-    Console.WriteLine("2 — показати всі заявки");
-    Console.WriteLine("3 — знайти заявки за брендом");
-    Console.WriteLine("4 — видалити заявку за номером");
-    Console.WriteLine("0 — вихід");
-    Console.Write("Ваш вибір: ");
-
-    string choice = (Console.ReadLine() ?? "").Trim();
-
-    switch (choice)
+    internal class Program
     {
-        case "1": AddOrder(); break;
-        case "2": PrintAll(); break;
-        case "3": FindByBrand(); break;
-        case "4": DeleteById(); break;
-        case "0": running = false; break;
-        default: Console.WriteLine("Немає такого пункту меню."); break;
-    }
-}
-
-Console.WriteLine("Роботу завершено.");
-
-// ---------- Дія 1: додати заявку ----------
-void AddOrder()
-{
-    Console.WriteLine("--- Нова заявка ---");
-
-    Console.Write("Прізвище власника: ");
-    string owner = (Console.ReadLine() ?? "").Trim();
-    if (owner.Length == 0)
-    {
-        Console.WriteLine("Прізвище не може бути порожнім. Заявку не додано.");
-        return;
-    }
-
-    // Перебираємо словник, щоб показати довідник брендів
-    Console.WriteLine("Доступні бренди:");
-    foreach (KeyValuePair<int, string> pair in brands)
-        Console.WriteLine($"   {pair.Key} — {pair.Value}");
-
-    Console.Write("Код бренду: ");
-    if (!int.TryParse(Console.ReadLine(), out int brandCode) || !brands.ContainsKey(brandCode))
-    {
-        Console.WriteLine("Бренду з таким кодом немає. Заявку не додано.");
-        return;
-    }
-    string brand = brands[brandCode];   // ключ точно існує, тому індексатор безпечний
-
-    Console.Write("Модель: ");
-    string model = (Console.ReadLine() ?? "").Trim();
-    if (model.Length == 0)
-    {
-        Console.WriteLine("Модель не може бути порожньою. Заявку не додано.");
-        return;
-    }
-
-    Console.Write("Дата прийому (дд.мм.рррр): ");
-    bool dateOk = DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy",
-                                         CultureInfo.InvariantCulture,
-                                         DateTimeStyles.None, out DateTime received);
-    if (!dateOk)
-    {
-        Console.WriteLine("Дату не розпізнано. Потрібен формат 05.11.2025. Заявку не додано.");
-        return;
-    }
-    if (received > DateTime.Today)
-    {
-        Console.WriteLine("Дата прийому не може бути в майбутньому. Заявку не додано.");
-        return;
-    }
-
-    Console.Write("Орієнтовна вартість ремонту, грн: ");
-    // Кому замінюємо на крапку, щоб приймати і 1250,50, і 1250.50
-    string costText = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
-    bool costOk = decimal.TryParse(costText, NumberStyles.Number,
-                                   CultureInfo.InvariantCulture, out decimal cost);
-    if (!costOk || cost < 0)
-    {
-        Console.WriteLine("Вартість має бути невід'ємним числом. Заявку не додано.");
-        return;
-    }
-
-    orders.Add((nextId, owner, brand, model, received, cost, false));
-    Console.WriteLine($"Додано заявку №{nextId}.");
-    nextId++;   // наступна заявка отримає інший номер
-}
-
-// ---------- Дія 2: показати всі заявки ----------
-void PrintAll()
-{
-    if (orders.Count == 0)
-    {
-        Console.WriteLine("Заявок поки немає.");
-        return;
-    }
-
-    Console.WriteLine();
-    Console.WriteLine("  № | Власник      | Бренд   | Модель       | Прийнято   |   Вартість | Стан");
-    Console.WriteLine("----+--------------+---------+--------------+------------+------------+---------");
-
-    decimal total = 0;
-    foreach (var order in orders)
-    {
-        string state = order.IsDone ? "готово" : "в роботі";
-        Console.WriteLine($"{order.Id,3} | {order.OwnerName,-12} | {order.Brand,-7} | " +
-                          $"{order.Model,-12} | {order.ReceivedDate:dd.MM.yyyy} | " +
-                          $"{order.RepairCost,10:F2} | {state}");
-        total += order.RepairCost;
-    }
-
-    Console.WriteLine($"Усього заявок: {orders.Count}, на суму {total:F2} грн.");
-}
-
-// ---------- Дія 3: знайти заявки за брендом ----------
-void FindByBrand()
-{
-    Console.Write("Бренд для пошуку: ");
-    string wanted = (Console.ReadLine() ?? "").Trim();
-
-    // Збираємо не самі заявки, а їхні індекси — так не треба
-    // вдруге виписувати довжелезний тип кортежу
-    var foundIndexes = new List<int>();
-
-    for (int i = 0; i < orders.Count; i++)
-        if (string.Equals(orders[i].Brand, wanted, StringComparison.OrdinalIgnoreCase))
-            foundIndexes.Add(i);
-
-    if (foundIndexes.Count == 0)
-    {
-        Console.WriteLine($"Заявок на ноутбуки «{wanted}» не знайдено.");
-        return;
-    }
-
-    Console.WriteLine($"Знайдено заявок: {foundIndexes.Count}");
-    decimal sum = 0;
-    foreach (int i in foundIndexes)
-    {
-        var order = orders[i];
-        Console.WriteLine($"   №{order.Id}: {order.OwnerName}, {order.Brand} {order.Model}, " +
-                          $"{order.RepairCost:F2} грн");
-        sum += order.RepairCost;
-    }
-    Console.WriteLine($"Сума за знайденими заявками: {sum:F2} грн.");
-}
-
-// ---------- Дія 4: видалити заявку за номером ----------
-void DeleteById()
-{
-    Console.Write("Номер заявки для видалення: ");
-    if (!int.TryParse(Console.ReadLine(), out int id))
-    {
-        Console.WriteLine("Номер має бути цілим числом.");
-        return;
-    }
-
-    int index = -1;
-    for (int i = 0; i < orders.Count; i++)
-        if (orders[i].Id == id)
+        // --- Довідник брендів: код -> назва. Пошук за ключем, тому Dictionary. ---
+        private static readonly Dictionary<int, string> brands = new Dictionary<int, string>
         {
-            index = i;
-            break;
+            [1] = "Lenovo",
+            [2] = "Asus",
+            [3] = "Acer",
+            [4] = "HP",
+            [5] = "Dell"
+        };
+
+        // --- Головна колекція: перелік заявок. Один запис — кортеж із семи полів. ---
+        private static readonly List<(int Id, string OwnerName, string Brand, string Model,
+                                      DateTime ReceivedDate, decimal RepairCost, bool IsDone)> orders = new();
+
+        private static int nextId = 1;   // лічильник для автонумерації заявок
+
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = Encoding.UTF8;
+
+            // Демонстраційні дані, щоб не вводити все руками при кожному запуску
+            orders.Add((nextId++, "Коваль О.", "Lenovo", "IdeaPad 3",
+                        new DateTime(2025, 10, 14), 1250m, true));
+            orders.Add((nextId++, "Гнатюк І.", "Asus", "VivoBook 15",
+                        new DateTime(2025, 11, 2), 2400m, false));
+            orders.Add((nextId++, "Марчук С.", "Acer", "Aspire 5",
+                        new DateTime(2025, 11, 5), 780m, false));
+
+            bool running = true;
+            while (running)
+            {
+                Console.WriteLine();
+                Console.WriteLine("=== Сервісний центр: облік ноутбуків ===");
+                Console.WriteLine("1 — додати заявку");
+                Console.WriteLine("2 — показати всі заявки");
+                Console.WriteLine("3 — знайти заявки за брендом");
+                Console.WriteLine("4 — видалити заявку за номером");
+                Console.WriteLine("0 — вихід");
+                Console.Write("Ваш вибір: ");
+
+                string choice = (Console.ReadLine() ?? "").Trim();
+
+                switch (choice)
+                {
+                    case "1": AddOrder(); break;
+                    case "2": PrintAll(); break;
+                    case "3": FindByBrand(); break;
+                    case "4": DeleteById(); break;
+                    case "0": running = false; break;
+                    default: Console.WriteLine("Немає такого пункту меню."); break;
+                }
+            }
+
+            Console.WriteLine("Роботу завершено.");
         }
 
-    if (index == -1)
-    {
-        Console.WriteLine($"Заявки №{id} у списку немає.");
-        return;
-    }
+        // ---------- Дія 1: додати заявку ----------
+        private static void AddOrder()
+        {
+            Console.WriteLine("--- Нова заявка ---");
 
-    var removed = orders[index];      // запам'ятали до видалення, щоб показати користувачеві
-    orders.RemoveAt(index);           // список сам зсуне решту елементів
-    Console.WriteLine($"Видалено заявку №{removed.Id} " +
-                      $"({removed.OwnerName}, {removed.Brand} {removed.Model}).");
+            Console.Write("Прізвище власника: ");
+            string owner = (Console.ReadLine() ?? "").Trim();
+            if (owner.Length == 0)
+            {
+                Console.WriteLine("Прізвище не може бути порожнім. Заявку не додано.");
+                return;
+            }
+
+            // Перебираємо словник, щоб показати довідник брендів
+            Console.WriteLine("Доступні бренди:");
+            foreach (KeyValuePair<int, string> pair in brands)
+                Console.WriteLine($"   {pair.Key} — {pair.Value}");
+
+            Console.Write("Код бренду: ");
+            if (!int.TryParse(Console.ReadLine(), out int brandCode) || !brands.ContainsKey(brandCode))
+            {
+                Console.WriteLine("Бренду з таким кодом немає. Заявку не додано.");
+                return;
+            }
+            string brand = brands[brandCode];   // ключ точно існує, тому індексатор безпечний
+
+            Console.Write("Модель: ");
+            string model = (Console.ReadLine() ?? "").Trim();
+            if (model.Length == 0)
+            {
+                Console.WriteLine("Модель не може бути порожньою. Заявку не додано.");
+                return;
+            }
+
+            Console.Write("Дата прийому (дд.мм.рррр): ");
+            bool dateOk = DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy",
+                                                 CultureInfo.InvariantCulture,
+                                                 DateTimeStyles.None, out DateTime received);
+            if (!dateOk)
+            {
+                Console.WriteLine("Дату не розпізнано. Потрібен формат 05.11.2025. Заявку не додано.");
+                return;
+            }
+            if (received > DateTime.Today)
+            {
+                Console.WriteLine("Дата прийому не може бути в майбутньому. Заявку не додано.");
+                return;
+            }
+
+            Console.Write("Орієнтовна вартість ремонту, грн: ");
+            // Кому замінюємо на крапку, щоб приймати і 1250,50, і 1250.50
+            string costText = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+            bool costOk = decimal.TryParse(costText, NumberStyles.Number,
+                                           CultureInfo.InvariantCulture, out decimal cost);
+            if (!costOk || cost < 0)
+            {
+                Console.WriteLine("Вартість має бути невід'ємним числом. Заявку не додано.");
+                return;
+            }
+
+            orders.Add((nextId, owner, brand, model, received, cost, false));
+            Console.WriteLine($"Додано заявку №{nextId}.");
+            nextId++;   // наступна заявка отримає інший номер
+        }
+
+        // ---------- Дія 2: показати всі заявки ----------
+        private static void PrintAll()
+        {
+            if (orders.Count == 0)
+            {
+                Console.WriteLine("Заявок поки немає.");
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("  № | Власник      | Бренд   | Модель       | Прийнято   |   Вартість | Стан");
+            Console.WriteLine("----+--------------+---------+--------------+------------+------------+---------");
+
+            decimal total = 0;
+            foreach (var order in orders)
+            {
+                string state = order.IsDone ? "готово" : "в роботі";
+                Console.WriteLine($"{order.Id,3} | {order.OwnerName,-12} | {order.Brand,-7} | " +
+                                  $"{order.Model,-12} | {order.ReceivedDate:dd.MM.yyyy} | " +
+                                  $"{order.RepairCost,10:F2} | {state}");
+                total += order.RepairCost;
+            }
+
+            Console.WriteLine($"Усього заявок: {orders.Count}, на суму {total:F2} грн.");
+        }
+
+        // ---------- Дія 3: знайти заявки за брендом ----------
+        private static void FindByBrand()
+        {
+            Console.Write("Бренд для пошуку: ");
+            string wanted = (Console.ReadLine() ?? "").Trim();
+
+            // Збираємо не самі заявки, а їхні індекси — так не треба
+            // вдруге виписувати довжелезний тип кортежу
+            var foundIndexes = new List<int>();
+
+            for (int i = 0; i < orders.Count; i++)
+                if (string.Equals(orders[i].Brand, wanted, StringComparison.OrdinalIgnoreCase))
+                    foundIndexes.Add(i);
+
+            if (foundIndexes.Count == 0)
+            {
+                Console.WriteLine($"Заявок на ноутбуки «{wanted}» не знайдено.");
+                return;
+            }
+
+            Console.WriteLine($"Знайдено заявок: {foundIndexes.Count}");
+            decimal sum = 0;
+            foreach (int i in foundIndexes)
+            {
+                var order = orders[i];
+                Console.WriteLine($"   №{order.Id}: {order.OwnerName}, {order.Brand} {order.Model}, " +
+                                  $"{order.RepairCost:F2} грн");
+                sum += order.RepairCost;
+            }
+            Console.WriteLine($"Сума за знайденими заявками: {sum:F2} грн.");
+        }
+
+        // ---------- Дія 4: видалити заявку за номером ----------
+        private static void DeleteById()
+        {
+            Console.Write("Номер заявки для видалення: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Номер має бути цілим числом.");
+                return;
+            }
+
+            int index = -1;
+            for (int i = 0; i < orders.Count; i++)
+                if (orders[i].Id == id)
+                {
+                    index = i;
+                    break;
+                }
+
+            if (index == -1)
+            {
+                Console.WriteLine($"Заявки №{id} у списку немає.");
+                return;
+            }
+
+            var removed = orders[index];      // запам'ятали до видалення, щоб показати користувачеві
+            orders.RemoveAt(index);           // список сам зсуне решту елементів
+            Console.WriteLine($"Видалено заявку №{removed.Id} " +
+                              $"({removed.OwnerName}, {removed.Brand} {removed.Model}).");
+        }
+    }
 }
 ```
 
@@ -661,21 +745,21 @@ void DeleteById()
 
 ## Хід роботи
 
-1. Створіть папку майбутнього репозиторію й у ній — проєкт командою `dotnet new console -n ServiceCenter` (замість `ServiceCenter` візьміть англійську назву **своєї** теми, наприклад `LibraryApp`, `TaxiService`, `HotelBooking`). Перейдіть у папку проєкту й переконайтеся, що заготовка працює: `dotnet run`.
+1. Створіть папку майбутнього репозиторію й у ній — проєкт командою `dotnet new console -n ServiceCenter --use-program-main` (замість `ServiceCenter` візьміть англійську назву **своєї** теми, наприклад `LibraryApp`, `TaxiService`, `HotelBooking`). Ключ `--use-program-main` створює звичайний файл із класом `Program` і методом `Main` — саме так оформлюється код у цьому курсі. Перейдіть у папку проєкту й переконайтеся, що заготовка працює: `dotnet run`.
 
 2. Ініціалізуйте репозиторій: `git init`, потім `dotnet new gitignore` — цей файл не дасть потрапити в репозиторій папкам `bin` і `obj`. Зробіть початковий коміт із повідомленням `Проєкт: каркас консольного застосунку`.
 
-3. Додайте на початку програми рядок `Console.OutputEncoding = System.Text.Encoding.UTF8;`, щоб кирилиця коректно виводилася в консоль на будь-якій системі.
+3. Задайте простір імен `ServiceCenter` (візьміть англійську назву своєї теми) і першим рядком методу `Main` додайте `Console.OutputEncoding = System.Text.Encoding.UTF8;`, щоб кирилиця коректно виводилася в консоль на будь-якій системі. Усі потрібні простори імен перелічіть директивами `using` на початку файлу явно.
 
-4. Опишіть **тип запису своєї теми** у вигляді кортежу з іменованими полями й оголосіть список: `var items = new List<(...)>();`. Полів має бути щонайменше шість, серед них обов'язково рядок, число, дата й логічне значення — дивіться опис своєї теми в переліку.
+4. Опишіть **тип запису своєї теми** у вигляді кортежу з іменованими полями й оголосіть список статичним полем класу `Program`. Полів має бути щонайменше шість, серед них обов'язково рядок, число, дата й логічне значення — дивіться опис своєї теми в переліку.
 
 5. Оголосіть **довідник** `Dictionary<int, string>` для того поля своєї теми, яке має обмежений набір значень (жанр, категорія, тип, статус, бренд), і заповніть його щонайменше чотирма парами.
 
-6. Додайте змінну-лічильник `nextId` та щонайменше три демонстраційні записи, щоб програму можна було перевірити без ручного введення.
+6. Додайте статичне поле-лічильник `nextId` та щонайменше три демонстраційні записи, щоб програму можна було перевірити без ручного введення.
 
 7. Реалізуйте цикл меню з пунктами 1–4 і 0. Перевірте, що вибір неіснуючого пункту виводить повідомлення й повертає до меню, а не завершує програму.
 
-8. Реалізуйте чотири дії окремими локальними функціями: **додати** (з перевіркою всіх полів і вибором значення з довідника), **показати всі** (таблицею з вирівняними колонками й підсумковим рядком), **знайти за умовою** (пошук за текстовим полем без урахування регістру), **видалити за номером** (із повідомленням, коли такого номера немає).
+8. Реалізуйте чотири дії окремими `static`-методами класу `Program`: **додати** (з перевіркою всіх полів і вибором значення з довідника), **показати всі** (таблицею з вирівняними колонками й підсумковим рядком), **знайти за умовою** (пошук за текстовим полем без урахування регістру), **видалити за номером** (із повідомленням, коли такого номера немає).
 
 9. Протестуйте програму на граничних випадках: порожній список, порожній рядок замість тексту, літери замість числа, неіснуючий код довідника, дата в майбутньому, видалення неіснуючого номера. Занесіть результати в таблицю тестування для звіту.
 

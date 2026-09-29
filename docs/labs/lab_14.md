@@ -54,22 +54,48 @@ title: "Лабораторна робота №14. Побудова ієрарх
 **Наслідування** — механізм, за яким новий клас отримує всі члени наявного й додає власні. Клас, від якого успадковують, називають **базовим** (батьківським), клас, який успадковує, — **похідним** (нащадком). Записується двокрапкою:
 
 ```csharp
-class Employee                       // базовий клас
+// Файл Employee.cs
+using System;
+
+namespace ServiceCenter
 {
-    public string Name { get; set; } = "";
-    public decimal Salary { get; set; }
+    class Employee                       // базовий клас
+    {
+        public string Name { get; set; } = "";
+        public decimal Salary { get; set; }
 
-    public void Print() => Console.WriteLine($"{Name}: {Salary:F2} грн");
+        public void Print() => Console.WriteLine($"{Name}: {Salary:F2} грн");
+    }
 }
+```
 
-class Manager : Employee             // похідний клас
+```csharp
+// Файл Manager.cs
+namespace ServiceCenter
 {
-    public int TeamSize { get; set; }      // власне поле нащадка
+    class Manager : Employee             // похідний клас
+    {
+        public int TeamSize { get; set; }      // власне поле нащадка
+    }
 }
+```
 
-var m = new Manager { Name = "Коваль", Salary = 25000m, TeamSize = 6 };
-m.Print();                                  // метод дістався у спадок
-Console.WriteLine($"Підлеглих: {m.TeamSize}");
+```csharp
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var m = new Manager { Name = "Коваль", Salary = 25000m, TeamSize = 6 };
+            m.Print();                                  // метод дістався у спадок
+            Console.WriteLine($"Підлеглих: {m.TeamSize}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -100,33 +126,37 @@ C# підтримує **одиничне наслідування**: у клас
 **`protected`** — доступ «для себе й для нащадків»: ззовні член не видно, а всередині похідних класів — видно. Це компроміс між `private` (нащадок нічого не бачить) і `public` (бачать усі). Виклик конструктора базового класу записується після двокрапки словом **`base`**:
 
 ```csharp
-class Employee
+// Файли Employee.cs і Manager.cs (той самий простір імен)
+namespace ServiceCenter
 {
-    public string Name { get; }
-    public decimal Salary { get; }
-    protected string Department;      // видно нащадкам, не видно ззовні
-
-    public Employee(string name, decimal salary)
+    class Employee
     {
-        Name = name;
-        Salary = salary;
-        Department = "Загальний";
-    }
-}
+        public string Name { get; }
+        public decimal Salary { get; }
+        protected string Department;      // видно нащадкам, не видно ззовні
 
-class Manager : Employee
-{
-    public int TeamSize { get; }
-
-    // спершу виконається конструктор Employee, потім тіло цього конструктора
-    public Manager(string name, decimal salary, int teamSize) : base(name, salary)
-    {
-        TeamSize = teamSize;
-        Department = "Управління";    // protected-поле доступне
+        public Employee(string name, decimal salary)
+        {
+            Name = name;
+            Salary = salary;
+            Department = "Загальний";
+        }
     }
 
-    // звертання до базової реалізації через base.
-    public override string ToString() => base.ToString() + $", підлеглих: {TeamSize}";
+    class Manager : Employee
+    {
+        public int TeamSize { get; }
+
+        // спершу виконається конструктор Employee, потім тіло цього конструктора
+        public Manager(string name, decimal salary, int teamSize) : base(name, salary)
+        {
+            TeamSize = teamSize;
+            Department = "Управління";    // protected-поле доступне
+        }
+
+        // звертання до базової реалізації через base.
+        public override string ToString() => base.ToString() + $", підлеглих: {TeamSize}";
+    }
 }
 ```
 
@@ -144,21 +174,25 @@ class Manager : Employee
 | `sealed class` | перед класом | від класу не можна успадковувати |
 
 ```csharp
-class Payment
+// Файли Payment.cs, CardPayment.cs і CashPayment.cs
+namespace ServiceCenter
 {
-    public decimal Amount { get; set; }
+    class Payment
+    {
+        public decimal Amount { get; set; }
 
-    public virtual decimal GetFee() => Amount * 0.02m;         // 2% за замовчуванням
-}
+        public virtual decimal GetFee() => Amount * 0.02m;         // 2% за замовчуванням
+    }
 
-class CardPayment : Payment
-{
-    public override decimal GetFee() => Amount * 0.015m;       // картка дешевша
-}
+    class CardPayment : Payment
+    {
+        public override decimal GetFee() => Amount * 0.015m;       // картка дешевша
+    }
 
-sealed class CashPayment : Payment
-{
-    public override decimal GetFee() => 0m;                    // готівка без комісії
+    sealed class CashPayment : Payment
+    {
+        public override decimal GetFee() => 0m;                    // готівка без комісії
+    }
 }
 ```
 
@@ -169,27 +203,45 @@ sealed class CashPayment : Payment
 Якщо в нащадку оголосити метод із тим самим іменем, але **без** `override`, компілятор видасть попередження й запропонує `new` — **приховування** базового члена. Виглядає схоже, працює принципово інакше:
 
 ```csharp
-class Base
+// Файли Base.cs, Correct.cs і Wrong.cs
+namespace ServiceCenter
 {
-    public virtual string Who() => "Base";
-    public string Info() => "інформація з Base";
-}
+    class Base
+    {
+        public virtual string Who() => "Base";
+        public string Info() => "інформація з Base";
+    }
 
-class Correct : Base
+    class Correct : Base
+    {
+        public override string Who() => "Correct";         // перевизначення
+    }
+
+    class Wrong : Base
+    {
+        public new string Info() => "інформація з Wrong";  // приховування
+    }
+}
+```
+
+```csharp
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
 {
-    public override string Who() => "Correct";         // перевизначення
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Base a = new Correct();
+            Base b = new Wrong();
+            Console.WriteLine(a.Who());     // Correct — виклик пішов у нащадка
+            Console.WriteLine(b.Info());    // інформація з Base — виклик лишився в базовому класі!
+            Console.WriteLine(((Wrong)b).Info());   // інформація з Wrong
+        }
+    }
 }
-
-class Wrong : Base
-{
-    public new string Info() => "інформація з Wrong";  // приховування
-}
-
-Base a = new Correct();
-Base b = new Wrong();
-Console.WriteLine(a.Who());     // Correct — виклик пішов у нащадка
-Console.WriteLine(b.Info());    // інформація з Base — виклик лишився в базовому класі!
-Console.WriteLine(((Wrong)b).Info());   // інформація з Wrong
 ```
 
 **Вивід:**
@@ -232,18 +284,31 @@ Correct
 Практичний наслідок — головна ідея цієї роботи: **один список базового типу зберігає об'єкти всіх нащадків, і код працює з ними однаково**.
 
 ```csharp
-var payments = new List<Payment>
+// Файл Program.cs
+using System;
+using System.Collections.Generic;
+
+namespace ServiceCenter
 {
-    new Payment { Amount = 500m },
-    new CardPayment { Amount = 1000m },
-    new CashPayment { Amount = 2000m }
-};
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var payments = new List<Payment>
+            {
+                new Payment { Amount = 500m },
+                new CardPayment { Amount = 1000m },
+                new CashPayment { Amount = 2000m }
+            };
 
-decimal totalFee = 0;
-foreach (Payment p in payments)      // тип змінної — базовий
-    totalFee += p.GetFee();          // виконується метод реального типу
+            decimal totalFee = 0;
+            foreach (Payment p in payments)      // тип змінної — базовий
+                totalFee += p.GetFee();          // виконується метод реального типу
 
-Console.WriteLine($"Комісія загалом: {totalFee:F2}");
+            Console.WriteLine($"Комісія загалом: {totalFee:F2}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -277,6 +342,7 @@ foreach (Payment p in payments)
 Оператор **`as`** намагається перетворити тип і повертає `null`, якщо не вдалося (пряме приведення `(CardPayment)p` у такому разі кине виняток): `CardPayment? card = p as CardPayment;` — і далі перевірка `if (card != null)`. **Зіставлення зі зразком за типом** у `switch`-виразі зручне, коли різновидів кілька:
 
 ```csharp
+// усередині static-методу класу Program
 string kind = p switch
 {
     CardPayment => "картка",
@@ -319,288 +385,309 @@ public override int GetHashCode() => Id.GetHashCode();
 **Код (файл `RepairOrder.cs`, додане й змінене).** Усі властивості, валідація та конструктори лишаються з ЛР13 без змін; нижче наведено те, що додається до класу, і новий `ToString()`.
 
 ```csharp
-class RepairOrder
+using System;
+
+namespace ServiceCenter
 {
-    // ... поля, властивості, валідація й обидва конструктори — без змін із ЛР13 ...
+    class RepairOrder
+    {
+        // ... поля, властивості, валідація й обидва конструктори — без змін із ЛР13 ...
 
-    // Різновид заявки. Віртуальна властивість: кожен нащадок називає себе сам
-    public virtual string Kind => "Заявка";
+        // Різновид заявки. Віртуальна властивість: кожен нащадок називає себе сам
+        public virtual string Kind => "Заявка";
 
-    // Скільки клієнт платить фактично. Нащадки рахують це по-своєму
-    public virtual decimal GetTotal() => RepairCost;
+        // Скільки клієнт платить фактично. Нащадки рахують це по-своєму
+        public virtual decimal GetTotal() => RepairCost;
 
-    // Спільна частина опису: потрібна нащадкам, не потрібна зовнішньому коду
-    protected string ShortInfo() =>
-        $"{Id,3} | {OwnerName,-12} | {Brand,-7} | {Model,-12} | " +
-        $"{ReceivedDate:dd.MM.yyyy} | {DaysInService,4}";
+        // Спільна частина опису: потрібна нащадкам, не потрібна зовнішньому коду
+        protected string ShortInfo() =>
+            $"{Id,3} | {OwnerName,-12} | {Brand,-7} | {Model,-12} | " +
+            $"{ReceivedDate:dd.MM.yyyy} | {DaysInService,4}";
 
-    // ToString() тепер спирається на віртуальні члени: рядок формується
-    // однаково, а значення в ньому дає реальний тип об'єкта
-    public override string ToString() =>
-        $"{ShortInfo()} | {Kind,-12} | {GetTotal(),9:F2} | " +
-        (IsDone ? "готово" : "в роботі");
+        // ToString() тепер спирається на віртуальні члени: рядок формується
+        // однаково, а значення в ньому дає реальний тип об'єкта
+        public override string ToString() =>
+            $"{ShortInfo()} | {Kind,-12} | {GetTotal(),9:F2} | " +
+            (IsDone ? "готово" : "в роботі");
 
-    // Дві заявки вважаємо однаковими, якщо збігаються їхні номери
-    public override bool Equals(object? obj) => obj is RepairOrder other && other.Id == Id;
-    public override int GetHashCode() => Id.GetHashCode();
+        // Дві заявки вважаємо однаковими, якщо збігаються їхні номери
+        public override bool Equals(object? obj) => obj is RepairOrder other && other.Id == Id;
+        public override int GetHashCode() => Id.GetHashCode();
+    }
 }
 ```
 
-**Код (файл `Repairs.cs` — три нащадки).**
+**Код трьох нащадків. Один клас — один файл: `WarrantyRepair.cs`, `PaidRepair.cs`, `Diagnostics.cs`. Кожен файл починається однаково — директивою `using System;` і рядком `namespace ServiceCenter;`; нижче вони наведені підряд, щоб не повторювати цю шапку тричі.**
 
 ```csharp
-// --- Гарантійний ремонт: клієнт не платить нічого ---
-class WarrantyRepair : RepairOrder
+using System;
+
+namespace ServiceCenter
 {
-    public DateTime WarrantyUntil { get; init; }
-
-    public override string Kind => "гарантійний";
-
-    public WarrantyRepair(string ownerName, string brand, string model,
-                          DateTime receivedDate, decimal repairCost,
-                          DateTime warrantyUntil)
-        : base(ownerName, brand, model, receivedDate, repairCost)
+    // --- Файл WarrantyRepair.cs. Гарантійний ремонт: клієнт не платить нічого ---
+    class WarrantyRepair : RepairOrder
     {
-        if (warrantyUntil < receivedDate)
-            throw new ArgumentException("Гарантія закінчилася раніше за прийом техніки.",
-                                        nameof(warrantyUntil));
-        WarrantyUntil = warrantyUntil;
+        public DateTime WarrantyUntil { get; init; }
+
+        public override string Kind => "гарантійний";
+
+        public WarrantyRepair(string ownerName, string brand, string model,
+                              DateTime receivedDate, decimal repairCost,
+                              DateTime warrantyUntil)
+            : base(ownerName, brand, model, receivedDate, repairCost)
+        {
+            if (warrantyUntil < receivedDate)
+                throw new ArgumentException("Гарантія закінчилася раніше за прийом техніки.",
+                                            nameof(warrantyUntil));
+            WarrantyUntil = warrantyUntil;
+        }
+
+        // Роботи виконує виробник, тому клієнт платить 0
+        public override decimal GetTotal() => 0m;
+
+        public override string ToString() =>
+            base.ToString() + $" | гарантія до {WarrantyUntil:dd.MM.yyyy}";
     }
 
-    // Роботи виконує виробник, тому клієнт платить 0
-    public override decimal GetTotal() => 0m;
-
-    public override string ToString() =>
-        base.ToString() + $" | гарантія до {WarrantyUntil:dd.MM.yyyy}";
-}
-
-// --- Платний ремонт: запчастини плюс робота ---
-class PaidRepair : RepairOrder
-{
-    public decimal PartsCost { get; set; }
-    public decimal LaborCost { get; set; }
-
-    public override string Kind => "платний";
-
-    public PaidRepair(string ownerName, string brand, string model,
-                      DateTime receivedDate, decimal partsCost, decimal laborCost)
-        : base(ownerName, brand, model, receivedDate, partsCost + laborCost)
+    // --- Файл PaidRepair.cs. Платний ремонт: запчастини плюс робота ---
+    class PaidRepair : RepairOrder
     {
-        if (partsCost < 0 || laborCost < 0)
-            throw new ArgumentException("Складники вартості не можуть бути від'ємними.");
-        PartsCost = partsCost;
-        LaborCost = laborCost;
+        public decimal PartsCost { get; set; }
+        public decimal LaborCost { get; set; }
+
+        public override string Kind => "платний";
+
+        public PaidRepair(string ownerName, string brand, string model,
+                          DateTime receivedDate, decimal partsCost, decimal laborCost)
+            : base(ownerName, brand, model, receivedDate, partsCost + laborCost)
+        {
+            if (partsCost < 0 || laborCost < 0)
+                throw new ArgumentException("Складники вартості не можуть бути від'ємними.");
+            PartsCost = partsCost;
+            LaborCost = laborCost;
+        }
+
+        public override decimal GetTotal() => PartsCost + LaborCost;
+
+        public override string ToString() =>
+            base.ToString() + $" | запчастини {PartsCost:F2} + робота {LaborCost:F2}";
     }
 
-    public override decimal GetTotal() => PartsCost + LaborCost;
-
-    public override string ToString() =>
-        base.ToString() + $" | запчастини {PartsCost:F2} + робота {LaborCost:F2}";
-}
-
-// --- Діагностика: фіксована плата. sealed: далі успадковувати нічого ---
-sealed class Diagnostics : RepairOrder
-{
-    public decimal FixedFee { get; init; }
-
-    public override string Kind => "діагностика";
-
-    public Diagnostics(string ownerName, string brand, string model,
-                       DateTime receivedDate, decimal fixedFee)
-        : base(ownerName, brand, model, receivedDate, fixedFee)
+    // --- Файл Diagnostics.cs. Діагностика: фіксована плата. sealed: далі успадковувати нічого ---
+    sealed class Diagnostics : RepairOrder
     {
-        if (fixedFee < 0)
-            throw new ArgumentException("Плата за діагностику не може бути від'ємною.",
-                                        nameof(fixedFee));
-        FixedFee = fixedFee;
-    }
+        public decimal FixedFee { get; init; }
 
-    public override decimal GetTotal() => FixedFee;
+        public override string Kind => "діагностика";
+
+        public Diagnostics(string ownerName, string brand, string model,
+                           DateTime receivedDate, decimal fixedFee)
+            : base(ownerName, brand, model, receivedDate, fixedFee)
+        {
+            if (fixedFee < 0)
+                throw new ArgumentException("Плата за діагностику не може бути від'ємною.",
+                                            nameof(fixedFee));
+            FixedFee = fixedFee;
+        }
+
+        public override decimal GetTotal() => FixedFee;
+    }
 }
 ```
 
 **Код (файл `Program.cs`, змінені частини).**
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-Console.OutputEncoding = Encoding.UTF8;
-
-var brands = new Dictionary<int, string>
+namespace ServiceCenter
 {
-    [1] = "Lenovo", [2] = "Asus", [3] = "Acer", [4] = "HP", [5] = "Dell"
-};
-
-// Список ОДИН, типу базового класу, а лежать у ньому об'єкти трьох різних типів
-var orders = new List<RepairOrder>
-{
-    new WarrantyRepair("Коваль О.", "Lenovo", "IdeaPad 3",
-                       new DateTime(2025, 10, 14), 1250m, new DateTime(2026, 3, 1)),
-    new PaidRepair("Гнатюк І.", "Asus", "VivoBook 15",
-                   new DateTime(2025, 11, 2), 1600m, 800m),
-    new Diagnostics("Марчук С.", "Acer", "Aspire 5",
-                    new DateTime(2025, 11, 5), 350m)
-};
-
-bool running = true;
-while (running)
-{
-    Console.WriteLine();
-    Console.WriteLine("=== Сервісний центр: облік ноутбуків ===");
-    Console.WriteLine("1 — додати заявку");
-    Console.WriteLine("2 — показати всі заявки");
-    Console.WriteLine("3 — знайти заявки за брендом");
-    Console.WriteLine("4 — видалити заявку за номером");
-    Console.WriteLine("5 — звіт за різновидами");
-    Console.WriteLine("0 — вихід");
-    Console.Write("Ваш вибір: ");
-
-    switch ((Console.ReadLine() ?? "").Trim())
+    internal class Program
     {
-        case "1": AddOrder(); break;
-        case "2": PrintAll(); break;
-        case "3": FindByBrand(); break;
-        case "4": DeleteById(); break;
-        case "5": KindReport(); break;
-        case "0": running = false; break;
-        default: Console.WriteLine("Немає такого пункту меню."); break;
-    }
-}
-
-Console.WriteLine($"Роботу завершено. Створено заявок за сеанс: {RepairOrder.Created}.");
-
-// ---------- Дія 1: додати заявку потрібного різновиду ----------
-void AddOrder()
-{
-    Console.WriteLine("--- Нова заявка ---");
-    Console.WriteLine("Різновид: 1 — гарантійний, 2 — платний, 3 — діагностика");
-    Console.Write("Ваш вибір: ");
-    string kind = (Console.ReadLine() ?? "").Trim();
-    if (kind != "1" && kind != "2" && kind != "3")
-    {
-        Console.WriteLine("Немає такого різновиду. Заявку не додано.");
-        return;
-    }
-
-    Console.Write("Прізвище власника: ");
-    string owner = Console.ReadLine() ?? "";
-    Console.WriteLine("Доступні бренди:");
-    foreach (KeyValuePair<int, string> pair in brands)
-        Console.WriteLine($"   {pair.Key} — {pair.Value}");
-    Console.Write("Код бренду: ");
-    if (!int.TryParse(Console.ReadLine(), out int code) || !brands.ContainsKey(code))
-    {
-        Console.WriteLine("Бренду з таким кодом немає. Заявку не додано.");
-        return;
-    }
-
-    Console.Write("Модель: ");
-    string model = Console.ReadLine() ?? "";
-    Console.Write("Дата прийому (дд.мм.рррр): ");
-    if (!DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy", CultureInfo.InvariantCulture,
-                                DateTimeStyles.None, out DateTime received))
-    {
-        Console.WriteLine("Дату не розпізнано. Заявку не додано.");
-        return;
-    }
-
-    try
-    {
-        // Змінна базового типу приймає об'єкт будь-якого нащадка
-        RepairOrder order;
-
-        if (kind == "1")
+        private static readonly Dictionary<int, string> brands = new Dictionary<int, string>
         {
-            Console.Write("Оголошена вартість робіт (оплачує виробник), грн: ");
-            decimal declared = ReadMoney();
-            Console.Write("Гарантія діє до (дд.мм.рррр): ");
-            if (!DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy",
-                                        CultureInfo.InvariantCulture,
-                                        DateTimeStyles.None, out DateTime until))
+            [1] = "Lenovo", [2] = "Asus", [3] = "Acer", [4] = "HP", [5] = "Dell"
+        };
+
+        // Список ОДИН, типу базового класу, а лежать у ньому об'єкти трьох різних типів
+        private static readonly List<RepairOrder> orders = new List<RepairOrder>
+        {
+            new WarrantyRepair("Коваль О.", "Lenovo", "IdeaPad 3",
+                               new DateTime(2025, 10, 14), 1250m, new DateTime(2026, 3, 1)),
+            new PaidRepair("Гнатюк І.", "Asus", "VivoBook 15",
+                           new DateTime(2025, 11, 2), 1600m, 800m),
+            new Diagnostics("Марчук С.", "Acer", "Aspire 5",
+                            new DateTime(2025, 11, 5), 350m)
+        };
+
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = Encoding.UTF8;
+
+            bool running = true;
+            while (running)
+            {
+                Console.WriteLine();
+                Console.WriteLine("=== Сервісний центр: облік ноутбуків ===");
+                Console.WriteLine("1 — додати заявку");
+                Console.WriteLine("2 — показати всі заявки");
+                Console.WriteLine("3 — знайти заявки за брендом");
+                Console.WriteLine("4 — видалити заявку за номером");
+                Console.WriteLine("5 — звіт за різновидами");
+                Console.WriteLine("0 — вихід");
+                Console.Write("Ваш вибір: ");
+
+                switch ((Console.ReadLine() ?? "").Trim())
+                {
+                    case "1": AddOrder(); break;
+                    case "2": PrintAll(); break;
+                    case "3": FindByBrand(); break;
+                    case "4": DeleteById(); break;
+                    case "5": KindReport(); break;
+                    case "0": running = false; break;
+                    default: Console.WriteLine("Немає такого пункту меню."); break;
+                }
+            }
+
+            Console.WriteLine($"Роботу завершено. Створено заявок за сеанс: {RepairOrder.Created}.");
+        }
+
+        // ---------- Дія 1: додати заявку потрібного різновиду ----------
+        private static void AddOrder()
+        {
+            Console.WriteLine("--- Нова заявка ---");
+            Console.WriteLine("Різновид: 1 — гарантійний, 2 — платний, 3 — діагностика");
+            Console.Write("Ваш вибір: ");
+            string kind = (Console.ReadLine() ?? "").Trim();
+            if (kind != "1" && kind != "2" && kind != "3")
+            {
+                Console.WriteLine("Немає такого різновиду. Заявку не додано.");
+                return;
+            }
+
+            Console.Write("Прізвище власника: ");
+            string owner = Console.ReadLine() ?? "";
+            Console.WriteLine("Доступні бренди:");
+            foreach (KeyValuePair<int, string> pair in brands)
+                Console.WriteLine($"   {pair.Key} — {pair.Value}");
+            Console.Write("Код бренду: ");
+            if (!int.TryParse(Console.ReadLine(), out int code) || !brands.ContainsKey(code))
+            {
+                Console.WriteLine("Бренду з таким кодом немає. Заявку не додано.");
+                return;
+            }
+
+            Console.Write("Модель: ");
+            string model = Console.ReadLine() ?? "";
+            Console.Write("Дата прийому (дд.мм.рррр): ");
+            if (!DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy", CultureInfo.InvariantCulture,
+                                        DateTimeStyles.None, out DateTime received))
             {
                 Console.WriteLine("Дату не розпізнано. Заявку не додано.");
                 return;
             }
-            order = new WarrantyRepair(owner, brands[code], model, received, declared, until);
+
+            try
+            {
+                // Змінна базового типу приймає об'єкт будь-якого нащадка
+                RepairOrder order;
+
+                if (kind == "1")
+                {
+                    Console.Write("Оголошена вартість робіт (оплачує виробник), грн: ");
+                    decimal declared = ReadMoney();
+                    Console.Write("Гарантія діє до (дд.мм.рррр): ");
+                    if (!DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy",
+                                                CultureInfo.InvariantCulture,
+                                                DateTimeStyles.None, out DateTime until))
+                    {
+                        Console.WriteLine("Дату не розпізнано. Заявку не додано.");
+                        return;
+                    }
+                    order = new WarrantyRepair(owner, brands[code], model, received, declared, until);
+                }
+                else if (kind == "2")
+                {
+                    Console.Write("Вартість запчастин, грн: ");
+                    decimal parts = ReadMoney();
+                    Console.Write("Вартість роботи, грн: ");
+                    decimal labor = ReadMoney();
+                    order = new PaidRepair(owner, brands[code], model, received, parts, labor);
+                }
+                else
+                {
+                    Console.Write("Плата за діагностику, грн: ");
+                    order = new Diagnostics(owner, brands[code], model, received, ReadMoney());
+                }
+                orders.Add(order);
+                Console.WriteLine($"Додано заявку №{order.Id} ({order.Kind}), " +
+                                  $"до сплати {order.GetTotal():F2} грн.");
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine($"Заявку не додано: {ex.Message}");
+            }
         }
-        else if (kind == "2")
+
+        // Читання грошової суми: кому замінюємо крапкою, від'ємні значення відсіє клас
+        private static decimal ReadMoney()
         {
-            Console.Write("Вартість запчастин, грн: ");
-            decimal parts = ReadMoney();
-            Console.Write("Вартість роботи, грн: ");
-            decimal labor = ReadMoney();
-            order = new PaidRepair(owner, brands[code], model, received, parts, labor);
+            string text = (Console.ReadLine() ?? "").Replace(',', '.');
+            decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal v);
+            return v;
         }
-        else
+
+        // ---------- Дія 2: показати всі заявки ----------
+        private static void PrintAll()
         {
-            Console.Write("Плата за діагностику, грн: ");
-            order = new Diagnostics(owner, brands[code], model, received, ReadMoney());
+            if (orders.Count == 0)
+            {
+                Console.WriteLine("Заявок поки немає.");
+                return;
+            }
+            Console.WriteLine();
+            Console.WriteLine("  № | Власник      | Бренд   | Модель       | Прийнято   | Днів | Різновид     | До сплати | Стан");
+            Console.WriteLine("----+--------------+---------+--------------+------------+------+--------------+-----------+---------");
+
+            decimal total = 0;
+            foreach (RepairOrder order in orders)   // тип змінної — базовий
+            {
+                Console.WriteLine(order);           // працює ToString() реального типу
+                total += order.GetTotal();          // працює GetTotal() реального типу
+            }
+            Console.WriteLine($"Усього заявок: {orders.Count}, до сплати {total:F2} грн.");
         }
-        orders.Add(order);
-        Console.WriteLine($"Додано заявку №{order.Id} ({order.Kind}), " +
-                          $"до сплати {order.GetTotal():F2} грн.");
-    }
-    catch (ArgumentException ex)
-    {
-        Console.WriteLine($"Заявку не додано: {ex.Message}");
-    }
-}
 
-// Читання грошової суми: кому замінюємо крапкою, від'ємні значення відсіє клас
-decimal ReadMoney()
-{
-    string text = (Console.ReadLine() ?? "").Replace(',', '.');
-    decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal v);
-    return v;
-}
-
-// ---------- Дія 2: показати всі заявки ----------
-void PrintAll()
-{
-    if (orders.Count == 0)
-    {
-        Console.WriteLine("Заявок поки немає.");
-        return;
-    }
-    Console.WriteLine();
-    Console.WriteLine("  № | Власник      | Бренд   | Модель       | Прийнято   | Днів | Різновид     | До сплати | Стан");
-    Console.WriteLine("----+--------------+---------+--------------+------------+------+--------------+-----------+---------");
-
-    decimal total = 0;
-    foreach (RepairOrder order in orders)   // тип змінної — базовий
-    {
-        Console.WriteLine(order);           // працює ToString() реального типу
-        total += order.GetTotal();          // працює GetTotal() реального типу
-    }
-    Console.WriteLine($"Усього заявок: {orders.Count}, до сплати {total:F2} грн.");
-}
-
-// ---------- Дія 5: звіт за різновидами ----------
-void KindReport()
-{
-    int warranty = 0, paid = 0, diag = 0;
-    decimal warrantyLost = 0, paidSum = 0, diagSum = 0;
-
-    // Тут потрібні саме особливі поля нащадків, тому перевіряємо тип
-    foreach (RepairOrder order in orders)
-        switch (order)
+        // ---------- Дія 5: звіт за різновидами ----------
+        private static void KindReport()
         {
-            // роботи виконано, але клієнт за них не платить
-            case WarrantyRepair w: warranty++; warrantyLost += w.RepairCost; break;
-            case PaidRepair p:     paid++;     paidSum += p.GetTotal();      break;
-            case Diagnostics d:    diag++;     diagSum += d.FixedFee;        break;
-        }
+            int warranty = 0, paid = 0, diag = 0;
+            decimal warrantyLost = 0, paidSum = 0, diagSum = 0;
 
-    Console.WriteLine();
-    Console.WriteLine("Різновид      | К-ть |      Сума");
-    Console.WriteLine("--------------+------+-----------");
-    Console.WriteLine($"гарантійний   | {warranty,4} | {0m,9:F2}");
-    Console.WriteLine($"платний       | {paid,4} | {paidSum,9:F2}");
-    Console.WriteLine($"діагностика   | {diag,4} | {diagSum,9:F2}");
-    Console.WriteLine($"Виторг центру: {paidSum + diagSum:F2} грн.");
-    Console.WriteLine($"Виконано гарантійних робіт на {warrantyLost:F2} грн " +
-                      $"(оплачує виробник).");
+            // Тут потрібні саме особливі поля нащадків, тому перевіряємо тип
+            foreach (RepairOrder order in orders)
+                switch (order)
+                {
+                    // роботи виконано, але клієнт за них не платить
+                    case WarrantyRepair w: warranty++; warrantyLost += w.RepairCost; break;
+                    case PaidRepair p:     paid++;     paidSum += p.GetTotal();      break;
+                    case Diagnostics d:    diag++;     diagSum += d.FixedFee;        break;
+                }
+
+            Console.WriteLine();
+            Console.WriteLine("Різновид      | К-ть |      Сума");
+            Console.WriteLine("--------------+------+-----------");
+            Console.WriteLine($"гарантійний   | {warranty,4} | {0m,9:F2}");
+            Console.WriteLine($"платний       | {paid,4} | {paidSum,9:F2}");
+            Console.WriteLine($"діагностика   | {diag,4} | {diagSum,9:F2}");
+            Console.WriteLine($"Виторг центру: {paidSum + diagSum:F2} грн.");
+            Console.WriteLine($"Виконано гарантійних робіт на {warrantyLost:F2} грн " +
+                              $"(оплачує виробник).");
+        }
+    }
 }
 ```
 
@@ -676,7 +763,7 @@ void KindReport()
 
 3. Додайте в базовий клас **віртуальний метод** із тією величиною, яка в різних різновидах рахується по-різному: `public virtual decimal GetTotal()`, `GetDuration()`, `GetScore()` — назву доберіть за змістом теми. Реалізація в базовому класі має бути розумною поведінкою за замовчуванням, а не заглушкою.
 
-4. Створіть файл із трьома похідними класами. У кожного — **щонайменше одне власне поле** й конструктор, який викликає `: base(...)`.
+4. Створіть три похідні класи — **по одному файлу на клас**, усі в тому самому просторі імен, що й базовий. У кожного — **щонайменше одне власне поле** й конструктор, який викликає `: base(...)`.
 
 5. Перевизначте в кожному нащадку віртуальний метод із кроку 3. Перевірте, що три реалізації справді різні: якщо всі три однакові, ієрархію придумано невдало — перегляньте крок 2.
 
@@ -737,7 +824,7 @@ void KindReport()
 2. Мета роботи.
 3. Схема спроєктованої ієрархії (як на початку цієї методички): базовий клас, три нащадки, їхні власні поля й перевизначені члени.
 4. Обґрунтування поділу: що винесено в базовий клас і чому, чим відрізняються нащадки, за якою формулою кожен із них обчислює віртуальний метод, який клас оголошено `sealed` і чому.
-5. Лістинг базового класу (можна навести лише доданий і змінений код щодо ЛР13), повний лістинг файлу з нащадками та змінені частини `Program.cs` — зі створенням об'єкта потрібного різновиду й звітом, з коментарями українською мовою.
+5. Лістинг базового класу (можна навести лише доданий і змінений код щодо ЛР13), повні лістинги файлів із нащадками та змінені частини `Program.cs` — зі створенням об'єкта потрібного різновиду й звітом, з коментарями українською мовою.
 6. Вивід програми: таблиця з записами всіх трьох різновидів і звіт за різновидами.
 7. Таблиця тестування: додавання запису кожного різновиду, спроба ввести неприпустиме значення у власному полі нащадка, звіт на порожньому списку.
 8. Відповідь на питання, скільки рядків коду довелося змінити при додаванні четвертого різновиду (якщо виконувалося додаткове завдання), і вивід команди `git log --oneline` з історією проєкту.

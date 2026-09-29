@@ -48,22 +48,38 @@ title: "Лабораторна робота №17. Розробка консол
 **Перелічення** (`enum`) — тип, значеннями якого є іменований скінченний набір сталих. Роль користувача — класичний випадок: варіантів рівно три, і жодного іншого бути не може.
 
 ```csharp
-public enum UserRole { Guest, Operator, Administrator }
+// Файл UserRole.cs
+namespace ServiceCenter
+{
+    public enum UserRole { Guest, Operator, Administrator }
+}
 ```
 
 Під кожним іменем стоїть ціле число: `Guest` — 0, `Operator` — 1, `Administrator` — 2. Звідси корисний наслідок: ролі можна **порівнювати** й перевіряти «не нижче за», якщо перелічити їх у порядку зростання прав.
 
 ```csharp
-UserRole role = UserRole.Operator;
+// Файл Program.cs
+using System;
 
-Console.WriteLine(role);                       // Operator
-Console.WriteLine((int)role);                  // 1
-Console.WriteLine(role >= UserRole.Operator);  // True
-Console.WriteLine(role >= UserRole.Administrator);  // False
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            UserRole role = UserRole.Operator;
 
-// Розбір із рядка (наприклад, під час читання з файлу)
-if (Enum.TryParse("Administrator", out UserRole parsed))
-    Console.WriteLine($"Прочитано роль: {parsed}");
+            Console.WriteLine(role);                       // Operator
+            Console.WriteLine((int)role);                  // 1
+            Console.WriteLine(role >= UserRole.Operator);  // True
+            Console.WriteLine(role >= UserRole.Administrator);  // False
+
+            // Розбір із рядка (наприклад, під час читання з файлу)
+            if (Enum.TryParse("Administrator", out UserRole parsed))
+                Console.WriteLine($"Прочитано роль: {parsed}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -81,23 +97,29 @@ False
 ### 2. Клас користувача
 
 ```csharp
-public class User
+// Файл User.cs
+using System;
+
+namespace ServiceCenter
 {
-    public string Login { get; }                          // лише для читання
-    public string PasswordHash { get; private set; }      // змінюється лише зсередини
-    public UserRole Role { get; set; }
-
-    public User(string login, string passwordHash, UserRole role)
+    public class User
     {
-        if (string.IsNullOrWhiteSpace(login))
-            throw new ArgumentException("Логін не може бути порожнім.");
-        Login = login.Trim().ToLowerInvariant();          // логін не залежить від регістру
-        PasswordHash = passwordHash;
-        Role = role;
-    }
+        public string Login { get; }                          // лише для читання
+        public string PasswordHash { get; private set; }      // змінюється лише зсередини
+        public UserRole Role { get; set; }
 
-    public void ChangePassword(string newHash) => PasswordHash = newHash;
-    public override string ToString() => $"{Login} ({Role})";
+        public User(string login, string passwordHash, UserRole role)
+        {
+            if (string.IsNullOrWhiteSpace(login))
+                throw new ArgumentException("Логін не може бути порожнім.");
+            Login = login.Trim().ToLowerInvariant();          // логін не залежить від регістру
+            PasswordHash = passwordHash;
+            Role = role;
+        }
+
+        public void ChangePassword(string newHash) => PasswordHash = newHash;
+        public override string ToString() => $"{Login} ({Role})";
+    }
 }
 ```
 
@@ -121,21 +143,26 @@ public class User
 У .NET хешування доступне у просторі імен `System.Security.Cryptography`:
 
 ```csharp
+// Файл PasswordHasher.cs
+using System;
 using System.Security.Cryptography;
 using System.Text;
 
-public static class PasswordHasher
+namespace ServiceCenter
 {
-    // Пароль -> шістнадцятковий рядок із 64 символів.
-    public static string Hash(string password)
+    public static class PasswordHasher
     {
-        byte[] bytes = Encoding.UTF8.GetBytes(password);
-        byte[] hash = SHA256.HashData(bytes);      // .NET 5+: статичний виклик
-        return Convert.ToHexString(hash);
-    }
+        // Пароль -> шістнадцятковий рядок із 64 символів.
+        public static string Hash(string password)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(password);
+            byte[] hash = SHA256.HashData(bytes);      // .NET 5+: статичний виклик
+            return Convert.ToHexString(hash);
+        }
 
-    public static bool Verify(string password, string storedHash) =>
-        Hash(password) == storedHash;
+        public static bool Verify(string password, string storedHash) =>
+            Hash(password) == storedHash;
+    }
 }
 ```
 
@@ -160,38 +187,46 @@ Console.WriteLine(PasswordHasher.Hash("qwerty124"));   // змінився од�
 **Автентифікація** — перевірка, що користувач той, за кого себе видає (логін і пароль). **Авторизація** — перевірка, що йому дозволено виконати конкретну дію (роль). Плутати їх не варто.
 
 ```csharp
-public class AuthService
+// Файл AuthService.cs
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace ServiceCenter
 {
-    private const int MaxAttempts = 3;
-    private readonly List<User> users = new();
-    private readonly string path;
-
-    public User? Current { get; private set; }
-
-    public AuthService(string fileName)
+    public class AuthService
     {
-        path = Path.Combine(Directory.GetCurrentDirectory(), "data", fileName);
-        Load();
-    }
+        private const int MaxAttempts = 3;
+        private readonly List<User> users = new();
+        private readonly string path;
 
-    public void Register(string login, string password, UserRole role)
-    {
-        if (password.Length < 6)
-            throw new AuthException("Пароль має містити щонайменше 6 символів.");
-        if (FindUser(login) is not null)
-            throw new AuthException($"Користувач «{login}» уже існує.");
-        users.Add(new User(login, PasswordHasher.Hash(password), role));
-        Save();
-    }
+        public User? Current { get; private set; }
 
-    // Повертає користувача або зриває власний виняток.
-    public User SignIn(string login, string password)
-    {
-        var user = FindUser(login);
-        if (user is null || !PasswordHasher.Verify(password, user.PasswordHash))
-            throw new AuthException("Невірний логін або пароль.");
-        Current = user;
-        return user;
+        public AuthService(string fileName)
+        {
+            path = Path.Combine(Directory.GetCurrentDirectory(), "data", fileName);
+            Load();
+        }
+
+        public void Register(string login, string password, UserRole role)
+        {
+            if (password.Length < 6)
+                throw new AuthException("Пароль має містити щонайменше 6 символів.");
+            if (FindUser(login) is not null)
+                throw new AuthException($"Користувач «{login}» уже існує.");
+            users.Add(new User(login, PasswordHasher.Hash(password), role));
+            Save();
+        }
+
+        // Повертає користувача або зриває власний виняток.
+        public User SignIn(string login, string password)
+        {
+            var user = FindUser(login);
+            if (user is null || !PasswordHasher.Verify(password, user.PasswordHash))
+                throw new AuthException("Невірний логін або пароль.");
+            Current = user;
+            return user;
+        }
     }
 }
 ```
@@ -201,6 +236,7 @@ public class AuthService
 **Обмеження кількості спроб** захищає від простого перебору паролів:
 
 ```csharp
+// ще один метод класу AuthService (файл AuthService.cs)
 public User? RunLoginDialog()
 {
     for (int attempt = 1; attempt <= MaxAttempts; attempt++)
@@ -214,6 +250,7 @@ public User? RunLoginDialog()
     }
     return null;          // вичерпано спроби
 }
+
 ```
 
 ### 5. Введення пароля без відображення символів
@@ -221,6 +258,7 @@ public User? RunLoginDialog()
 `Console.ReadLine()` показує все, що набирає користувач. Пароль так вводити не можна. Метод `Console.ReadKey(true)` зчитує одну натиснуту клавішу й **не виводить** її на екран (`true` — саме це й означає).
 
 ```csharp
+// статичний метод класу AuthService (файл AuthService.cs)
 public static string ReadPassword(string prompt)
 {
     Console.Write(prompt);
@@ -247,6 +285,7 @@ public static string ReadPassword(string prompt)
     }
     return builder.ToString();
 }
+
 ```
 
 **Вивід:**
@@ -260,6 +299,7 @@ public static string ReadPassword(string prompt)
 Розмежування роблять **у двох місцях одночасно**, і це не надмірність. **Перше — меню будується під роль**: користувач не бачить пунктів, які йому недоступні, — це зручно й не дратує. **Друге — перевірка безпосередньо перед виконанням дії**: меню є лише способом відображення й захистом бути не може. Якщо колись з'явиться інший спосіб викликати метод (гарячі клавіші, аргументи командного рядка, друга частина програми), перевірка в меню нічого не дасть.
 
 ```csharp
+// два static-методи класу Program (файл Program.cs)
 // Перевірка права: роль користувача має бути не нижчою за потрібну.
 private static void Require(UserRole minimal)
 {
@@ -274,6 +314,7 @@ private static void RemoveOrder()
     Require(UserRole.Administrator);      // перша дія методу — перевірка права
     // ... решта коду видалення
 }
+
 ```
 
 Порівняння `user.Role < minimal` працює, бо `enum` — це числа, а ми впорядкували ролі за зростанням прав. Якби ролі не були впорядковані (наприклад, «бухгалтер» і «комірник» — різні, але не старші один за одного), довелося б перевіряти належність до переліку дозволених ролей.
@@ -283,22 +324,37 @@ private static void RemoveOrder()
 **Виняток** — об'єкт, що описує позаштатну ситуацію. Власний клас винятку потрібен тоді, коли ви хочете **відрізнити свою** помилку від чужих і обробити її окремо. Оголошується він просто: успадкування від `Exception` і конструктори.
 
 ```csharp
-public class AuthException : Exception
-{
-    public AuthException(string message) : base(message) { }
-}
+// Файл AuthException.cs
+using System;
 
-public class AccessDeniedException : Exception
+namespace ServiceCenter
 {
-    public UserRole Required { get; }            // яка роль була потрібна
-    public AccessDeniedException(string message, UserRole required = UserRole.Guest)
-        : base(message) => Required = required;
+    public class AuthException : Exception
+    {
+        public AuthException(string message) : base(message) { }
+    }
+}
+```
+
+```csharp
+// Файл AccessDeniedException.cs
+using System;
+
+namespace ServiceCenter
+{
+    public class AccessDeniedException : Exception
+    {
+        public UserRole Required { get; }            // яка роль була потрібна
+        public AccessDeniedException(string message, UserRole required = UserRole.Guest)
+            : base(message) => Required = required;
+    }
 }
 ```
 
 Кидають виняток оператором `throw`, перехоплюють блоками `catch` — від **найконкретнішого** до найзагальнішого, бо перший відповідний блок і спрацює.
 
 ```csharp
+// у циклі меню, у методі Main класу Program
 try { action(); }                                      // виклик пункту меню
 catch (AccessDeniedException ex)                       // наш виняток: доступ
     { Console.WriteLine($"Відмовлено: {ex.Message}"); }
@@ -333,19 +389,21 @@ finally
 Технічно звіт будують без LINQ: `Dictionary<ключ, накопичувач>` і один прохід циклом.
 
 ```csharp
+// у методі Report класу Program
 var totals = new Dictionary<string, decimal>();
 foreach (var order in repo.GetAll())
 {
     if (!totals.ContainsKey(order.Kind)) totals[order.Kind] = 0;   // перша поява ключа
     totals[order.Kind] += order.GetTotal();
 }
+
 ```
 
 Звіт має виводитися на екран **і** зберігатися у текстовий файл `data/report.txt` з вирівняними колонками.
 
 ## Приклад виконання
 
-**Умова.** Довести демонстраційний проєкт «Облік ноутбуків у сервісному центрі» до стану підсумкової роботи: авторизація, три ролі, журнал дій, звіт «сума до сплати за різновидами ремонту та кількість заявок, що в роботі понад 7 днів». **Аналіз.** Класи предметної області (`RepairOrder` і нащадки), сховище й подія не змінюються. Додаються чотири нові файли: `UserRole.cs` + `User.cs`, `PasswordHasher.cs`, `AuthService.cs`, `Exceptions.cs`; `Program` отримує вхід у систему, побудову меню під роль і звіт.
+**Умова.** Довести демонстраційний проєкт «Облік ноутбуків у сервісному центрі» до стану підсумкової роботи: авторизація, три ролі, журнал дій, звіт «сума до сплати за різновидами ремонту та кількість заявок, що в роботі понад 7 днів». **Аналіз.** Класи предметної області (`RepairOrder` і нащадки), сховище й подія не змінюються. Додаються нові файли — по одному типу в кожному: `UserRole.cs`, `User.cs`, `PasswordHasher.cs`, `AuthService.cs`, `AuthException.cs`, `AccessDeniedException.cs`, `Journal.cs`; усі — у просторі імен `ServiceCenter`. `Program` отримує вхід у систему, побудову меню під роль і звіт.
 
 ```
    ЗАПУСК ──▶ ┌────────────────┐  вичерпано 3 спроби  ┌───────────────────┐
@@ -362,25 +420,30 @@ foreach (var order in repo.GetAll())
               └──────────────────────┘
 ```
 
-**Файл `Exceptions.cs`** містить перелічення `UserRole` та обидва класи винятків — `AuthException` і `AccessDeniedException` — дослівно так, як їх наведено в пунктах 1 і 7 теоретичних відомостей.
+**Файли `UserRole.cs`, `AuthException.cs` і `AccessDeniedException.cs`** містять перелічення `UserRole` та обидва класи винятків — дослівно так, як їх наведено в пунктах 1 і 7 теоретичних відомостей: один тип — один файл, кожен файл із рядком `namespace ServiceCenter;` на початку. **Файл `PasswordHasher.cs`** — статичний клас хешування з пункту 3 без змін.
 
-**Файл `User.cs`** — клас `User` із пункту 2 теоретичних відомостей, доповнений перетворенням у рядок CSV і назад, та статичний клас хешування `PasswordHasher` із пункту 3.
+**Файл `User.cs`** — клас `User` із пункту 2 теоретичних відомостей, доповнений перетворенням у рядок CSV і назад.
 
 ```csharp
-public class User
+using System;
+
+namespace ServiceCenter
 {
-    // Login, PasswordHash, Role, конструктор, ChangePassword і ToString() —
-    // без змін із пункту 2 теорії. Додано перетворення у рядок файлу й назад:
-
-    public string ToCsv() => string.Join(';', Login, PasswordHash, Role);
-
-    public static User FromCsv(string line)
+    public class User
     {
-        string[] p = line.Split(';');
-        if (p.Length < 3) throw new FormatException("пошкоджений рядок користувача");
-        if (!Enum.TryParse(p[2], out UserRole role))
-            throw new FormatException($"невідома роль «{p[2]}»");
-        return new User(p[0], p[1], role);
+        // Login, PasswordHash, Role, конструктор, ChangePassword і ToString() —
+        // без змін із пункту 2 теорії. Додано перетворення у рядок файлу й назад:
+
+        public string ToCsv() => string.Join(';', Login, PasswordHash, Role);
+
+        public static User FromCsv(string line)
+        {
+            string[] p = line.Split(';');
+            if (p.Length < 3) throw new FormatException("пошкоджений рядок користувача");
+            if (!Enum.TryParse(p[2], out UserRole role))
+                throw new FormatException($"невідома роль «{p[2]}»");
+            return new User(p[0], p[1], role);
+        }
     }
 }
 ```
@@ -388,209 +451,224 @@ public class User
 **Файл `AuthService.cs`**
 
 ```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
-namespace ServiceCenter;
-
-public class AuthService
+namespace ServiceCenter
 {
-    // Поля MaxAttempts, users, path, властивість Current, конструктор із
-    // Directory.CreateDirectory і викликом Load(), а також методи Register,
-    // SignIn, RunLoginDialog і статичний ReadPassword — з пунктів 4 і 5 теорії.
-
-    // GetAll() повертає копію списку користувачів; приватний Find(login)
-    // у циклі шукає користувача за логіном, зведеним до нижнього регістру.
-
-    private void Load()
+    public class AuthService
     {
-        users.Clear();
-        if (!File.Exists(path))
-        {
-            // Перший запуск: створюємо адміністратора за замовчуванням.
-            users.Add(new User("admin", PasswordHasher.Hash("admin123"), UserRole.Administrator));
-            Save();
-            Console.WriteLine("Створено користувача admin з паролем admin123. Змініть його!");
-            return;
-        }
-        try
-        {
-            foreach (string line in File.ReadAllLines(path, Encoding.UTF8))
-            {
-                if (string.IsNullOrWhiteSpace(line)) continue;
-                try { users.Add(User.FromCsv(line)); }
-                catch (FormatException ex) { Console.WriteLine($"Рядок пропущено: {ex.Message}"); }
-            }
-        }
-        catch (IOException ex)
-        { Console.WriteLine($"Не вдалося прочитати файл користувачів: {ex.Message}"); }
-    }
+        // Поля MaxAttempts, users, path, властивість Current, конструктор із
+        // Directory.CreateDirectory і викликом Load(), а також методи Register,
+        // SignIn, RunLoginDialog і статичний ReadPassword — з пунктів 4 і 5 теорії.
 
-    // Save() складає список рядків user.ToCsv() і записує їх у файл
-    // через File.WriteAllLines з Encoding.UTF8, перехоплюючи IOException.
+        // GetAll() повертає копію списку користувачів; приватний Find(login)
+        // у циклі шукає користувача за логіном, зведеним до нижнього регістру.
+
+        private void Load()
+        {
+            users.Clear();
+            if (!File.Exists(path))
+            {
+                // Перший запуск: створюємо адміністратора за замовчуванням.
+                users.Add(new User("admin", PasswordHasher.Hash("admin123"), UserRole.Administrator));
+                Save();
+                Console.WriteLine("Створено користувача admin з паролем admin123. Змініть його!");
+                return;
+            }
+            try
+            {
+                foreach (string line in File.ReadAllLines(path, Encoding.UTF8))
+                {
+                    if (string.IsNullOrWhiteSpace(line)) continue;
+                    try { users.Add(User.FromCsv(line)); }
+                    catch (FormatException ex) { Console.WriteLine($"Рядок пропущено: {ex.Message}"); }
+                }
+            }
+            catch (IOException ex)
+            { Console.WriteLine($"Не вдалося прочитати файл користувачів: {ex.Message}"); }
+        }
+
+        // Save() складає список рядків user.ToCsv() і записує їх у файл
+        // через File.WriteAllLines з Encoding.UTF8, перехоплюючи IOException.
+    }
 }
 ```
 
 **Файл `Program.cs`** — вхід, меню під роль, звіт (решта методів — з ЛР16).
 
 ```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
-namespace ServiceCenter;
-
-internal static class Program
+namespace ServiceCenter
 {
-    private static readonly CsvRepository repo = new CsvRepository("orders.csv");
-    private static readonly AuthService auth = new AuthService("users.csv");
-    private static readonly Journal journal = new Journal("actions.log");
-    private static readonly Dictionary<string, Action> menu = new();
-    private static readonly List<string> menuLines = new();
-    private static bool running = true;
-
-    private static void Main()
+    internal class Program
     {
-        Console.OutputEncoding = Encoding.UTF8;
-        Console.WriteLine("=== Сервісний центр: вхід у систему ===");
+        private static readonly CsvRepository repo = new CsvRepository("orders.csv");
+        private static readonly AuthService auth = new AuthService("users.csv");
+        private static readonly Journal journal = new Journal("actions.log");
+        private static readonly Dictionary<string, Action> menu = new();
+        private static readonly List<string> menuLines = new();
+        private static bool running = true;
 
-        User? user = auth.RunLoginDialog();
-        if (user is null)
+        static void Main(string[] args)
         {
-            Console.WriteLine("Вичерпано кількість спроб. Програму завершено.");
-            journal.Write("—", "Вхід", "невдало, вичерпано спроби");
-            return;
-        }
-        journal.Write(user.Login, "Вхід", $"успішно, роль {user.Role}");
-        repo.OrderChanged += (sender, e) => journal.Write(user.Login, e.Action, e.Description);
-        repo.Load();
-        BuildMenu(user.Role);
+            Console.OutputEncoding = Encoding.UTF8;
+            Console.WriteLine("=== Сервісний центр: вхід у систему ===");
 
-        while (running)
-        {
-            Console.WriteLine($"\n=== Заявки ===  користувач: {user}");
-            foreach (string line in menuLines) Console.WriteLine(line);
-            Console.Write("Ваш вибір: ");
-            if (!menu.TryGetValue(Console.ReadLine() ?? "", out Action? action))
+            User? user = auth.RunLoginDialog();
+            if (user is null)
             {
-                Console.WriteLine("Немає такого пункту меню.");
-                continue;
+                Console.WriteLine("Вичерпано кількість спроб. Програму завершено.");
+                journal.Write("—", "Вхід", "невдало, вичерпано спроби");
+                return;
+            }
+            journal.Write(user.Login, "Вхід", $"успішно, роль {user.Role}");
+            repo.OrderChanged += (sender, e) => journal.Write(user.Login, e.Action, e.Description);
+            repo.Load();
+            BuildMenu(user.Role);
+
+            while (running)
+            {
+                Console.WriteLine($"\n=== Заявки ===  користувач: {user}");
+                foreach (string line in menuLines) Console.WriteLine(line);
+                Console.Write("Ваш вибір: ");
+                if (!menu.TryGetValue(Console.ReadLine() ?? "", out Action? action))
+                {
+                    Console.WriteLine("Немає такого пункту меню.");
+                    continue;
+                }
+
+                try { action(); }                       // один try навколо будь-якої дії меню
+                catch (AccessDeniedException ex)
+                {
+                    Console.WriteLine($"Відмовлено: {ex.Message}");
+                    journal.Write(user.Login, "Відмовлено", ex.Message);
+                }
+                catch (IOException ex)
+                { Console.WriteLine($"Помилка роботи з файлом: {ex.Message}"); }
+                catch (Exception ex)
+                { Console.WriteLine($"Несподівана помилка: {ex.Message}"); }
+            }
+        }
+
+        // Меню будується під роль: недоступних пунктів користувач не бачить.
+        private static void BuildMenu(UserRole role)
+        {
+            Add("1", "показати всі", () => Show(repo.GetAll()));
+            Add("2", "пошук за власником", FindByOwner);
+            Add("3", "підсумковий звіт", Report);
+            if (role >= UserRole.Operator)
+            {
+                Add("4", "додати заявку", AddOrder);
+                Add("5", "позначити виконаною", CloseOrder);
+            }
+            if (role >= UserRole.Administrator)
+            {
+                Add("6", "видалити заявку", RemoveOrder);
+                Add("7", "список користувачів", ShowUsers);
+                Add("8", "додати користувача", AddUser);
+            }
+            Add("0", "зберегти й вийти", () => { repo.Save(); running = false; });
+        }
+
+        // Пункт меню = дія у словнику + рядок для виводу.
+        private static void Add(string key, string title, Action action)
+        {
+            menu[key] = action;
+            menuLines.Add($"{key} — {title}");
+        }
+
+        // Друга лінія захисту: перевірка права безпосередньо перед дією.
+        private static void Require(UserRole minimal)
+        {
+            var user = auth.Current;
+            if (user is null || user.Role < minimal)
+                throw new AccessDeniedException(
+                    $"дія потребує ролі «{minimal}», а ваша — «{user?.Role}»", minimal);
+        }
+
+        private static void RemoveOrder()
+        {
+            Require(UserRole.Administrator);          // перший рядок кожної дії, що змінює дані
+            Console.Write("Номер заявки: ");
+            if (int.TryParse(Console.ReadLine(), out int id))
+                Console.WriteLine(repo.Remove(id) ? "Заявку видалено." : "Заявку не знайдено.");
+        }
+
+        // AddUser так само починається з Require(UserRole.Administrator), читає логін,
+        // пароль через AuthService.ReadPassword, роль через Enum.TryParse і викликає
+        // auth.Register(...). ShowUsers друкує логін і роль кожного з auth.GetAll().
+
+        // Підсумковий звіт: сума за різновидами і довгі незавершені заявки.
+        private static void Report()
+        {
+            var all = repo.GetAll();
+            var totals = new Dictionary<string, decimal>();      // сума за різновидом
+            var counts = new Dictionary<string, int>();          // кількість за різновидом
+            int overdue = 0;
+            decimal grand = 0;
+            foreach (var order in all)
+            {
+                if (!totals.ContainsKey(order.Kind)) { totals[order.Kind] = 0; counts[order.Kind] = 0; }
+                totals[order.Kind] += order.GetTotal();
+                counts[order.Kind]++;
+                grand += order.GetTotal();
+                if (!order.IsDone && order.DaysInService > 7) overdue++;
             }
 
-            try { action(); }                       // один try навколо будь-якої дії меню
-            catch (AccessDeniedException ex)
+            var text = new StringBuilder();
+            text.AppendLine($"ЗВІТ СЕРВІСНОГО ЦЕНТРУ на {DateTime.Now:dd.MM.yyyy HH:mm}");
+            text.AppendLine(new string('-', 46));
+            text.AppendLine($"{"Різновид",-16}{"Заявок",8}{"Сума, грн",14}{"Частка",8}");
+            foreach (var pair in totals)
             {
-                Console.WriteLine($"Відмовлено: {ex.Message}");
-                journal.Write(user.Login, "Відмовлено", ex.Message);
+                decimal share = grand == 0 ? 0 : pair.Value / grand * 100;
+                text.AppendLine($"{pair.Key,-16}{counts[pair.Key],8}{pair.Value,14:F2}{share,7:F1}%");
             }
-            catch (IOException ex)
-            { Console.WriteLine($"Помилка роботи з файлом: {ex.Message}"); }
-            catch (Exception ex)
-            { Console.WriteLine($"Несподівана помилка: {ex.Message}"); }
-        }
-    }
-
-    // Меню будується під роль: недоступних пунктів користувач не бачить.
-    private static void BuildMenu(UserRole role)
-    {
-        Add("1", "показати всі", () => Show(repo.GetAll()));
-        Add("2", "пошук за власником", FindByOwner);
-        Add("3", "підсумковий звіт", Report);
-        if (role >= UserRole.Operator)
-        {
-            Add("4", "додати заявку", AddOrder);
-            Add("5", "позначити виконаною", CloseOrder);
-        }
-        if (role >= UserRole.Administrator)
-        {
-            Add("6", "видалити заявку", RemoveOrder);
-            Add("7", "список користувачів", ShowUsers);
-            Add("8", "додати користувача", AddUser);
-        }
-        Add("0", "зберегти й вийти", () => { repo.Save(); running = false; });
-    }
-
-    // Пункт меню = дія у словнику + рядок для виводу.
-    private static void Add(string key, string title, Action action)
-    {
-        menu[key] = action;
-        menuLines.Add($"{key} — {title}");
-    }
-
-    // Друга лінія захисту: перевірка права безпосередньо перед дією.
-    private static void Require(UserRole minimal)
-    {
-        var user = auth.Current;
-        if (user is null || user.Role < minimal)
-            throw new AccessDeniedException(
-                $"дія потребує ролі «{minimal}», а ваша — «{user?.Role}»", minimal);
-    }
-
-    private static void RemoveOrder()
-    {
-        Require(UserRole.Administrator);          // перший рядок кожної дії, що змінює дані
-        Console.Write("Номер заявки: ");
-        if (int.TryParse(Console.ReadLine(), out int id))
-            Console.WriteLine(repo.Remove(id) ? "Заявку видалено." : "Заявку не знайдено.");
-    }
-
-    // AddUser так само починається з Require(UserRole.Administrator), читає логін,
-    // пароль через AuthService.ReadPassword, роль через Enum.TryParse і викликає
-    // auth.Register(...). ShowUsers друкує логін і роль кожного з auth.GetAll().
-
-    // Підсумковий звіт: сума за різновидами і довгі незавершені заявки.
-    private static void Report()
-    {
-        var all = repo.GetAll();
-        var totals = new Dictionary<string, decimal>();      // сума за різновидом
-        var counts = new Dictionary<string, int>();          // кількість за різновидом
-        int overdue = 0;
-        decimal grand = 0;
-        foreach (var order in all)
-        {
-            if (!totals.ContainsKey(order.Kind)) { totals[order.Kind] = 0; counts[order.Kind] = 0; }
-            totals[order.Kind] += order.GetTotal();
-            counts[order.Kind]++;
-            grand += order.GetTotal();
-            if (!order.IsDone && order.DaysInService > 7) overdue++;
+            text.AppendLine(new string('-', 46));
+            text.AppendLine($"{"Разом",-16}{all.Count,8}{grand,14:F2}");
+            text.AppendLine($"У роботі понад 7 днів: {overdue}");
+            Console.Write(text.ToString());
+            File.WriteAllText(Path.Combine("data", "report.txt"), text.ToString(), Encoding.UTF8);
+            Console.WriteLine("Звіт збережено у data/report.txt");
+            journal.Write(auth.Current!.Login, "Звіт", $"сформовано, записів {all.Count}");
         }
 
-        var text = new StringBuilder();
-        text.AppendLine($"ЗВІТ СЕРВІСНОГО ЦЕНТРУ на {DateTime.Now:dd.MM.yyyy HH:mm}");
-        text.AppendLine(new string('-', 46));
-        text.AppendLine($"{"Різновид",-16}{"Заявок",8}{"Сума, грн",14}{"Частка",8}");
-        foreach (var pair in totals)
-        {
-            decimal share = grand == 0 ? 0 : pair.Value / grand * 100;
-            text.AppendLine($"{pair.Key,-16}{counts[pair.Key],8}{pair.Value,14:F2}{share,7:F1}%");
-        }
-        text.AppendLine(new string('-', 46));
-        text.AppendLine($"{"Разом",-16}{all.Count,8}{grand,14:F2}");
-        text.AppendLine($"У роботі понад 7 днів: {overdue}");
-        Console.Write(text.ToString());
-        File.WriteAllText(Path.Combine("data", "report.txt"), text.ToString(), Encoding.UTF8);
-        Console.WriteLine("Звіт збережено у data/report.txt");
-        journal.Write(auth.Current!.Login, "Звіт", $"сформовано, записів {all.Count}");
+        // Методи Show, FindByOwner, AddOrder, CloseOrder — з ЛР15 і ЛР16;
+        // у AddOrder і CloseOrder першим рядком додано Require(UserRole.Operator).
     }
-
-    // Методи Show, FindByOwner, AddOrder, CloseOrder — з ЛР15 і ЛР16;
-    // у AddOrder і CloseOrder першим рядком додано Require(UserRole.Operator).
 }
 ```
 
 **Файл `Journal.cs`** — журнал дій користувачів.
 
 ```csharp
-public class Journal
+using System;
+using System.IO;
+using System.Text;
+
+namespace ServiceCenter
 {
-    private readonly string path;
-
-    public Journal(string fileName) =>
-        path = Path.Combine(Directory.GetCurrentDirectory(), "data", fileName);
-
-    // Лише дописування: журнал, який можна перезаписати, не має сенсу.
-    public void Write(string login, string action, string description)
+    public class Journal
     {
-        string line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {login,-12} {action,-12} {description}";
-        try { File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8); }
-        catch (IOException ex) { Console.WriteLine($"Журнал не оновлено: {ex.Message}"); }
+        private readonly string path;
+
+        public Journal(string fileName) =>
+            path = Path.Combine(Directory.GetCurrentDirectory(), "data", fileName);
+
+        // Лише дописування: журнал, який можна перезаписати, не має сенсу.
+        public void Write(string login, string action, string description)
+        {
+            string line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {login,-12} {action,-12} {description}";
+            try { File.AppendAllText(path, line + Environment.NewLine, Encoding.UTF8); }
+            catch (IOException ex) { Console.WriteLine($"Журнал не оновлено: {ex.Message}"); }
+        }
     }
 }
 ```

@@ -13,12 +13,31 @@ title: "Лабораторна робота №10. Обробка рядків �
 Навчитися працювати з текстовими даними як із послідовністю символів: визначати довжину рядка, звертатися до окремих символів за індексом і перебирати їх циклом. Закріпити застосування стандартних методів класу `String` для пошуку, вирізання, заміни та розбиття тексту. Набути навичок коректного порівняння рядків і використання класу `StringBuilder` для багаторазової зміни тексту. Зрозуміти, чому рядок у C# незмінний і які наслідки це має для швидкодії програми. Окремий складник роботи — дослідницький: ви самостійно виміряєте час склеювання 10 000 рядків оператором `+=` і класом `StringBuilder`, перевірите незмінність рядка та порівняєте способи порівняння, занесете результати до таблиці й сформулюєте висновок.
 
 ## Тривалість
-2 академічні години.
+2 академічні години (60 хвилин роботи за комп'ютером).
+
+| Етап | Хвилин |
+|---|---|
+| Створення проєкту `Lab10`, читання свого варіанта | 5 |
+| Рівень А — три базові пункти (ввід, обробка методами `String`, вивід) | 20 |
+| Рівень Б — межові випадки, розбиття на методи, таблиця у `StringBuilder` | 10 |
+| Дослідницька частина: три запуски, вимірювання, дві таблиці | 15 |
+| Висновок і оформлення звіту | 10 |
+| **Разом** | **60** |
+
+Захист (контрольні питання) до цих 60 хвилин не входить — він відбувається
+на початку наступного заняття. **Додаткове завдання виконується вдома**, як
+і остаточне оформлення звіту, якщо студент не встиг на занятті.
 
 ## Обладнання та програмне забезпечення
 Персональний комп'ютер, .NET 8 SDK, будь-яке середовище розробки або текстовий редактор і термінал, система контролю версій Git.
 
 ## Теоретичні відомості
+
+Кожен приклад, який є завершеною програмою, наведено класично: директиви `using`
+на початку файлу, далі `namespace Lab10`, `internal class Program` і `static void Main`.
+Допоміжні методи оголошують `static`-членами класу `Program`, поруч із `Main`.
+Уривки на два-п'ять рядків подано без обгортки — це фрагменти для вставляння
+в тіло `Main`, а не окремі програми.
 
 ### 1. Рядок як послідовність символів
 
@@ -102,18 +121,29 @@ Console.WriteLine(name);
 Оскільки рядок — послідовність, його можна перебрати циклом `for` за індексом або циклом `foreach`, коли індекс не потрібен:
 
 ```csharp
-string word = "дім";
+using System;
 
-// варіант 1: потрібен індекс
-for (int i = 0; i < word.Length; i++)
+namespace Lab10
 {
-    Console.WriteLine($"{i}: {word[i]}");
-}
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string word = "дім";
 
-// варіант 2: індекс не потрібен
-foreach (char c in word)
-{
-    Console.Write(c + "-");
+            // варіант 1: потрібен індекс
+            for (int i = 0; i < word.Length; i++)
+            {
+                Console.WriteLine($"{i}: {word[i]}");
+            }
+
+            // варіант 2: індекс не потрібен
+            foreach (char c in word)
+            {
+                Console.Write(c + "-");
+            }
+        }
+    }
 }
 ```
 
@@ -154,19 +184,30 @@ foreach (char c in word)
 Кілька методів у дії:
 
 ```csharp
-string record = "  Шевченко Тарас Григорович  ";
+using System;
 
-string clean = record.Trim();
-Console.WriteLine($"[{clean}]");
-Console.WriteLine($"Довжина після Trim: {clean.Length}");
+namespace Lab10
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string record = "  Шевченко Тарас Григорович  ";
 
-int firstSpace = clean.IndexOf(' ');
-string surname = clean.Substring(0, firstSpace);
-Console.WriteLine($"Прізвище: {surname}");
+            string clean = record.Trim();
+            Console.WriteLine($"[{clean}]");
+            Console.WriteLine($"Довжина після Trim: {clean.Length}");
 
-string[] parts = clean.Split(' ');
-Console.WriteLine($"Частин ПІБ: {parts.Length}");
-Console.WriteLine(string.Join(" | ", parts));
+            int firstSpace = clean.IndexOf(' ');
+            string surname = clean.Substring(0, firstSpace);
+            Console.WriteLine($"Прізвище: {surname}");
+
+            string[] parts = clean.Split(' ');
+            Console.WriteLine($"Частин ПІБ: {parts.Length}");
+            Console.WriteLine(string.Join(" | ", parts));
+        }
+    }
+}
 ```
 
 ```
@@ -258,21 +299,32 @@ True
 ```
 
 ```csharp
-string[] names = ["Яремчук", "Андрієнко", "Мельник"];
+using System;
 
-// бульбашкове сортування з ЛР9, але порівнюємо рядки
-for (int i = 0; i < names.Length - 1; i++)
+namespace Lab10
 {
-    for (int j = 0; j < names.Length - 1 - i; j++)
+    internal class Program
     {
-        if (string.Compare(names[j], names[j + 1]) > 0)
+        static void Main(string[] args)
         {
-            (names[j], names[j + 1]) = (names[j + 1], names[j]);
+            string[] names = ["Яремчук", "Андрієнко", "Мельник"];
+
+            // бульбашкове сортування з ЛР9, але порівнюємо рядки
+            for (int i = 0; i < names.Length - 1; i++)
+            {
+                for (int j = 0; j < names.Length - 1 - i; j++)
+                {
+                    if (string.Compare(names[j], names[j + 1]) > 0)
+                    {
+                        (names[j], names[j + 1]) = (names[j + 1], names[j]);
+                    }
+                }
+            }
+
+            Console.WriteLine(string.Join(", ", names));
         }
     }
 }
-
-Console.WriteLine(string.Join(", ", names));
 ```
 
 ```
@@ -295,17 +347,28 @@ Console.WriteLine(string.Join(", ", names));
 | `char.ToUpper(c)` / `char.ToLower(c)` | переводить у інший регістр | `char.ToUpper('м')` | `'М'` |
 
 ```csharp
-string passport = "СМ 123456";
-int digits = 0;
-int letters = 0;
+using System;
 
-foreach (char c in passport)
+namespace Lab10
 {
-    if (char.IsDigit(c)) digits++;
-    else if (char.IsLetter(c)) letters++;
-}
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string passport = "СМ 123456";
+            int digits = 0;
+            int letters = 0;
 
-Console.WriteLine($"Цифр: {digits}, літер: {letters}");
+            foreach (char c in passport)
+            {
+                if (char.IsDigit(c)) digits++;
+                else if (char.IsLetter(c)) letters++;
+            }
+
+            Console.WriteLine($"Цифр: {digits}, літер: {letters}");
+        }
+    }
+}
 ```
 
 ```
@@ -387,22 +450,32 @@ True
 | `ToString()` | отримати звичайний рядок |
 
 ```csharp
+using System;
 using System.Text;
 
-var table = new StringBuilder();
-table.AppendLine("Місяць     | Витрати");
-table.AppendLine("-----------+--------");
-
-string[] months = ["Січень", "Лютий", "Березень"];
-double[] costs = [4200.5, 3980.0, 5120.75];
-
-for (int i = 0; i < months.Length; i++)
+namespace Lab10
 {
-    table.AppendLine($"{months[i],-10} | {costs[i],7:F2}");
-}
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var table = new StringBuilder();
+            table.AppendLine("Місяць     | Витрати");
+            table.AppendLine("-----------+--------");
 
-Console.WriteLine(table.ToString());
-Console.WriteLine($"Символів у буфері: {table.Length}");
+            string[] months = ["Січень", "Лютий", "Березень"];
+            double[] costs = [4200.5, 3980.0, 5120.75];
+
+            for (int i = 0; i < months.Length; i++)
+            {
+                table.AppendLine($"{months[i],-10} | {costs[i],7:F2}");
+            }
+
+            Console.WriteLine(table.ToString());
+            Console.WriteLine($"Символів у буфері: {table.Length}");
+        }
+    }
+}
 ```
 
 ```
@@ -423,13 +496,24 @@ Console.WriteLine($"Символів у буфері: {table.Length}");
 Іноді зручно працювати з текстом як зі справжнім масивом (наприклад, щоб застосувати сортування з ЛР9):
 
 ```csharp
-string word = "алгоритм";
-char[] letters = word.ToCharArray();
-Array.Sort(letters);
-string sorted = new string(letters);
+using System;
 
-Console.WriteLine(sorted);
-Console.WriteLine(new string('=', 10));
+namespace Lab10
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string word = "алгоритм";
+            char[] letters = word.ToCharArray();
+            Array.Sort(letters);
+            string sorted = new string(letters);
+
+            Console.WriteLine(sorted);
+            Console.WriteLine(new string('=', 10));
+        }
+    }
+}
 ```
 
 ```
@@ -462,70 +546,99 @@ Console.WriteLine(new string('=', 10));
 **Код.**
 
 ```csharp
+// Лабораторна робота №10. Приклад виконання.
+
+using System;
 using System.Text;
 
-Console.Write("Введіть речення: ");
-string input = Console.ReadLine() ?? "";
-
-// 1. Нормалізація пробілів: розбиваємо на слова й склеюємо через один пробіл
-string[] words = input.Split(
-    [' ', '\t'],
-    StringSplitOptions.RemoveEmptyEntries);
-
-if (words.Length == 0)
+namespace Lab10
 {
-    Console.WriteLine("Текст порожній — обробляти немає чого.");
-    return;
-}
-
-string normalized = string.Join(" ", words);
-Console.WriteLine($"Нормалізований текст: [{normalized}]");
-Console.WriteLine($"Було символів: {input.Length}, стало: {normalized.Length}");
-
-// 2. Кількість слів — це довжина масиву після RemoveEmptyEntries
-Console.WriteLine($"Кількість слів: {words.Length}");
-
-// 3. Найдовше слово — лінійний пошук максимуму
-string longest = words[0];
-foreach (string w in words)
-{
-    if (w.Length > longest.Length)
+    internal class Program
     {
-        longest = w;
+        const string Vowels = "аеєиіїоуюяaeiouy";
+
+        static void Main(string[] args)
+        {
+            Console.Write("Введіть речення: ");
+            string input = Console.ReadLine() ?? "";
+
+            // 1. Нормалізація пробілів: розбиваємо на слова й склеюємо через один пробіл
+            string[] words = input.Split(
+                [' ', '\t'],
+                StringSplitOptions.RemoveEmptyEntries);
+
+            if (words.Length == 0)
+            {
+                Console.WriteLine("Текст порожній — обробляти немає чого.");
+                return;
+            }
+
+            string normalized = string.Join(" ", words);
+            Console.WriteLine($"Нормалізований текст: [{normalized}]");
+            Console.WriteLine($"Було символів: {input.Length}, стало: {normalized.Length}");
+
+            // 2. Кількість слів — це довжина масиву після RemoveEmptyEntries
+            Console.WriteLine($"Кількість слів: {words.Length}");
+
+            // 3. Найдовше слово — лінійний пошук максимуму
+            string longest = FindLongest(words);
+            Console.WriteLine($"Найдовше слово: \"{longest}\" ({longest.Length} симв.)");
+
+            // 4. Підрахунок голосних
+            Console.WriteLine($"Голосних літер: {CountVowels(normalized)}");
+
+            // 5. Кожне слово з великої літери
+            Console.WriteLine($"У заголовковому регістрі: {ToTitleCase(words)}");
+        }
+
+        static string FindLongest(string[] words)
+        {
+            string longest = words[0];
+            foreach (string w in words)
+            {
+                if (w.Length > longest.Length)
+                {
+                    longest = w;
+                }
+            }
+            return longest;
+        }
+
+        static int CountVowels(string text)
+        {
+            int count = 0;
+            foreach (char c in text)
+            {
+                if (Vowels.IndexOf(char.ToLower(c)) >= 0)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        // Склеювання в циклі — через StringBuilder, а не через +=
+        static string ToTitleCase(string[] words)
+        {
+            var builder = new StringBuilder();
+            for (int i = 0; i < words.Length; i++)
+            {
+                string w = words[i];
+                builder.Append(char.ToUpper(w[0]));            // перша літера велика
+                if (w.Length > 1)
+                {
+                    builder.Append(w.Substring(1).ToLower());  // решта — малі
+                }
+
+                if (i < words.Length - 1)
+                {
+                    builder.Append(' ');   // пробіл між словами, але не в кінці
+                }
+            }
+            return builder.ToString();
+        }
     }
 }
-Console.WriteLine($"Найдовше слово: \"{longest}\" ({longest.Length} симв.)");
-
-// 4. Підрахунок голосних
-const string Vowels = "аеєиіїоуюяaeiouy";
-int vowelCount = 0;
-foreach (char c in normalized)
-{
-    if (Vowels.IndexOf(char.ToLower(c)) >= 0)
-    {
-        vowelCount++;
-    }
-}
-Console.WriteLine($"Голосних літер: {vowelCount}");
-
-// 5. Кожне слово з великої літери; склеювання в циклі — через StringBuilder
-var builder = new StringBuilder(normalized.Length);
-for (int i = 0; i < words.Length; i++)
-{
-    string w = words[i];
-    builder.Append(char.ToUpper(w[0]));      // перша літера велика
-    if (w.Length > 1)
-    {
-        builder.Append(w.Substring(1).ToLower());  // решта — малі
-    }
-
-    if (i < words.Length - 1)
-    {
-        builder.Append(' ');                 // пробіл між словами, але не в кінці
-    }
-}
-
-Console.WriteLine($"У заголовковому регістрі: {builder.ToString()}");
 ```
 
 **Вивід програми.**
@@ -551,27 +664,19 @@ Console.WriteLine($"У заголовковому регістрі: {builder.ToS
 
 ## Хід роботи
 
-1. Створіть проєкт командою `dotnet new console -n Lab10` і перейдіть у його папку. Переконайтеся, що проєкт збирається: `dotnet build`.
+1. Створіть проєкт командою `dotnet new console -n Lab10` і перейдіть у його папку. Оформіть файл класично: `using System;`, `using System.Text;`, далі `namespace Lab10`, `internal class Program` і `static void Main(string[] args)`. Переконайтеся, що проєкт збирається: `dotnet build`.
 
-2. Повторіть приклад виконання: наберіть код розібраної задачі власноруч (не копіюванням), запустіть командою `dotnet run` і перевірте, що вивід збігається з наведеним. Спробуйте ввести текст із подвійними пробілами та з одного слова.
+2. Повторіть приклад виконання: наберіть код розібраної задачі власноруч (не копіюванням), запустіть командою `dotnet run` і перевірте, що вивід збігається з наведеним. Спробуйте текст із подвійними пробілами та з одного слова; за потреби пройдіть цикл обробки налагоджувачем, спостерігаючи за лічильником і поточним символом.
 
 3. Проведіть дослід із незмінністю: додайте рядок `input.ToUpper();` без присвоєння, виведіть `input` і переконайтеся, що він не змінився. Поясніть результат у звіті одним реченням.
 
 4. Додайте на початок програми ввід з клавіатури й перевірку `string.IsNullOrWhiteSpace`. Програма не має аварійно завершуватися на порожньому введенні — вона має вивести зрозуміле повідомлення.
 
-5. Реалізуйте своє індивідуальне завдання з таблиці варіантів. Оформіть кожен логічно завершений крок обробки окремим методом (навички з ЛР9): наприклад, `static int CountWords(string text)`, `static string Normalize(string text)`. Метод `Main` має лише читати дані, викликати ці методи й друкувати результат.
+5. Реалізуйте своє індивідуальне завдання з таблиці варіантів. Оформіть кожен логічно завершений крок обробки окремим `static`-методом класу `Program` (навички з ЛР9): наприклад, `static int CountWords(string text)`, `static string Normalize(string text)`. Метод `Main` має лише читати дані, викликати ці методи й друкувати результат.
 
-6. Додайте до програми **таблицю з результатами**: складіть її у `StringBuilder` із вирівнюванням через `PadRight`/`PadLeft` або через ширину поля в інтерполяції й виведіть одним викликом `Console.WriteLine`.
+6. Складіть підсумкову **таблицю з результатами** в одному об'єкті `StringBuilder` із вирівнюванням через `PadRight`/`PadLeft` і виведіть її одним викликом `Console.WriteLine`. Перевірте програму щонайменше на трьох наборах даних — типовому, граничному (порожній рядок, один символ, одне слово) і на тексті зі змішаним регістром та розділовими знаками — і запишіть результати в таблицю тестування у звіті.
 
-7. Перевірте роботу програми щонайменше на трьох наборах даних: типовому, граничному (порожній рядок, один символ, одне слово) і на тексті зі змішаним регістром і розділовими знаками. Запишіть результати в таблицю тестування у звіті.
-
-8. Пройдіть програму налагоджувачем: поставте точку зупинки на початку циклу обробки символів і виконайте кілька ітерацій кроком з обходом, спостерігаючи у вікні локальних змінних, як змінюється лічильник і поточний символ.
-
-9. Створіть у папці проєкту файл `.gitignore` (командою `dotnet new gitignore`), зробіть коміт із повідомленням `Лабораторна 10: обробка рядків` і переконайтеся, що папки `bin` і `obj` до коміту не потрапили.
-
-10. Виконайте дослідження з розділу «Дослідницька частина», заповніть таблицю та запишіть висновок.
-
-11. Оформіть звіт відповідно до розділу «Зміст звіту».
+7. Виконайте дослідження з розділу «Дослідницька частина», заповніть обидві таблиці, запишіть висновок, додайте `.gitignore` (`dotnet new gitignore`) і зробіть коміт `Лабораторна 10: обробка рядків`, переконавшись, що папки `bin` і `obj` до нього не потрапили.
 
 ## Індивідуальне завдання
 
@@ -608,7 +713,7 @@ Console.WriteLine($"У заголовковому регістрі: {builder.ToS
 2. Виконати основну обробку тексту за умовою свого варіанта, використавши щонайменше три методи класу `String` (наприклад, `Split`, `IndexOf`, `Substring`, `Replace`, `Trim`).
 3. Вивести результат обробки разом із вихідним текстом так, щоб було видно, що саме змінилося.
 
-**Рівень Б (1,0 бала).** Опрацювати межові випадки: порожній рядок, текст з одного символу, текст з одного слова, подвійні й кінцеві пробіли, змішаний регістр та українські літери. Програма не має аварійно завершуватися на жодному з них. Винести кожен логічно завершений крок обробки в окремий метод, а підсумкову таблицю результатів скласти в одному об'єкті `StringBuilder` із вирівнюванням колонок через `PadRight`/`PadLeft` і вивести одним викликом `Console.WriteLine`.
+**Рівень Б (1,0 бала).** Опрацювати межові випадки — порожній рядок, текст з одного слова, подвійні й кінцеві пробіли, змішаний регістр — так, щоб програма не завершувалася аварійно на жодному з них. Кожен логічно завершений крок обробки винести в окремий `static`-метод класу `Program`, а підсумкову таблицю скласти в одному об'єкті `StringBuilder` і вивести одним викликом `Console.WriteLine`.
 
 **Рівень В (1,0 бала).** Виконати дослідження з розділу «Дослідницька частина»: зняти вимірювання, заповнити обидві таблиці результатів і письмово сформулювати висновок.
 
@@ -623,7 +728,7 @@ Console.WriteLine($"У заголовковому регістрі: {builder.ToS
 1. Створіть окремий проєкт або окремий метод у своєму проєкті — щоб код вимірювання не змішувався з кодом варіанта.
 2. Скопіюйте наведений нижче фрагмент із класом `Stopwatch` і запустіть його командою `dotnet run -c Release`.
 3. Виконайте вимірювання тричі поспіль і занесіть до таблиці 1 **найменший** із трьох результатів для кожного способу.
-4. Повторіть вимірювання для 1 000, 10 000 і 50 000 ітерацій. Простежте, як змінюється співвідношення часу: чи росте воно пропорційно кількості ітерацій, чи швидше.
+4. Повторіть вимірювання для 1 000, 5 000 і 10 000 ітерацій — досить змінити константу `Iterations`. Простежте, як змінюється співвідношення часу: чи росте воно пропорційно кількості ітерацій, чи швидше.
 5. Запустіть другий фрагмент — перевірку незмінності через `ReferenceEquals` — і поясніть кожне з трьох надрукованих значень.
 6. Запустіть третій фрагмент — порівняння рядків — на парах із різним регістром і з українськими літерами. Занесіть результати до таблиці 2.
 
@@ -635,82 +740,118 @@ Console.WriteLine($"У заголовковому регістрі: {builder.ToS
 Кожне вимірювання повторіть **щонайменше тричі** й до таблиці занесіть **найменше** отримане значення. Перший запуск завжди повільніший за наступні, бо витрачається час на завантаження бібліотек і компіляцію коду. Перед вимірюванням закрийте інші програми, що навантажують процесор.
 :::
 
-:::warning
-Рядок таблиці на **50 000 ітерацій** для оператора `+=` — найдовший у цьому досліді. На кожній ітерації створюється новий рядок і повністю копіюється попередній, тому сумарно програма перепише близько **15 ГБ** пам'яті, і один замір може тривати **десятки секунд**. Це не зависання: дочекайтеся завершення й запишіть час — саме довге очікування й показує, чого коштує `+=` у циклі. Для `StringBuilder` та сама кількість ітерацій виконається за частки секунди.
-:::
-
 **Фрагмент 1. Вимірювання часу склеювання.**
 
 ```csharp
+using System;
 using System.Diagnostics;
 using System.Text;
 
-const int Iterations = 10_000;   // кількість конкатенацій; змінюйте на 1_000 і 50_000 для інших рядків таблиці
-const string Piece = "текст;";   // що дописуємо на кожній ітерації
-
-// Спосіб 1: оператор += (на кожній ітерації створюється НОВИЙ рядок)
-var watchPlus = Stopwatch.StartNew();
-var resultPlus = "";
-for (var i = 0; i < Iterations; i++)
+namespace Lab10
 {
-    resultPlus += Piece;
+    internal class Program
+    {
+        // кількість конкатенацій; змінюйте на 1_000 і 5_000 для інших рядків таблиці
+        const int Iterations = 10_000;
+        const string Piece = "текст;";   // що дописуємо на кожній ітерації
+
+        static void Main(string[] args)
+        {
+            // Спосіб 1: оператор += (на кожній ітерації створюється НОВИЙ рядок)
+            var watchPlus = Stopwatch.StartNew();
+            string resultPlus = "";
+            for (int i = 0; i < Iterations; i++)
+            {
+                resultPlus += Piece;
+            }
+            watchPlus.Stop();
+
+            // Спосіб 2: StringBuilder (дописування у внутрішній буфер)
+            var watchBuilder = Stopwatch.StartNew();
+            var builder = new StringBuilder();
+            for (int i = 0; i < Iterations; i++)
+            {
+                builder.Append(Piece);
+            }
+            string resultBuilder = builder.ToString();
+            watchBuilder.Stop();
+
+            double msPlus = watchPlus.Elapsed.TotalMilliseconds;
+            double msBuilder = watchBuilder.Elapsed.TotalMilliseconds;
+
+            Console.WriteLine($"Ітерацій: {Iterations}");
+            Console.WriteLine($"+=            : {msPlus,10:F3} мс");
+            Console.WriteLine($"StringBuilder : {msBuilder,10:F3} мс");
+            // Math.Max захищає від ділення на нуль, якщо StringBuilder
+            // упорався швидше за крок таймера
+            Console.WriteLine($"Повільніше у  : {msPlus / Math.Max(msBuilder, 0.001):F1} разів");
+            Console.WriteLine($"Проміжних рядків для +=: {Iterations}");
+            Console.WriteLine($"Результати збігаються: {resultPlus == resultBuilder}");
+            Console.WriteLine($"Довжина результату: {resultBuilder.Length} символів");
+        }
+    }
 }
-watchPlus.Stop();
-
-// Спосіб 2: StringBuilder (дописування у внутрішній буфер)
-var watchBuilder = Stopwatch.StartNew();
-var builder = new StringBuilder();
-for (var i = 0; i < Iterations; i++)
-{
-    builder.Append(Piece);
-}
-var resultBuilder = builder.ToString();
-watchBuilder.Stop();
-
-var msPlus = watchPlus.Elapsed.TotalMilliseconds;
-var msBuilder = watchBuilder.Elapsed.TotalMilliseconds;
-
-Console.WriteLine($"Ітерацій: {Iterations}");
-Console.WriteLine($"+=            : {msPlus,10:F3} мс");
-Console.WriteLine($"StringBuilder : {msBuilder,10:F3} мс");
-// Math.Max захищає від ділення на нуль, якщо StringBuilder упорався швидше за крок таймера
-Console.WriteLine($"Повільніше у  : {msPlus / Math.Max(msBuilder, 0.001):F1} разів");
-Console.WriteLine($"Проміжних рядків для +=: {Iterations}");
-Console.WriteLine($"Результати збігаються: {resultPlus == resultBuilder}");
-Console.WriteLine($"Довжина результату: {resultBuilder.Length} символів");
 ```
 
 **Фрагмент 2. Перевірка незмінності рядка.**
 
 ```csharp
-var original = "результат";
-var sameObject = original;   // друге ім'я для того самого об'єкта в пам'яті
+using System;
 
-Console.WriteLine($"До «зміни»:   ReferenceEquals = {ReferenceEquals(original, sameObject)}");
+namespace Lab10
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            string original = "результат";
+            string sameObject = original;   // друге ім'я для того самого об'єкта
 
-original.ToUpper();          // виклик БЕЗ присвоєння: результат нікуди не зберігається
-Console.WriteLine($"Після ToUpper() без присвоєння: original = {original}");
-Console.WriteLine($"              ReferenceEquals = {ReferenceEquals(original, sameObject)}");
+            Console.WriteLine($"До «зміни»:   ReferenceEquals = " +
+                              $"{ReferenceEquals(original, sameObject)}");
 
-original = original.ToUpper();   // а тепер присвоєння є
-Console.WriteLine($"Після присвоєння: original = {original}");
-Console.WriteLine($"              ReferenceEquals = {ReferenceEquals(original, sameObject)}");
+            original.ToUpper();   // виклик БЕЗ присвоєння: результат нікуди не йде
+            Console.WriteLine($"Після ToUpper() без присвоєння: original = {original}");
+            Console.WriteLine($"              ReferenceEquals = " +
+                              $"{ReferenceEquals(original, sameObject)}");
+
+            original = original.ToUpper();   // а тепер присвоєння є
+            Console.WriteLine($"Після присвоєння: original = {original}");
+            Console.WriteLine($"              ReferenceEquals = " +
+                              $"{ReferenceEquals(original, sameObject)}");
+        }
+    }
+}
 ```
 
 **Фрагмент 3. Три способи порівняння рядків.**
 
 ```csharp
-// Перевірте на трьох парах: латиниця з різним регістром,
-// українські літери з різним регістром і два однакові рядки.
-var first = "Київ";
-var second = "київ";
+using System;
 
-Console.WriteLine($"Порівнюємо \"{first}\" і \"{second}\"");
-Console.WriteLine($"==                                : {first == second}");
-Console.WriteLine($"first.Equals(second)              : {first.Equals(second)}");
-Console.WriteLine($"Equals + OrdinalIgnoreCase        : {string.Equals(first, second, StringComparison.OrdinalIgnoreCase)}");
-Console.WriteLine($"string.Compare (з регістром)      : {string.Compare(first, second, StringComparison.Ordinal)}");
-Console.WriteLine($"string.Compare (без регістру)     : {string.Compare(first, second, StringComparison.OrdinalIgnoreCase)}");
+namespace Lab10
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            // Перевірте на трьох парах: латиниця з різним регістром,
+            // українські літери з різним регістром і два однакові рядки.
+            string first = "Київ";
+            string second = "київ";
+
+            Console.WriteLine($"Порівнюємо \"{first}\" і \"{second}\"");
+            Console.WriteLine($"==                            : {first == second}");
+            Console.WriteLine($"first.Equals(second)          : {first.Equals(second)}");
+            Console.WriteLine($"Equals + OrdinalIgnoreCase    : " +
+                $"{string.Equals(first, second, StringComparison.OrdinalIgnoreCase)}");
+            Console.WriteLine($"Compare (з регістром)         : " +
+                $"{string.Compare(first, second, StringComparison.Ordinal)}");
+            Console.WriteLine($"Compare (без регістру)        : " +
+                $"{string.Compare(first, second, StringComparison.OrdinalIgnoreCase)}");
+        }
+    }
+}
 ```
 
 **Таблиця результатів** (заповніть і додайте до звіту):
@@ -720,27 +861,23 @@ Console.WriteLine($"string.Compare (без регістру)     : {string.Compa
 | Кількість ітерацій | Час `+=`, мс | Час `StringBuilder`, мс | У скільки разів повільніше | Проміжних рядків для `+=` |
 |---|---|---|---|---|
 | 1 000 |  |  |  | 1 000 |
+| 5 000 |  |  |  | 5 000 |
 | 10 000 |  |  |  | 10 000 |
-| 50 000 |  |  |  | 50 000 |
 
 Таблиця 2. Незмінність і порівняння рядків.
 
 | Операція | Результат | Пояснення |
 |---|---|---|
-| `ReferenceEquals` до «зміни» |  |  |
 | `ReferenceEquals` після `ToUpper()` без присвоєння |  |  |
 | `ReferenceEquals` після присвоєння результату |  |  |
-| `first == second` («Київ» і «київ») |  |  |
-| `first.Equals(second)` |  |  |
-| `string.Equals` із `StringComparison.OrdinalIgnoreCase` |  |  |
-| `string.Compare` з урахуванням регістру |  |  |
-| `string.Compare` без урахування регістру |  |  |
+| `==` і `Equals` з урахуванням регістру («Київ» і «київ») |  |  |
+| `Equals` і `string.Compare` без урахування регістру |  |  |
 
-**Висновок.** Напишіть 2–3 речення: чи підтвердилась гіпотеза, чому так вийшло і де це знання знадобиться на практиці. Обов'язково назвіть конкретне співвідношення часу, яке ви отримали, і поясніть, чому воно росте разом із кількістю ітерацій, а не лишається сталим.
+**Висновок.** Напишіть 2–3 речення: чи підтвердилась гіпотеза, чому так вийшло і де це знання знадобиться на практиці. Назвіть конкретне співвідношення часу, яке ви отримали на 10 000 ітерацій, і поясніть, чому воно росте разом із кількістю ітерацій, а не лишається сталим.
 
 ## Додаткове завдання (на вищу оцінку)
 
-Оцінюється у **2,0 бали**. Виконується за бажанням; ці бали компенсують втрачені в основній частині, але підсумкова оцінка за роботу не перевищує 4,0.
+Оцінюється у **2,0 бали**. Виконується **вдома**, за бажанням; ці бали компенсують втрачені в основній частині, але підсумкова оцінка за роботу не перевищує 4,0.
 
 Доповніть свою програму **текстовим меню**, яке працює в циклі, поки користувач не обере пункт «Вихід». Меню має містити щонайменше чотири дії: увести новий текст, виконати обробку за вашим варіантом, показати статистику тексту (кількість символів, слів, речень, літер, цифр, пробілів) і показати накопичений **журнал операцій**.
 

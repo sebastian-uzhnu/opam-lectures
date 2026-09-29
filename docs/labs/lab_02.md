@@ -19,7 +19,22 @@ title: "Лабораторна робота №2. Змінні, типи дан�
 обчислень, звести отримані значення в таблицю та обґрунтувати висновок.
 
 ## Тривалість
-2 академічні години.
+2 академічні години (60 хвилин роботи за комп'ютером).
+
+Розподіл часу на занятті:
+
+| Етап | Хвилин |
+|---|---|
+| Створення проєкту `Lab02`, читання свого варіанта, добір типів | 5 |
+| Рівень А — оголошення змінних, таблиця типів, введення й форматований підсумок | 20 |
+| Рівень Б — три перетворення типів і моделювання переповнення з `checked` | 10 |
+| Рівень В — дослід із межами типів і точністю дробових, заповнення таблиць | 15 |
+| Висновок і оформлення звіту | 10 |
+| **Разом** | **60** |
+
+Захист (контрольні питання) відбувається на початку наступного заняття і до цих
+60 хвилин не входить. Удома: повторення теоретичних відомостей перед заняттям,
+додаткове завдання та остаточне оформлення звіту, якщо не встигли на парі.
 
 ## Обладнання та програмне забезпечення
 Персональний комп'ютер, .NET 8 SDK, будь-яке середовище розробки або текстовий редактор
@@ -124,10 +139,21 @@ b = 20 не змінює a               зміна через s1 видима �
 а тип конкретного значення під час виконання — метод `GetType()` із властивістю `Name`:
 
 ```csharp
-var year = 2026;
-Console.WriteLine($"int:  {sizeof(int)} байт, {int.MinValue} … {int.MaxValue}");
-Console.WriteLine($"byte: {sizeof(byte)} байт, {byte.MinValue} … {byte.MaxValue}");
-Console.WriteLine($"year: {year.GetType().Name}, {sizeof(int)} байт");
+using System;
+
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var year = 2026;
+            Console.WriteLine($"int:  {sizeof(int)} байт, {int.MinValue} … {int.MaxValue}");
+            Console.WriteLine($"byte: {sizeof(byte)} байт, {byte.MinValue} … {byte.MaxValue}");
+            Console.WriteLine($"year: {year.GetType().Name}, {sizeof(int)} байт");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -147,8 +173,19 @@ year: Int32, 4 байт
 це припустимо, для грошей — ні.
 
 ```csharp
-Console.WriteLine($"double:  {0.1 + 0.2}, рівно 0,3? {0.1 + 0.2 == 0.3}");
-Console.WriteLine($"decimal: {0.1m + 0.2m}, рівно 0,3? {0.1m + 0.2m == 0.3m}");
+using System;
+
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine($"double:  {0.1 + 0.2}, рівно 0,3? {0.1 + 0.2 == 0.3}");
+            Console.WriteLine($"decimal: {0.1m + 0.2m}, рівно 0,3? {0.1m + 0.2m == 0.3m}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -191,12 +228,23 @@ var areaKm2 = 28.7;            // double
 | `l` | `long` | `9000000000L` | логічний | `true`, `false` | — |
 
 ```csharp
-float discount = 10.5f;             // без f буде помилка: double не влазить у float
-decimal price = 249.99m;            // без m число стане double і втратить точність
-int population = 1_000_000;         // підкреслення лише для читабельності
-int mask = 0b1010_0001;
+using System;
 
-Console.WriteLine($"{discount} | {price} | {population} | {mask}");
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            float discount = 10.5f;             // без f буде помилка: double не влазить у float
+            decimal price = 249.99m;            // без m число стане double і втратить точність
+            int population = 1_000_000;         // підкреслення лише для читабельності
+            int mask = 0b1010_0001;
+
+            Console.WriteLine($"{discount} | {price} | {population} | {mask}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -252,10 +300,21 @@ double preciseTotal = totalItems;  // int вміщується в double
 дужках перед значенням. Це ваша розписка: «я знаю, що роблю, дані можуть втратитися».
 
 ```csharp
-int rounded = (int)7.89;          // дробова частина ВІДКИДАЄТЬСЯ, а не округлюється
-byte small = (byte)300;           // 300 не влазить у byte (максимум 255)
+using System;
 
-Console.WriteLine($"7,89 → int: {rounded}; 300 → byte: {small}");
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int rounded = (int)7.89;          // дробова частина ВІДКИДАЄТЬСЯ, а не округлюється
+            byte small = (byte)300;           // 300 не влазить у byte (максимум 255)
+
+            Console.WriteLine($"7,89 → int: {rounded}; 300 → byte: {small}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -274,9 +333,20 @@ Console.WriteLine($"7,89 → int: {rounded}; 300 → byte: {small}");
 «обертається» через межу діапазону.
 
 ```csharp
-int max = int.MaxValue;
-Console.WriteLine($"{max} + 1 = {max + 1}");
-int result = checked(max + 1);     // а тут програма аварійно завершиться
+using System;
+
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int max = int.MaxValue;
+            Console.WriteLine($"{max} + 1 = {max + 1}");
+            int result = checked(max + 1);     // а тут програма аварійно завершиться
+        }
+    }
+}
 ```
 
 Вивід:
@@ -301,8 +371,19 @@ Unhandled exception. System.OverflowException: Arithmetic operation resulted in 
 а не відкидає дробову частину.
 
 ```csharp
-Console.WriteLine($"(int)7.89 = {(int)7.89}, Convert.ToInt32(7.89) = {Convert.ToInt32(7.89)}");
-Console.WriteLine($"2,5 → {Convert.ToInt32(2.5)}, 3,5 → {Convert.ToInt32(3.5)}");
+using System;
+
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine($"(int)7.89 = {(int)7.89}, Convert.ToInt32(7.89) = {Convert.ToInt32(7.89)}");
+            Console.WriteLine($"2,5 → {Convert.ToInt32(2.5)}, 3,5 → {Convert.ToInt32(3.5)}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -326,11 +407,22 @@ Console.WriteLine($"2,5 → {Convert.ToInt32(2.5)}, 3,5 → {Convert.ToInt32(3.5
 Результат потрапляє у змінну, позначену словом `out`.
 
 ```csharp
-bool ok1 = int.TryParse("42", out int b);
-bool ok2 = int.TryParse("сорок два", out int c);
+using System;
 
-Console.WriteLine($"\"42\": успіх = {ok1}, значення = {b}");
-Console.WriteLine($"\"сорок два\": успіх = {ok2}, значення = {c}");
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            bool ok1 = int.TryParse("42", out int b);
+            bool ok2 = int.TryParse("сорок два", out int c);
+
+            Console.WriteLine($"\"42\": успіх = {ok1}, значення = {b}");
+            Console.WriteLine($"\"сорок два\": успіх = {ok2}, значення = {c}");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -359,11 +451,22 @@ Console.WriteLine($"\"сорок два\": успіх = {ok2}, значення 
 натисканням клавіші введення. Повертає завжди `string`, навіть якщо ввели число.
 
 ```csharp
-Console.Write("Введіть свій зріст у сантиметрах: ");
-bool ok = double.TryParse(Console.ReadLine(), out double heightCm);
+using System;
 
-Console.WriteLine($"Введення розпізнано: {ok}");
-Console.WriteLine($"Ваш зріст у метрах: {heightCm / 100}");
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Write("Введіть свій зріст у сантиметрах: ");
+            bool ok = double.TryParse(Console.ReadLine(), out double heightCm);
+
+            Console.WriteLine($"Введення розпізнано: {ok}");
+            Console.WriteLine($"Ваш зріст у метрах: {heightCm / 100}");
+        }
+    }
+}
 ```
 
 Вивід (введено 178):
@@ -402,12 +505,23 @@ Console.WriteLine($"Ваш зріст у метрах: {heightCm / 100}");
 | `D5` | ціле, доповнене нулями до 5 позицій | `42` | `00042` |
 
 ```csharp
-double distance = 1234.5678;
-decimal cost = 4250.5m;
+using System;
 
-Console.WriteLine($"{distance:F2} | {distance:N1} | {cost:C} | {42:D5}");
-Console.WriteLine($"|{"Назва",-12}|{"Значення",10}|");
-Console.WriteLine($"|{"Пальне",-12}|{distance,10:F2}|");
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            double distance = 1234.5678;
+            decimal cost = 4250.5m;
+
+            Console.WriteLine($"{distance:F2} | {distance:N1} | {cost:C} | {42:D5}");
+            Console.WriteLine($"|{"Назва",-12}|{"Значення",10}|");
+            Console.WriteLine($"|{"Пальне",-12}|{distance,10:F2}|");
+        }
+    }
+}
 ```
 
 Вивід:
@@ -454,84 +568,93 @@ Console.WriteLine($"|{"Пальне",-12}|{distance,10:F2}|");
 ```csharp
 using System;
 
-Console.OutputEncoding = System.Text.Encoding.UTF8;
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-// --- 1. Оголошення змінних предметної області ---
+            // --- 1. Оголошення змінних предметної області ---
 
-const decimal DefaultTariff = 4.32m;      // тариф за замовчуванням, грн за кВт·год
+            const decimal DefaultTariff = 4.32m;      // тариф за замовчуванням, грн за кВт·год
 
-string apartmentAddress = "вул. Соборна, 15, кв. 42";
-int meterStart = 18_450;                  // показник на початок місяця
-int meterEnd = 18_712;                    // показник на кінець місяця
-double apartmentArea = 63.4;              // площа, м²
-byte residentCount = 3;                   // кількість мешканців
-bool hasDiscount = false;                 // чи є пільга
-char entranceLetter = 'Б';                // літера під'їзду
-var billingMonth = "вересень 2025";       // тип виводиться компілятором: string
+            string apartmentAddress = "вул. Соборна, 15, кв. 42";
+            int meterStart = 18_450;                  // показник на початок місяця
+            int meterEnd = 18_712;                    // показник на кінець місяця
+            double apartmentArea = 63.4;              // площа, м²
+            byte residentCount = 3;                   // кількість мешканців
+            bool hasDiscount = false;                 // чи є пільга
+            char entranceLetter = 'Б';                // літера під'їзду
+            var billingMonth = "вересень 2025";       // тип виводиться компілятором: string
 
-// --- 2. Таблиця типів і розмірів ---
+            // --- 2. Таблиця типів і розмірів ---
 
-Console.WriteLine($"{"Змінна",-16} {"Тип .NET",-9} {"Байтів",6}  Значення");
-Console.WriteLine(new string('-', 58));
-Console.WriteLine($"{"meterStart",-16} {meterStart.GetType().Name,-9} {sizeof(int),6}  {meterStart}");
-Console.WriteLine($"{"apartmentArea",-16} {apartmentArea.GetType().Name,-9} {sizeof(double),6}  {apartmentArea}");
-Console.WriteLine($"{"residentCount",-16} {residentCount.GetType().Name,-9} {sizeof(byte),6}  {residentCount}");
-Console.WriteLine($"{"hasDiscount",-16} {hasDiscount.GetType().Name,-9} {sizeof(bool),6}  {hasDiscount}");
-Console.WriteLine($"{"entranceLetter",-16} {entranceLetter.GetType().Name,-9} {sizeof(char),6}  {entranceLetter}");
-Console.WriteLine($"{"billingMonth",-16} {billingMonth.GetType().Name,-9} {"змінний",6}  {billingMonth}");
-Console.WriteLine();
+            Console.WriteLine($"{"Змінна",-16} {"Тип .NET",-9} {"Байтів",6}  Значення");
+            Console.WriteLine(new string('-', 58));
+            Console.WriteLine($"{"meterStart",-16} {meterStart.GetType().Name,-9} {sizeof(int),6}  {meterStart}");
+            Console.WriteLine($"{"apartmentArea",-16} {apartmentArea.GetType().Name,-9} {sizeof(double),6}  {apartmentArea}");
+            Console.WriteLine($"{"residentCount",-16} {residentCount.GetType().Name,-9} {sizeof(byte),6}  {residentCount}");
+            Console.WriteLine($"{"hasDiscount",-16} {hasDiscount.GetType().Name,-9} {sizeof(bool),6}  {hasDiscount}");
+            Console.WriteLine($"{"entranceLetter",-16} {entranceLetter.GetType().Name,-9} {sizeof(char),6}  {entranceLetter}");
+            Console.WriteLine($"{"billingMonth",-16} {billingMonth.GetType().Name,-9} {"змінний",6}  {billingMonth}");
+            Console.WriteLine();
 
-// --- 3. Введення тарифу з безпечним перетворенням ---
+            // --- 3. Введення тарифу з безпечним перетворенням ---
 
-Console.Write($"Тариф, грн/кВт·год (за замовчуванням {DefaultTariff}): ");
-string? tariffInput = Console.ReadLine();
+            Console.Write($"Тариф, грн/кВт·год (за замовчуванням {DefaultTariff}): ");
+            string? tariffInput = Console.ReadLine();
 
-// TryParse повертає ознаку успіху, а саме число кладе у змінну tariff.
-// Якщо ввід нечисловий, у tariff потрапить 0 — реакцію на це ми навчимося
-// писати в роботі про розгалуження, поки лише повідомляємо про результат.
-bool parsed = decimal.TryParse(tariffInput, out decimal tariff);
+            // TryParse повертає ознаку успіху, а саме число кладе у змінну tariff.
+            // Якщо ввід нечисловий, у tariff потрапить 0 — реакцію на це ми навчимося
+            // писати в роботі про розгалуження, поки лише повідомляємо про результат.
+            bool parsed = decimal.TryParse(tariffInput, out decimal tariff);
 
-Console.WriteLine($"Розпізнано ввід: {parsed}. Використано тариф: {tariff:F2} грн");
-Console.WriteLine();
+            Console.WriteLine($"Розпізнано ввід: {parsed}. Використано тариф: {tariff:F2} грн");
+            Console.WriteLine();
 
-// --- 4. Перетворення типів ---
+            // --- 4. Перетворення типів ---
 
-int consumedKwh = meterEnd - meterStart;          // ціле: різниця показників
+            int consumedKwh = meterEnd - meterStart;          // ціле: різниця показників
 
-decimal consumedAsDecimal = consumedKwh;          // НЕЯВНЕ розширення int → decimal
-double consumedAsDouble = consumedKwh;            // НЕЯВНЕ розширення int → double
+            decimal consumedAsDecimal = consumedKwh;          // НЕЯВНЕ розширення int → decimal
+            double consumedAsDouble = consumedKwh;            // НЕЯВНЕ розширення int → double
 
-double perSquareMeter = consumedAsDouble / apartmentArea;   // дробове
-int perSquareMeterTruncated = (int)perSquareMeter;          // ЯВНЕ звуження: відкидання
-int perSquareMeterRounded = Convert.ToInt32(perSquareMeter); // Convert: округлення
+            double perSquareMeter = consumedAsDouble / apartmentArea;   // дробове
+            int perSquareMeterTruncated = (int)perSquareMeter;          // ЯВНЕ звуження: відкидання
+            int perSquareMeterRounded = Convert.ToInt32(perSquareMeter); // Convert: округлення
 
-double perResident = consumedAsDouble / residentCount;       // byte бере участь як число
+            double perResident = consumedAsDouble / residentCount;       // byte бере участь як число
 
-Console.WriteLine($"Спожито: {consumedKwh} кВт·год ({consumedKwh.GetType().Name}), " +
-                  $"неявно в decimal: {consumedAsDecimal} ({consumedAsDecimal.GetType().Name})");
-Console.WriteLine($"На 1 м²: {perSquareMeter:F4}; через (int): {perSquareMeterTruncated} " +
-                  $"(відкинуто); через Convert: {perSquareMeterRounded} (округлено)");
-Console.WriteLine($"На одного мешканця: {perResident:F2} кВт·год");
-Console.WriteLine();
+            Console.WriteLine($"Спожито: {consumedKwh} кВт·год ({consumedKwh.GetType().Name}), " +
+                              $"неявно в decimal: {consumedAsDecimal} ({consumedAsDecimal.GetType().Name})");
+            Console.WriteLine($"На 1 м²: {perSquareMeter:F4}; через (int): {perSquareMeterTruncated} " +
+                              $"(відкинуто); через Convert: {perSquareMeterRounded} (округлено)");
+            Console.WriteLine($"На одного мешканця: {perResident:F2} кВт·год");
+            Console.WriteLine();
 
-// --- 5. Переповнення при звуженні ---
+            // --- 5. Переповнення при звуженні ---
 
-byte consumedAsByte = (byte)consumedKwh;   // 262 не вміщується в byte (максимум 255)
-Console.WriteLine($"Спроба покласти {consumedKwh} у byte: {consumedAsByte}  (втрата даних!)");
-Console.WriteLine();
+            byte consumedAsByte = (byte)consumedKwh;   // 262 не вміщується в byte (максимум 255)
+            Console.WriteLine($"Спроба покласти {consumedKwh} у byte: {consumedAsByte}  (втрата даних!)");
+            Console.WriteLine();
 
-// --- 6. Підсумковий рахунок із форматуванням ---
+            // --- 6. Підсумковий рахунок із форматуванням ---
 
-decimal totalCost = consumedAsDecimal * tariff;
+            decimal totalCost = consumedAsDecimal * tariff;
 
-Console.WriteLine("=== РАХУНОК ЗА ЕЛЕКТРОЕНЕРГІЮ ===");
-Console.WriteLine($"Адреса:      {apartmentAddress}, під'їзд {entranceLetter}");
-Console.WriteLine($"Період:      {billingMonth}");
-Console.WriteLine($"Показники:   {meterStart:N0} → {meterEnd:N0}");
-Console.WriteLine($"Спожито:     {consumedKwh:N0} кВт·год");
-Console.WriteLine($"Тариф:       {tariff:C}");
-Console.WriteLine($"До сплати:   {totalCost:C}");
-Console.WriteLine($"Пільга:      {hasDiscount}");
+            Console.WriteLine("=== РАХУНОК ЗА ЕЛЕКТРОЕНЕРГІЮ ===");
+            Console.WriteLine($"Адреса:      {apartmentAddress}, під'їзд {entranceLetter}");
+            Console.WriteLine($"Період:      {billingMonth}");
+            Console.WriteLine($"Показники:   {meterStart:N0} → {meterEnd:N0}");
+            Console.WriteLine($"Спожито:     {consumedKwh:N0} кВт·год");
+            Console.WriteLine($"Тариф:       {tariff:C}");
+            Console.WriteLine($"До сплати:   {totalCost:C}");
+            Console.WriteLine($"Пільга:      {hasDiscount}");
+        }
+    }
+}
 ```
 
 ### Вивід програми
@@ -579,8 +702,10 @@ billingMonth     String   змінний  вересень 2025
 
 ## Хід роботи
 
-1. Створіть проєкт командою `dotnet new console -n Lab02`. Установіть кодування виведення
-   в UTF-8 першим рядком програми.
+1. Створіть проєкт командою `dotnet new console -n Lab02`. Приведіть `Program.cs`
+   до вигляду `using System;` / `namespace Lab02` / `internal class Program` /
+   `static void Main(string[] args)` і встановіть кодування виведення в UTF-8
+   першим рядком у тілі `Main`.
 
 2. Випишіть із таблиці варіантів свою предметну область. Для кожної величини визначте
    характер даних (текст, ціле, дробове, гроші, логічне, символ) і підберіть тип.
@@ -593,32 +718,25 @@ billingMonth     String   змінний  вересень 2025
    `_` там, де це доречно.
 
 4. Виведіть таблицю з чотирьох стовпців: ім'я змінної, тип .NET (`GetType().Name`),
-   розмір у байтах (`sizeof`), поточне значення. Скористайтеся вирівнюванням у полях
-   інтерполяції, щоб стовпці не «поїхали».
+   розмір у байтах (`sizeof`), поточне значення — з вирівнюванням у полях інтерполяції.
+   Нижче виведіть межі використаних числових типів (`MinValue`, `MaxValue`)
+   і значення `default` не менше ніж для чотирьох типів.
 
-5. Виведіть межі використаних числових типів через `MinValue` і `MaxValue`,
-   а також значення за замовчуванням через `default` — не менше ніж для чотирьох типів.
+5. Зчитайте з клавіатури одне числове значення, зазначене у варіанті, тільки через
+   `TryParse`. Виведіть ознаку успіху й отримане значення, а потім — підсумковий блок
+   свого варіанта, застосувавши щонайменше три різні специфікатори формату
+   з набору `F2`, `N0`, `C`, `P1`, `D5`.
 
-6. Зчитайте з клавіатури одне числове значення, зазначене у варіанті. Використайте
-   тільки `TryParse`. Виведіть, чи вдалося розпізнати введення, і отримане значення.
-
-7. Виконайте й покажіть у виводі всі три види перетворень із варіанта:
+6. Виконайте й покажіть у виводі всі три види перетворень із варіанта:
    неявне розширення, явне звуження з утратою дробової частини, перетворення
-   через `Convert` з округленням. Поруч виведіть тип результату кожного перетворення.
+   через `Convert` з округленням, із зазначенням типу результату кожного.
 
-8. Змоделюйте переповнення: покладіть свідомо завелике значення у `byte` або `short`
-   і покажіть спотворений результат. Потім допишіть **останнім рядком програми**
-   ту саму операцію у виразі `checked` і запустіть ще раз: програма аварійно завершиться
-   з повідомленням `System.OverflowException`. Збережіть текст цього повідомлення у звіт
-   і закоментуйте рядок, щоб решта програми працювала.
-
-9. Сформуйте підсумковий блок за своїм варіантом із форматованим виведенням:
-   застосуйте щонайменше три різні специфікатори з набору `F2`, `N0`, `C`, `P1`, `D5`.
-
-10. Виконайте дослідження з розділу «Дослідницька частина», заповніть таблицю
-    та запишіть висновок.
-
-11. Оформіть звіт і відповіді на контрольні питання.
+7. Змоделюйте переповнення: покладіть свідомо завелике значення у `byte` або `short`
+   і покажіть спотворений результат. Допишіть **останнім рядком** `Main` ту саму
+   операцію у виразі `checked`, запустіть, збережіть у звіт текст повідомлення
+   `System.OverflowException` і закоментуйте цей рядок. Після цього виконайте
+   дослідження з розділу «Дослідницька частина», заповніть таблиці, запишіть висновок
+   і оформіть звіт.
 
 ## Індивідуальне завдання
 
@@ -691,15 +809,13 @@ billingMonth     String   змінний  вересень 2025
 
 **Хід дослідження.**
 
-1. Створіть окремий проєкт `Lab02Research` (або допишіть наведений нижче код
-   у кінець своєї програми).
-2. Скопіюйте фрагмент коду повністю — він виконується згори вниз, без розгалужень
-   і повторень.
-3. **До запуску** випишіть у таблицю, якого результату ви очікуєте в кожному рядку:
-   межі типів, результат додавання одиниці до `int.MaxValue`, три суми десяти
-   значень 0,1, різниці цих сум з одиницею та результати порівняння з одиницею.
-4. Запустіть програму і занесіть у таблицю фактичні значення поруч з очікуваними.
-5. Порівняйте рядки сум. Для `float` відхилення від 1,0 видно вже при десяти знаках
+1. Створіть окремий проєкт `Lab02Research` і скопіюйте наведену нижче програму
+   повністю (або перенесіть її тіло в кінець методу `Main` своєї програми).
+2. **До запуску** випишіть у таблиці, якого результату ви очікуєте: межі цілих типів,
+   результат виходу за верхню межу, три суми десяти значень 0,1, різниці цих сум
+   з одиницею та результати порівняння з одиницею.
+3. Запустіть програму і занесіть у таблиці фактичні значення поруч з очікуваними.
+4. Порівняйте рядки сум. Для `float` відхилення від 1,0 видно вже при десяти знаках
    після коми. Для `double` похибка менша, тому сума друкується з сімнадцятьма
    знаками (`F17`) — при `F10` вона округлилася б до `1,0000000000` і нічим не
    відрізнялася б від `decimal`. Зафіксуйте, після якого саме знака розходяться
@@ -709,91 +825,93 @@ billingMonth     String   змінний  вересень 2025
 ```csharp
 using System;
 
-Console.OutputEncoding = System.Text.Encoding.UTF8;
+namespace Lab02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-// Частина 1. Межі цілих типів і їхній розмір у байтах
-Console.WriteLine($"byte   ({sizeof(byte)} б):  {byte.MinValue} .. {byte.MaxValue}");
-Console.WriteLine($"short  ({sizeof(short)} б):  {short.MinValue} .. {short.MaxValue}");
-Console.WriteLine($"int    ({sizeof(int)} б):  {int.MinValue} .. {int.MaxValue}");
-Console.WriteLine($"long   ({sizeof(long)} б):  {long.MinValue} .. {long.MaxValue}");
-Console.WriteLine();
+            // Частина 1. Межі цілих типів і їхній розмір у байтах
+            Console.WriteLine($"byte   ({sizeof(byte)} б):  {byte.MinValue} .. {byte.MaxValue}");
+            Console.WriteLine($"short  ({sizeof(short)} б):  {short.MinValue} .. {short.MaxValue}");
+            Console.WriteLine($"int    ({sizeof(int)} б):  {int.MinValue} .. {int.MaxValue}");
+            Console.WriteLine($"long   ({sizeof(long)} б):  {long.MinValue} .. {long.MaxValue}");
+            Console.WriteLine();
 
-// Частина 2. Межі дробових типів
-Console.WriteLine($"float   ({sizeof(float)} б):  {float.MinValue:E6} .. {float.MaxValue:E6}");
-Console.WriteLine($"double  ({sizeof(double)} б):  {double.MinValue:E6} .. {double.MaxValue:E6}");
-Console.WriteLine($"decimal ({sizeof(decimal)} б): {decimal.MinValue:E6} .. {decimal.MaxValue:E6}");
-Console.WriteLine();
+            // Частина 2. Що дає вихід за межу діапазону.
+            // Значення беремо зі змінної, інакше компілятор виявив би переповнення заздалегідь
+            int maxInt = int.MaxValue;
+            int afterMax = maxInt + 1;
+            Console.WriteLine($"int.MaxValue + 1        = {afterMax}");
 
-// Частина 3. Що дає вихід за межу діапазону.
-// Значення беремо зі змінної, інакше компілятор виявив би переповнення заздалегідь
-int maxInt = int.MaxValue;
-int afterMax = maxInt + 1;
-Console.WriteLine($"int.MaxValue + 1        = {afterMax}");
+            byte almostFull = 250;
+            byte afterByte = (byte)(almostFull + 10);
+            Console.WriteLine($"(byte)(250 + 10)        = {afterByte}");
 
-byte almostFull = 250;
-byte afterByte = (byte)(almostFull + 10);
-Console.WriteLine($"(byte)(250 + 10)        = {afterByte}");
+            short shortEdge = 32000;
+            short afterShort = (short)(shortEdge + 1000);
+            Console.WriteLine($"(short)(32000 + 1000)   = {afterShort}");
+            Console.WriteLine();
 
-short shortEdge = 32000;
-short afterShort = (short)(shortEdge + 1000);
-Console.WriteLine($"(short)(32000 + 1000)   = {afterShort}");
-Console.WriteLine();
+            // Частина 3. Десять разів по 0,1 у трьох дробових типах
+            float sumFloat = 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f;
+            double sumDouble = 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1;
+            decimal sumDecimal = 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m;
 
-// Частина 4. Десять разів по 0,1 у трьох дробових типах
-float sumFloat = 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f + 0.1f;
-double sumDouble = 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1;
-decimal sumDecimal = 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m + 0.1m;
+            Console.WriteLine($"float:   {sumFloat:F10}");
+            // для double беремо 17 знаків: при F10 похибка округлилася б і стала невидимою
+            Console.WriteLine($"double:  {sumDouble:F17}");
+            Console.WriteLine($"decimal: {sumDecimal:F10}");
+            Console.WriteLine();
 
-Console.WriteLine($"float:   {sumFloat:F10}");
-// для double беремо 17 знаків: при F10 похибка округлилася б і стала невидимою
-Console.WriteLine($"double:  {sumDouble:F17}");
-Console.WriteLine($"decimal: {sumDecimal:F10}");
-Console.WriteLine();
+            // Частина 4. Наскільки кожна сума відхиляється від точної одиниці
+            Console.WriteLine($"float   - 1,0 = {sumFloat - 1.0f:E3}");
+            Console.WriteLine($"double  - 1,0 = {sumDouble - 1.0:E3}");
+            Console.WriteLine($"decimal - 1,0 = {sumDecimal - 1.0m:E3}");
+            Console.WriteLine();
 
-// Частина 5. Наскільки кожна сума відхиляється від точної одиниці
-Console.WriteLine($"float   - 1,0 = {sumFloat - 1.0f:E3}");
-Console.WriteLine($"double  - 1,0 = {sumDouble - 1.0:E3}");
-Console.WriteLine($"decimal - 1,0 = {sumDecimal - 1.0m:E3}");
-Console.WriteLine();
-
-// Частина 6. Чи збігається сума з точною одиницею
-Console.WriteLine($"float   дорівнює 1,0: {sumFloat == 1.0f}");
-Console.WriteLine($"double  дорівнює 1,0: {sumDouble == 1.0}");
-Console.WriteLine($"decimal дорівнює 1,0: {sumDecimal == 1.0m}");
+            // Частина 5. Чи збігається сума з точною одиницею
+            Console.WriteLine($"float   дорівнює 1,0: {sumFloat == 1.0f}");
+            Console.WriteLine($"double  дорівнює 1,0: {sumDouble == 1.0}");
+            Console.WriteLine($"decimal дорівнює 1,0: {sumDecimal == 1.0m}");
+        }
+    }
+}
 ```
 
-**Що фіксуємо.** Розмір кожного типу в байтах; значення `MinValue` і `MaxValue`;
+**Що фіксуємо.** Розмір цілих типів у байтах та їхні `MinValue` і `MaxValue`;
 результат виходу за верхню межу для `int`, `byte` і `short`; суму десяти значень 0,1
 для `float` і `decimal` з десятьма знаками після коми, а для `double` — із сімнадцятьма;
-різницю кожної суми з одиницею у форматі `E3`; результат порівняння кожної суми
-з одиницею.
+різницю кожної суми з одиницею у форматі `E3` та результат порівняння з одиницею.
 
-**Таблиця результатів** (заповніть і додайте до звіту):
+**Таблиці результатів** (заповніть і додайте до звіту):
 
-Таблиця 1 — межі типів і точність сумування.
+Таблиця 1 — межі цілих типів і вихід за межу діапазону.
 
-| Тип | Розмір, байт | `MinValue` | `MaxValue` | Сума десяти 0,1 | Різниця з 1,0 (`E3`) | Дорівнює 1,0 |
-|---|---|---|---|---|---|---|
-| `byte` |  |  |  | — | — | — |
-| `short` |  |  |  | — | — | — |
-| `int` |  |  |  | — | — | — |
-| `long` |  |  |  | — | — | — |
-| `float` (`F10`) |  |  |  |  |  |  |
-| `double` (`F17`) |  |  |  |  |  |  |
-| `decimal` (`F10`) |  |  |  |  |  |  |
+| Тип | Розмір, байт | `MinValue` | `MaxValue` | Результат виходу за верхню межу |
+|---|---|---|---|---|
+| `byte` |  |  |  | `(byte)(250 + 10)` = |
+| `short` |  |  |  | `(short)(32000 + 1000)` = |
+| `int` |  |  |  | `int.MaxValue + 1` = |
+| `long` |  |  |  | — |
 
-Таблиця 2 — вихід за межу діапазону.
+Таблиця 2 — точність сумування десяти значень 0,1.
 
-| Вираз | Очікували | Отримали | Пояснення |
+| Тип | Сума десяти 0,1 | Різниця з 1,0 (`E3`) | Дорівнює 1,0 |
 |---|---|---|---|
-| `int.MaxValue + 1` |  |  |  |
-| `(byte)(250 + 10)` |  |  |  |
-| `(short)(32000 + 1000)` |  |  |  |
+| `float` (`F10`) |  |  |  |
+| `double` (`F17`) |  |  |  |
+| `decimal` (`F10`) |  |  |  |
 
 **Висновок.** Напишіть 2–3 речення: чи підтвердилась гіпотеза, чому так вийшло
 і де це знання знадобиться на практиці.
 
-## Додаткове завдання (на вищу оцінку, 2,0 бали)
+## Додаткове завдання (на вищу оцінку, 2,0 бали) — виконується вдома
+
+> **Це завдання не входить до 60 хвилин аудиторної роботи.** Воно виконується
+> самостійно вдома й здається разом зі звітом.
 
 Дослідіть межі точності дробових типів на прикладі своєї предметної області.
 
@@ -838,11 +956,11 @@ Console.WriteLine($"decimal дорівнює 1,0: {sumDecimal == 1.0m}");
 5. Текст програми з коментарями.
 6. Вивід програми для двох різних варіантів введення: коректного числа й нечислового тексту.
 7. Пояснення результату переповнення: яке значення вийшло і чому саме таке.
-8. Заповнені таблиці результатів дослідження (межі типів і точність сумування;
-   вихід за межу діапазону) та письмовий висновок дослідження: чи підтвердилась
+8. Заповнені таблиці результатів дослідження (межі цілих типів і вихід за межу
+   діапазону; точність сумування) та письмовий висновок дослідження: чи підтвердилась
    гіпотеза й чому.
 9. Відповіді на контрольні питання.
-10. Висновок: 3–5 речень про те, які помилки з типами найлегше зробити й чим вони небезпечні.
+10. Висновок: 2–3 речення про те, які помилки з типами найлегше зробити й чим вони небезпечні.
 
 ## Критерії оцінювання
 

@@ -51,19 +51,37 @@ var orders = new List<(int Id, string OwnerName, string Brand, string Model,
 **Клас** — опис нового типу даних: які дані в ньому зберігаються і що з ними можна робити. Клас сам по собі даних не містить, це креслення. **Об'єкт** (екземпляр класу) — конкретний «виріб за кресленням»: ділянка пам'яті, заповнена конкретними значеннями. Класів у програмі одиниці, об'єктів — скільки завгодно.
 
 ```csharp
-class Student
+// Файл Student.cs
+namespace ServiceCenter
 {
-    public string Name;      // поле
-    public int Year;         // поле
+    class Student
+    {
+        public string Name = "";   // поле
+        public int Year;           // поле
+    }
 }
+```
 
-Student s1 = new Student();                           // створили об'єкт
-s1.Name = "Коваль";
-s1.Year = 2;
-var s2 = new Student { Name = "Гнатюк", Year = 1 };   // ініціалізатор об'єкта
+```csharp
+// Файл Program.cs
+using System;
 
-Console.WriteLine($"{s1.Name}, {s1.Year} курс");
-Console.WriteLine($"{s2.Name}, {s2.Year} курс");
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Student s1 = new Student();                           // створили об'єкт
+            s1.Name = "Коваль";
+            s1.Year = 2;
+            var s2 = new Student { Name = "Гнатюк", Year = 1 };   // ініціалізатор об'єкта
+
+            Console.WriteLine($"{s1.Name}, {s1.Year} курс");
+            Console.WriteLine($"{s2.Name}, {s2.Year} курс");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -73,7 +91,7 @@ Console.WriteLine($"{s2.Name}, {s2.Year} курс");
 Гнатюк, 1 курс
 ```
 
-Клас описують або в окремому файлі (`RepairOrder.cs` — так робити правильно), або в кінці файлу з операторами верхнього рівня. Одне ім'я файлу — один клас: так проєкт лишається читабельним.
+Клас описують **в окремому файлі** з таким самим іменем (`RepairOrder.cs`) і в тому самому просторі імен, що й решта проєкту. Одне ім'я файлу — один клас: так проєкт лишається читабельним.
 
 ### 2. Поля й модифікатори доступу
 
@@ -104,29 +122,49 @@ public DateTime Created { get; init; }    // ставиться при ство�
 **Обчислювана властивість** нічого не зберігає — вона рахує значення щоразу, коли до неї звертаються: `public int Age => DateTime.Today.Year - BirthYear;`. Запис `=>` тут є скороченням для властивості лише з `get`. Правило просте: **якщо значення можна вивести з інших полів, його не зберігають, а обчислюють**, інакше воно рано чи пізно розійдеться з рештою даних. Приклад усього разом:
 
 ```csharp
-class Product
+// Файл Product.cs
+using System;
+
+namespace ServiceCenter
 {
-    private decimal price;
-
-    public string Name { get; set; } = "";
-    public int Quantity { get; set; }
-
-    public decimal Price
+    class Product
     {
-        get => price;
-        set
+        private decimal price;
+
+        public string Name { get; set; } = "";
+        public int Quantity { get; set; }
+
+        public decimal Price
         {
-            if (value < 0)
-                throw new ArgumentException("Ціна не може бути від'ємною.");
-            price = value;
+            get => price;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentException("Ціна не може бути від'ємною.");
+                price = value;
+            }
+        }
+
+        public decimal Total => Price * Quantity;   // обчислювана властивість
+    }
+}
+```
+
+```csharp
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var item = new Product { Name = "Клавіатура", Price = 850m, Quantity = 3 };
+            Console.WriteLine($"{item.Name}: {item.Quantity} шт. × {item.Price} = {item.Total} грн");
         }
     }
-
-    public decimal Total => Price * Quantity;   // обчислювана властивість
 }
-
-var item = new Product { Name = "Клавіатура", Price = 850m, Quantity = 3 };
-Console.WriteLine($"{item.Name}: {item.Quantity} шт. × {item.Price} = {item.Total} грн");
 ```
 
 **Вивід:**
@@ -140,32 +178,50 @@ Console.WriteLine($"{item.Name}: {item.Quantity} шт. × {item.Price} = {item.T
 **Конструктор** — спеціальний метод, який виконується під час створення об'єкта. Його ім'я збігається з іменем класу, і він не має типу результату (навіть `void`). Якщо конструкторів не написати, компілятор сам додає порожній конструктор без параметрів; щойно ви оголосили хоча б один свій, автоматичного більше немає.
 
 ```csharp
-class Student
+// Файл Student.cs (та сама сутність, тепер із конструкторами)
+using System;
+
+namespace ServiceCenter
 {
-    public string Name { get; set; }
-    public int Year { get; set; }
-    public DateTime EnrolledAt { get; init; }
-
-    // Конструктор з параметрами
-    public Student(string name, int year)
+    class Student
     {
-        Name = name;            // присвоюємо через властивість, щоб спрацювала перевірка
-        Year = year;
-        EnrolledAt = DateTime.Today;
-    }
+        public string Name { get; set; }
+        public int Year { get; set; }
+        public DateTime EnrolledAt { get; init; }
 
-    // Конструктор без параметрів: викликає попередній через ланцюжок this(...)
-    public Student() : this("Невідомо", 1) { }
+        // Конструктор з параметрами
+        public Student(string name, int year)
+        {
+            Name = name;            // присвоюємо через властивість, щоб спрацювала перевірка
+            Year = year;
+            EnrolledAt = DateTime.Today;
+        }
+
+        // Конструктор без параметрів: викликає попередній через ланцюжок this(...)
+        public Student() : this("Невідомо", 1) { }
+    }
 }
 ```
 
 Запис `: this("Невідомо", 1)` — **ланцюжок конструкторів**: один конструктор передає роботу іншому. Це позбавляє дублювання коду: уся логіка створення живе в одному місці, решта конструкторів лише підставляють значення за замовчуванням.
 
 ```csharp
-var a = new Student("Коваль", 2);
-var b = new Student();
-Console.WriteLine($"{a.Name} — {a.Year} курс");   // Коваль — 2 курс
-Console.WriteLine($"{b.Name} — {b.Year} курс");   // Невідомо — 1 курс
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var a = new Student("Коваль", 2);
+            var b = new Student();
+            Console.WriteLine($"{a.Name} — {a.Year} курс");   // Коваль — 2 курс
+            Console.WriteLine($"{b.Name} — {b.Year} курс");   // Невідомо — 1 курс
+        }
+    }
+}
 ```
 
 Ключове слово **`this`** означає «поточний об'єкт». Воно потрібне у двох ситуаціях: коли параметр має те саме ім'я, що й поле (`this.name = name;`), і коли один конструктор викликає інший (`: this(...)`).
@@ -175,30 +231,48 @@ Console.WriteLine($"{b.Name} — {b.Year} курс");   // Невідомо — 
 **Статичний член** (`static`) належить **класу**, а не окремому об'єкту: він існує в єдиному екземплярі, скільки б об'єктів ви не створили. Звертаються до нього через ім'я класу: `Ticket.Issued`, а не `t1.Issued`. Класичне застосування — **автонумерація**: клас сам роздає номери своїм об'єктам, і зовнішня змінна `nextId` більше не потрібна.
 
 ```csharp
-class Ticket
+// Файл Ticket.cs
+namespace ServiceCenter
 {
-    private static int counter = 0;     // спільний для всіх об'єктів
-
-    public int Number { get; }          // лише для читання
-    public string Passenger { get; set; }
-
-    public Ticket(string passenger)
+    class Ticket
     {
-        counter++;                      // збільшили спільний лічильник
-        Number = counter;               // об'єкт отримав власний номер
-        Passenger = passenger;
+        private static int counter = 0;     // спільний для всіх об'єктів
+
+        public int Number { get; }          // лише для читання
+        public string Passenger { get; set; }
+
+        public Ticket(string passenger)
+        {
+            counter++;                      // збільшили спільний лічильник
+            Number = counter;               // об'єкт отримав власний номер
+            Passenger = passenger;
+        }
+
+        public static int Issued => counter;   // скільки квитків видано всього
     }
-
-    public static int Issued => counter;   // скільки квитків видано всього
 }
+```
 
-var t1 = new Ticket("Коваль");
-var t2 = new Ticket("Гнатюк");
-var t3 = new Ticket("Марчук");
+```csharp
+// Файл Program.cs
+using System;
 
-Console.WriteLine($"{t1.Number} — {t1.Passenger}");
-Console.WriteLine($"{t3.Number} — {t3.Passenger}");
-Console.WriteLine($"Видано квитків: {Ticket.Issued}");
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var t1 = new Ticket("Коваль");
+            var t2 = new Ticket("Гнатюк");
+            var t3 = new Ticket("Марчук");
+
+            Console.WriteLine($"{t1.Number} — {t1.Passenger}");
+            Console.WriteLine($"{t3.Number} — {t3.Passenger}");
+            Console.WriteLine($"Видано квитків: {Ticket.Issued}");
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -239,12 +313,28 @@ Console.WriteLine($"Видано квитків: {Ticket.Issued}");
 Кожен клас у .NET успадковує від типу `object` метод `ToString()`. За замовчуванням він повертає повне ім'я типу, тобто рядок `Student`, — не надто корисно. Метод викликається автоматично в `Console.WriteLine(obj)`, в інтерполяції рядка і в `string.Join`, тому варто написати власну версію — **перевизначити** метод ключовим словом `override`:
 
 ```csharp
+// у класі Student (файл Student.cs)
 public override string ToString() => $"{Name} ({Year} курс)";
+```
 
-var students = new List<Student> { new("Коваль", 2), new("Гнатюк", 1) };
-foreach (var s in students)
-    Console.WriteLine(s);                   // ToString() викликається сам
-Console.WriteLine(string.Join("; ", students));
+```csharp
+// Файл Program.cs
+using System;
+using System.Collections.Generic;
+
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var students = new List<Student> { new("Коваль", 2), new("Гнатюк", 1) };
+            foreach (var s in students)
+                Console.WriteLine(s);                   // ToString() викликається сам
+            Console.WriteLine(string.Join("; ", students));
+        }
+    }
+}
 ```
 
 **Вивід:**
@@ -272,18 +362,31 @@ public decimal Price
         price = value;
     }
 }
+
 ```
 
 `ArgumentException` — стандартний виняток «переданий неприпустимий аргумент». Другий параметр `nameof(Price)` підставляє ім'я властивості рядком: якщо властивість колись перейменують, повідомлення оновиться автоматично. Той, хто створює об'єкт, зобов'язаний бути готовим до винятку:
 
 ```csharp
-try
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
 {
-    var item = new Product { Name = "Миша", Price = -100m };
-}
-catch (ArgumentException ex)
-{
-    Console.WriteLine($"Не вдалося створити товар: {ex.Message}");
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            try
+            {
+                var item = new Product { Name = "Миша", Price = -100m };
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine($"Не вдалося створити товар: {ex.Message}");
+            }
+        }
+    }
 }
 ```
 
@@ -300,13 +403,31 @@ catch (ArgumentException ex)
 Для типів, які лише перевозять дані й не мають поведінки, у C# є коротший запис — **`record`**. Оголошення `record Point(int X, int Y);` завдовжки в один рядок дає повноцінний тип: властивості лише для читання, конструктор, готовий `ToString()`, порівняння **за значеннями** (два записи з однаковими полями вважаються рівними) і вираз `with` для створення зміненої копії.
 
 ```csharp
-record Point(int X, int Y);
+// Файл Point.cs
+namespace ServiceCenter
+{
+    record Point(int X, int Y);
+}
+```
 
-var p1 = new Point(3, 5);
-var p2 = p1 with { Y = 9 };
-Console.WriteLine(p1);                      // Point { X = 3, Y = 5 }
-Console.WriteLine(p2);                      // Point { X = 3, Y = 9 }
-Console.WriteLine(p1 == new Point(3, 5));   // True
+```csharp
+// Файл Program.cs
+using System;
+
+namespace ServiceCenter
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            var p1 = new Point(3, 5);
+            var p2 = p1 with { Y = 9 };
+            Console.WriteLine(p1);                      // Point { X = 3, Y = 5 }
+            Console.WriteLine(p2);                      // Point { X = 3, Y = 9 }
+            Console.WriteLine(p1 == new Point(3, 5));   // True
+        }
+    }
+}
 ```
 
 `record` — чудовий вибір для незмінних структур даних. Але в нашому проєкті запис змінюється (заявку позначають виконаною, вартість уточнюють), потрібна валідація у сеттерах, а в наступній роботі від класу ще й успадковуватимуть нащадків. Тому далі ми пишемо звичайний `class`. Знати про `record` варто, щоб не винаходити його руками там, де він доречний.
@@ -326,106 +447,111 @@ Console.WriteLine(p1 == new Point(3, 5));   // True
 **Код (файл `RepairOrder.cs`).**
 
 ```csharp
-class RepairOrder
+using System;
+
+namespace ServiceCenter
 {
-    // --- статичний лічильник: один на весь клас, роздає номери заявкам ---
-    private static int counter = 0;
-
-    // --- закриті поля-сховища для властивостей із перевіркою ---
-    private string ownerName = "";
-    private string brand = "";
-    private string model = "";
-    private DateTime receivedDate;
-    private decimal repairCost;
-
-    // --- номер призначає клас, ззовні тільки читання ---
-    public int Id { get; }
-
-    // --- ознака виконання: перевіряти нічого, тому автовластивість ---
-    public bool IsDone { get; set; }
-
-    // Три текстові поля перевіряються однаково, тому перевірку винесено
-    // в закритий допоміжний метод: один опис правила замість трьох
-    private static string Required(string value, string label, string field)
+    class RepairOrder
     {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException($"Поле «{label}» не може бути порожнім.", field);
-        return value.Trim();
-    }
+        // --- статичний лічильник: один на весь клас, роздає номери заявкам ---
+        private static int counter = 0;
 
-    public string OwnerName
-    {
-        get => ownerName;
-        set => ownerName = Required(value, "Прізвище власника", nameof(OwnerName));
-    }
+        // --- закриті поля-сховища для властивостей із перевіркою ---
+        private string ownerName = "";
+        private string brand = "";
+        private string model = "";
+        private DateTime receivedDate;
+        private decimal repairCost;
 
-    public string Brand
-    {
-        get => brand;
-        set => brand = Required(value, "Бренд", nameof(Brand));
-    }
+        // --- номер призначає клас, ззовні тільки читання ---
+        public int Id { get; }
 
-    public string Model
-    {
-        get => model;
-        set => model = Required(value, "Модель", nameof(Model));
-    }
+        // --- ознака виконання: перевіряти нічого, тому автовластивість ---
+        public bool IsDone { get; set; }
 
-    // init: дату можна задати лише при створенні об'єкта
-    public DateTime ReceivedDate
-    {
-        get => receivedDate;
-        init
+        // Три текстові поля перевіряються однаково, тому перевірку винесено
+        // в закритий допоміжний метод: один опис правила замість трьох
+        private static string Required(string value, string label, string field)
         {
-            if (value > DateTime.Today)
-                throw new ArgumentException("Дата прийому не може бути в майбутньому.",
-                                            nameof(ReceivedDate));
-            receivedDate = value;
+            if (string.IsNullOrWhiteSpace(value))
+                throw new ArgumentException($"Поле «{label}» не може бути порожнім.", field);
+            return value.Trim();
         }
-    }
 
-    public decimal RepairCost
-    {
-        get => repairCost;
-        set
+        public string OwnerName
         {
-            if (value < 0)
-                throw new ArgumentException("Вартість ремонту не може бути від'ємною.",
-                                            nameof(RepairCost));
-            repairCost = value;
+            get => ownerName;
+            set => ownerName = Required(value, "Прізвище власника", nameof(OwnerName));
         }
-    }
 
-    // --- обчислювана властивість: нічого не зберігає, рахує при кожному звертанні ---
-    public int DaysInService => (DateTime.Today - receivedDate).Days;
-    // --- скільки заявок створено за час роботи програми ---
-    public static int Created => counter;
+        public string Brand
+        {
+            get => brand;
+            set => brand = Required(value, "Бренд", nameof(Brand));
+        }
 
-    // --- основний конструктор ---
-    public RepairOrder(string ownerName, string brand, string model,
-                       DateTime receivedDate, decimal repairCost)
-    {
-        counter++;
-        Id = counter;                 // номер заявки
-        OwnerName = ownerName;        // присвоюємо через властивості,
-        Brand = brand;                // щоб спрацювали всі перевірки
-        Model = model;
-        ReceivedDate = receivedDate;
-        RepairCost = repairCost;
-        IsDone = false;               // нова заявка завжди в роботі
-    }
+        public string Model
+        {
+            get => model;
+            set => model = Required(value, "Модель", nameof(Model));
+        }
 
-    // --- скорочений конструктор: дата сьогоднішня, вартість іще не визначена ---
-    public RepairOrder(string ownerName, string brand, string model)
-        : this(ownerName, brand, model, DateTime.Today, 0m) { }
+        // init: дату можна задати лише при створенні об'єкта
+        public DateTime ReceivedDate
+        {
+            get => receivedDate;
+            init
+            {
+                if (value > DateTime.Today)
+                    throw new ArgumentException("Дата прийому не може бути в майбутньому.",
+                                                nameof(ReceivedDate));
+                receivedDate = value;
+            }
+        }
 
-    // --- як заявка показує себе рядком ---
-    public override string ToString()
-    {
-        string state = IsDone ? "готово" : "в роботі";
-        return $"{Id,3} | {OwnerName,-12} | {Brand,-7} | {Model,-12} | " +
-               $"{ReceivedDate:dd.MM.yyyy} | {DaysInService,4} | " +
-               $"{RepairCost,9:F2} | {state}";
+        public decimal RepairCost
+        {
+            get => repairCost;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentException("Вартість ремонту не може бути від'ємною.",
+                                                nameof(RepairCost));
+                repairCost = value;
+            }
+        }
+
+        // --- обчислювана властивість: нічого не зберігає, рахує при кожному звертанні ---
+        public int DaysInService => (DateTime.Today - receivedDate).Days;
+        // --- скільки заявок створено за час роботи програми ---
+        public static int Created => counter;
+
+        // --- основний конструктор ---
+        public RepairOrder(string ownerName, string brand, string model,
+                           DateTime receivedDate, decimal repairCost)
+        {
+            counter++;
+            Id = counter;                 // номер заявки
+            OwnerName = ownerName;        // присвоюємо через властивості,
+            Brand = brand;                // щоб спрацювали всі перевірки
+            Model = model;
+            ReceivedDate = receivedDate;
+            RepairCost = repairCost;
+            IsDone = false;               // нова заявка завжди в роботі
+        }
+
+        // --- скорочений конструктор: дата сьогоднішня, вартість іще не визначена ---
+        public RepairOrder(string ownerName, string brand, string model)
+            : this(ownerName, brand, model, DateTime.Today, 0m) { }
+
+        // --- як заявка показує себе рядком ---
+        public override string ToString()
+        {
+            string state = IsDone ? "готово" : "в роботі";
+            return $"{Id,3} | {OwnerName,-12} | {Brand,-7} | {Model,-12} | " +
+                   $"{ReceivedDate:dd.MM.yyyy} | {DaysInService,4} | " +
+                   $"{RepairCost,9:F2} | {state}";
+        }
     }
 }
 ```
@@ -433,172 +559,183 @@ class RepairOrder
 **Код (файл `Program.cs`).**
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-Console.OutputEncoding = Encoding.UTF8;
-
-var brands = new Dictionary<int, string>
+namespace ServiceCenter
 {
-    [1] = "Lenovo", [2] = "Asus", [3] = "Acer", [4] = "HP", [5] = "Dell"
-};
-
-// Колекція стала списком об'єктів. Змінної nextId більше немає:
-// номери роздає сам клас.
-var orders = new List<RepairOrder>
-{
-    new("Коваль О.", "Lenovo", "IdeaPad 3", new DateTime(2025, 10, 14), 1250m) { IsDone = true },
-    new("Гнатюк І.", "Asus", "VivoBook 15", new DateTime(2025, 11, 2), 2400m),
-    new("Марчук С.", "Acer", "Aspire 5", new DateTime(2025, 11, 5), 780m)
-};
-
-bool running = true;
-while (running)
-{
-    Console.WriteLine();
-    Console.WriteLine("=== Сервісний центр: облік ноутбуків ===");
-    Console.WriteLine("1 — додати заявку");
-    Console.WriteLine("2 — показати всі заявки");
-    Console.WriteLine("3 — знайти заявки за брендом");
-    Console.WriteLine("4 — видалити заявку за номером");
-    Console.WriteLine("0 — вихід");
-    Console.Write("Ваш вибір: ");
-
-    switch ((Console.ReadLine() ?? "").Trim())
+    internal class Program
     {
-        case "1": AddOrder(); break;
-        case "2": PrintAll(); break;
-        case "3": FindByBrand(); break;
-        case "4": DeleteById(); break;
-        case "0": running = false; break;
-        default: Console.WriteLine("Немає такого пункту меню."); break;
+        private static readonly Dictionary<int, string> brands = new Dictionary<int, string>
+        {
+            [1] = "Lenovo", [2] = "Asus", [3] = "Acer", [4] = "HP", [5] = "Dell"
+        };
+
+        // Колекція стала списком об'єктів. Поля nextId більше немає:
+        // номери роздає сам клас.
+        private static readonly List<RepairOrder> orders = new List<RepairOrder>
+        {
+            new("Коваль О.", "Lenovo", "IdeaPad 3", new DateTime(2025, 10, 14), 1250m) { IsDone = true },
+            new("Гнатюк І.", "Asus", "VivoBook 15", new DateTime(2025, 11, 2), 2400m),
+            new("Марчук С.", "Acer", "Aspire 5", new DateTime(2025, 11, 5), 780m)
+        };
+
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = Encoding.UTF8;
+
+            bool running = true;
+            while (running)
+            {
+                Console.WriteLine();
+                Console.WriteLine("=== Сервісний центр: облік ноутбуків ===");
+                Console.WriteLine("1 — додати заявку");
+                Console.WriteLine("2 — показати всі заявки");
+                Console.WriteLine("3 — знайти заявки за брендом");
+                Console.WriteLine("4 — видалити заявку за номером");
+                Console.WriteLine("0 — вихід");
+                Console.Write("Ваш вибір: ");
+
+                switch ((Console.ReadLine() ?? "").Trim())
+                {
+                    case "1": AddOrder(); break;
+                    case "2": PrintAll(); break;
+                    case "3": FindByBrand(); break;
+                    case "4": DeleteById(); break;
+                    case "0": running = false; break;
+                    default: Console.WriteLine("Немає такого пункту меню."); break;
+                }
+            }
+
+            Console.WriteLine($"Роботу завершено. Створено заявок за сеанс: {RepairOrder.Created}.");
+        }
+
+        // ---------- Дія 1: додати заявку ----------
+        private static void AddOrder()
+        {
+            Console.WriteLine("--- Нова заявка ---");
+            Console.Write("Прізвище власника: ");
+            string owner = Console.ReadLine() ?? "";
+
+            Console.WriteLine("Доступні бренди:");
+            foreach (KeyValuePair<int, string> pair in brands)
+                Console.WriteLine($"   {pair.Key} — {pair.Value}");
+
+            Console.Write("Код бренду: ");
+            if (!int.TryParse(Console.ReadLine(), out int code) || !brands.ContainsKey(code))
+            {
+                Console.WriteLine("Бренду з таким кодом немає. Заявку не додано.");
+                return;
+            }
+
+            Console.Write("Модель: ");
+            string model = Console.ReadLine() ?? "";
+            Console.Write("Дата прийому (дд.мм.рррр): ");
+            bool dateOk = DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy",
+                                                 CultureInfo.InvariantCulture,
+                                                 DateTimeStyles.None, out DateTime received);
+            if (!dateOk)
+            {
+                Console.WriteLine("Дату не розпізнано. Потрібен формат 05.11.2025. Заявку не додано.");
+                return;
+            }
+
+            Console.Write("Орієнтовна вартість ремонту, грн: ");
+            string costText = (Console.ReadLine() ?? "").Replace(',', '.');
+            if (!decimal.TryParse(costText, NumberStyles.Number,
+                                  CultureInfo.InvariantCulture, out decimal cost))
+            {
+                Console.WriteLine("Вартість має бути числом. Заявку не додано.");
+                return;
+            }
+
+            // Формат уже перевірено; зміст перевірить сам клас і кине ArgumentException
+            try
+            {
+                var order = new RepairOrder(owner, brands[code], model, received, cost);
+                orders.Add(order);
+                Console.WriteLine($"Додано заявку №{order.Id}.");
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine($"Заявку не додано: {ex.Message}");
+            }
+        }
+
+        // ---------- Дія 2: показати всі заявки ----------
+        private static void PrintAll()
+        {
+            if (orders.Count == 0)
+            {
+                Console.WriteLine("Заявок поки немає.");
+                return;
+            }
+            Console.WriteLine();
+            Console.WriteLine("  № | Власник      | Бренд   | Модель       | Прийнято   | Днів |  Вартість | Стан");
+            Console.WriteLine("----+--------------+---------+--------------+------------+------+-----------+---------");
+
+            decimal total = 0;
+            foreach (RepairOrder order in orders)
+            {
+                Console.WriteLine(order);      // тут працює перевизначений ToString()
+                total += order.RepairCost;
+            }
+            Console.WriteLine($"Усього заявок: {orders.Count}, на суму {total:F2} грн.");
+        }
+
+        // ---------- Дія 3: знайти заявки за брендом ----------
+        private static void FindByBrand()
+        {
+            Console.Write("Бренд для пошуку: ");
+            string wanted = (Console.ReadLine() ?? "").Trim();
+
+            var found = new List<RepairOrder>();      // тепер тип пишеться одним словом
+            foreach (RepairOrder order in orders)
+                if (string.Equals(order.Brand, wanted, StringComparison.OrdinalIgnoreCase))
+                    found.Add(order);
+
+            if (found.Count == 0)
+            {
+                Console.WriteLine($"Заявок на ноутбуки «{wanted}» не знайдено.");
+                return;
+            }
+            Console.WriteLine($"Знайдено заявок: {found.Count}");
+            decimal sum = 0;
+            foreach (RepairOrder order in found)
+            {
+                Console.WriteLine($"   {order}");
+                sum += order.RepairCost;
+            }
+            Console.WriteLine($"Сума за знайденими заявками: {sum:F2} грн.");
+        }
+
+        // ---------- Дія 4: видалити заявку за номером ----------
+        private static void DeleteById()
+        {
+            Console.Write("Номер заявки для видалення: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Номер має бути цілим числом.");
+                return;
+            }
+
+            int index = -1;
+            for (int i = 0; i < orders.Count; i++)
+                if (orders[i].Id == id) { index = i; break; }
+
+            if (index == -1)
+            {
+                Console.WriteLine($"Заявки №{id} у списку немає.");
+                return;
+            }
+            RepairOrder removed = orders[index];
+            orders.RemoveAt(index);
+            Console.WriteLine($"Видалено заявку №{removed.Id} ({removed.OwnerName}, " +
+                              $"{removed.Brand} {removed.Model}).");
+        }
     }
-}
-
-Console.WriteLine($"Роботу завершено. Створено заявок за сеанс: {RepairOrder.Created}.");
-
-// ---------- Дія 1: додати заявку ----------
-void AddOrder()
-{
-    Console.WriteLine("--- Нова заявка ---");
-    Console.Write("Прізвище власника: ");
-    string owner = Console.ReadLine() ?? "";
-
-    Console.WriteLine("Доступні бренди:");
-    foreach (KeyValuePair<int, string> pair in brands)
-        Console.WriteLine($"   {pair.Key} — {pair.Value}");
-
-    Console.Write("Код бренду: ");
-    if (!int.TryParse(Console.ReadLine(), out int code) || !brands.ContainsKey(code))
-    {
-        Console.WriteLine("Бренду з таким кодом немає. Заявку не додано.");
-        return;
-    }
-
-    Console.Write("Модель: ");
-    string model = Console.ReadLine() ?? "";
-    Console.Write("Дата прийому (дд.мм.рррр): ");
-    bool dateOk = DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy",
-                                         CultureInfo.InvariantCulture,
-                                         DateTimeStyles.None, out DateTime received);
-    if (!dateOk)
-    {
-        Console.WriteLine("Дату не розпізнано. Потрібен формат 05.11.2025. Заявку не додано.");
-        return;
-    }
-
-    Console.Write("Орієнтовна вартість ремонту, грн: ");
-    string costText = (Console.ReadLine() ?? "").Replace(',', '.');
-    if (!decimal.TryParse(costText, NumberStyles.Number,
-                          CultureInfo.InvariantCulture, out decimal cost))
-    {
-        Console.WriteLine("Вартість має бути числом. Заявку не додано.");
-        return;
-    }
-
-    // Формат уже перевірено; зміст перевірить сам клас і кине ArgumentException
-    try
-    {
-        var order = new RepairOrder(owner, brands[code], model, received, cost);
-        orders.Add(order);
-        Console.WriteLine($"Додано заявку №{order.Id}.");
-    }
-    catch (ArgumentException ex)
-    {
-        Console.WriteLine($"Заявку не додано: {ex.Message}");
-    }
-}
-
-// ---------- Дія 2: показати всі заявки ----------
-void PrintAll()
-{
-    if (orders.Count == 0)
-    {
-        Console.WriteLine("Заявок поки немає.");
-        return;
-    }
-    Console.WriteLine();
-    Console.WriteLine("  № | Власник      | Бренд   | Модель       | Прийнято   | Днів |  Вартість | Стан");
-    Console.WriteLine("----+--------------+---------+--------------+------------+------+-----------+---------");
-
-    decimal total = 0;
-    foreach (RepairOrder order in orders)
-    {
-        Console.WriteLine(order);      // тут працює перевизначений ToString()
-        total += order.RepairCost;
-    }
-    Console.WriteLine($"Усього заявок: {orders.Count}, на суму {total:F2} грн.");
-}
-
-// ---------- Дія 3: знайти заявки за брендом ----------
-void FindByBrand()
-{
-    Console.Write("Бренд для пошуку: ");
-    string wanted = (Console.ReadLine() ?? "").Trim();
-
-    var found = new List<RepairOrder>();      // тепер тип пишеться одним словом
-    foreach (RepairOrder order in orders)
-        if (string.Equals(order.Brand, wanted, StringComparison.OrdinalIgnoreCase))
-            found.Add(order);
-
-    if (found.Count == 0)
-    {
-        Console.WriteLine($"Заявок на ноутбуки «{wanted}» не знайдено.");
-        return;
-    }
-    Console.WriteLine($"Знайдено заявок: {found.Count}");
-    decimal sum = 0;
-    foreach (RepairOrder order in found)
-    {
-        Console.WriteLine($"   {order}");
-        sum += order.RepairCost;
-    }
-    Console.WriteLine($"Сума за знайденими заявками: {sum:F2} грн.");
-}
-
-// ---------- Дія 4: видалити заявку за номером ----------
-void DeleteById()
-{
-    Console.Write("Номер заявки для видалення: ");
-    if (!int.TryParse(Console.ReadLine(), out int id))
-    {
-        Console.WriteLine("Номер має бути цілим числом.");
-        return;
-    }
-
-    int index = -1;
-    for (int i = 0; i < orders.Count; i++)
-        if (orders[i].Id == id) { index = i; break; }
-
-    if (index == -1)
-    {
-        Console.WriteLine($"Заявки №{id} у списку немає.");
-        return;
-    }
-    RepairOrder removed = orders[index];
-    orders.RemoveAt(index);
-    Console.WriteLine($"Видалено заявку №{removed.Id} ({removed.OwnerName}, " +
-                      $"{removed.Brand} {removed.Model}).");
 }
 ```
 
@@ -674,7 +811,7 @@ void DeleteById()
 
 1. Відкрийте проєкт, зроблений у лабораторній роботі №12. Переконайтеся, що робоче дерево чисте: `git status` не має показувати незакомічених змін.
 
-2. Створіть у папці проєкту новий файл із назвою вашого класу (наприклад, `Book.cs`, `Order.cs`, `Trip.cs`) — один клас в одному файлі — і оголосіть у ньому клас із закритими полями-сховищами для тих даних, які потребують перевірки.
+2. Створіть у папці проєкту новий файл із назвою вашого класу (наприклад, `Book.cs`, `Order.cs`, `Trip.cs`) — один клас в одному файлі — і оголосіть у ньому клас із закритими полями-сховищами для тих даних, які потребують перевірки. Простір імен у цьому файлі має бути той самий, що й у `Program.cs`.
 
 3. Опишіть властивості. Для полів без перевірки використайте автовластивості, для полів із перевіркою — повні властивості з валідацією у сеттері, для незмінних після створення (дата, інвентарний номер) — акцесор `init`.
 
