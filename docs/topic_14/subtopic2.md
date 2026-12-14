@@ -114,6 +114,21 @@ string newSentence = String.Join(" | ", langs);
 // "C# | Java | Python | C++"
 ```
 
+## Зміна регістру
+
+`ToUpper()` повертає копію рядка великими літерами, `ToLower()` малими.
+Сам рядок не змінюється, тому результат треба зберегти:
+
+```csharp
+string city = "Київ";
+string upper = city.ToUpper();   // "КИЇВ"
+string lower = city.ToLower();   // "київ"
+
+city.ToUpper();                  // ❌ результат втрачено, city лишився "Київ"
+```
+
+Для окремого символу є `char.ToUpper(c)` і `char.ToLower(c)`.
+
 ## Заміна та видалення (Replace, Remove, Trim)
 
 ```csharp

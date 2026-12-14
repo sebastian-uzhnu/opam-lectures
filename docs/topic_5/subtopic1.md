@@ -56,8 +56,8 @@ Console.WriteLine("Привіт!");          // з using System;
 | Простір імен | Що містить |
 |---|---|
 | `System` | Базові типи, `Console`, `Math`, `String` |
-| `System.Collections.Generic` | Списки, словники — тема 22 |
-| `System.IO` | Робота з файлами — тема 33 |
+| `System.Collections.Generic` | Списки, словники — теми 21–23 |
+| `System.IO` | Робота з файлами — тема 18 |
 
 ### Простір імен програми
 

@@ -4,7 +4,7 @@ sidebar_position: 2
 ---
 # Приклади використання циклів у C#
 
-Цикли дозволяють повторювати певний набір дій. У C# найчастіше використовуються: **for**, **while**, **do...while**, **foreach**.  
+Цикли дозволяють повторювати певний набір дій. У C# найчастіше використовуються: **for**, **while**, **do...while**.  
 Нижче наведено приклади використання для кожного типу.
 
 ---
@@ -46,13 +46,13 @@ for (int i = 2; i <= 10; i += 2)
 ### 4. Обчислення середнього арифметичного
 
 ```
-int[] numbers = {1, 2, 3, 4, 5};
+int n = 5;
 int sum = 0;
-for (int i = 0; i < numbers.Length; i++)
+for (int i = 1; i <= n; i++)
 {
-    sum += numbers[i];
+    sum += i;
 }
-Console.WriteLine("Середнє: " + (sum / numbers.Length));
+Console.WriteLine("Середнє: " + (sum / n));
 ```
 
 ### 5. Зворотний відлік
@@ -115,18 +115,17 @@ while (n >= 0)
 }
 ```
 
-### 5. Сума елементів масиву
+### 5. Кількість цифр числа
 
 ```
-int[] nums = {2, 4, 6, 8};
-int index = 0;
-int sum = 0;
-while (index < nums.Length)
+int n = 40715;
+int digits = 0;
+while (n > 0)
 {
-    sum += nums[index];
-    index++;
+    digits++;
+    n /= 10;
 }
-Console.WriteLine("Сума: " + sum);
+Console.WriteLine("Цифр: " + digits);   // 5
 ```
 
 ---
@@ -198,70 +197,10 @@ while (count < 3);
 
 ---
 
-## Приклади циклу foreach
-
-### 1. Виведення елементів масиву
-
-```
-string[] names = {"Анна", "Богдан", "Катерина"};
-foreach (string name in names)
-{
-    Console.WriteLine(name);
-}
-```
-
-### 2. Підрахунок довжини кожного слова
-
-```
-string[] words = {"кіт", "будинок", "сонце"};
-foreach (string word in words)
-{
-    Console.WriteLine(word + " має " + word.Length + " символів");
-}
-```
-
-### 3. Обчислення суми елементів масиву
-
-```
-int[] numbers = {3, 6, 9};
-int sum = 0;
-foreach (int num in numbers)
-{
-    sum += num;
-}
-Console.WriteLine("Сума: " + sum);
-```
-
-### 4. Пошук максимального елемента
-
-```
-int[] nums = {5, 2, 9, 1};
-int max = nums[0];
-foreach (int n in nums)
-{
-    if (n > max)
-        max = n;
-}
-Console.WriteLine("Максимальне число: " + max);
-```
-
-### 5. Виведення символів рядка
-
-```
-string text = "CSharp";
-foreach (char c in text)
-{
-    Console.WriteLine(c);
-}
-```
-
----
-
 ## Висновок
 
 Кожен тип циклу має своє призначення:
 
 - **for** — коли відома кількість повторів;
 - **while** — коли умова залежить від логіки;
-- **do...while** — коли потрібно виконати тіло хоча б один раз;
-- **foreach** — коли потрібно перебрати всі елементи колекції.
+- **do...while** — коли потрібно виконати тіло хоча б один раз.
